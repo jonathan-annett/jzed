@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "types": ["node"],
+    "allowJs": true,
+    "checkJs": false,
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "isolatedModules": true
+  },
+  "include": [
+    "*.config.ts",
+    "src/**/*",
+    "tests/**/*.ts",
+    "unit/**/*.ts",
+    "app/types/**/*.ts",
+    "app/js/**/*.ts",
+    "app/*.ts",
+    "app/sandbox/*.ts",
+    "app/serve/*.ts",
+    "scripts/*.ts",
+    "app/js/fs/browser.js",
+    "app/js/webservers.js"
+  ],
+  "exclude": ["node_modules"]
+}

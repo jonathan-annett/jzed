@@ -1,113 +1,155 @@
-/*global _, define */
-define(function(require, exports, module) {
-    "use strict";
-    plugin.consumes = ["eventbus"];
-    plugin.provides = ["db"];
-    return plugin;
+/*global _ */
+import zedb from "../dep/zedb.js";
+import opts from "./lib/options.js";
+import { projectDatabaseName, sessionProjectGone } from "./fs/session_address.ts";
 
-    function plugin(options, imports, register) {
-        var zedb = require("zedb");
-        var opts = require("./lib/options");
+plugin.consumes = ["eventbus"];
+plugin.provides = ["db"];
+export default plugin;
 
-        var eventbus = imports.eventbus;
+function plugin(options, imports, register) {
 
-        eventbus.declare("dbavailable");
+    var eventbus = imports.eventbus;
 
-        var dbName = opts.get("url").replace(/[^\w]+/g, "_");
-        var db;
+    eventbus.declare("dbavailable");
 
-        var api = {
-            get: get,
-            hook: function() {
-                eventbus.on("configchanged", function(config) {
-                    var databases = config.getDatabases();
-                    if (Object.keys(databases).length > 0) {
-                        if(!db) {
-                            init(databases);
-                        } else {
-                            checkSchemaChange(databases)(db);
-                        }
+    var dbName = projectDatabaseName(opts.get("url"));
+    var db;
+
+    // The layout in the configuration now, and whether a database with it is
+    // about to replace one that is closed already
+    var wanted;
+    var recreating = false;
+
+    var api = {
+        get: get,
+        hook: function() {
+            eventbus.on("configchanged", function(config) {
+                var databases = config.getDatabases();
+                if (Object.keys(databases).length > 0) {
+                    wanted = databases;
+                    dropClosed();
+                    if (recreating) {
+                        // The new database will have this layout
+                        return;
                     }
+                    if(!db) {
+                        init(databases);
+                    } else {
+                        checkSchemaChange(databases)(db);
+                    }
+                }
+            });
+        }
+    };
+
+    function checkSchemaChange(schema) {
+        return function(db) {
+            // Let's see if the schema changed since last time we opened it
+            if (db.getObjectStoreNames().contains("_meta")) {
+                return db.readStore("_meta").get("meta").then(function(meta) {
+                    meta.lastUse = Date.now();
+                    db.writeStore("_meta").put(meta);
+                    if (JSON.stringify(meta.schema) !== JSON.stringify(schema)) {
+                        console.info("Schemas differ, destroying old database and recreating.");
+                        db.close();
+                        return recreate();
+                    } else {
+                        return db;
+                    }
+                });
+            } else {
+                return recreate();
+            }
+
+            function recreate() {
+                recreating = true;
+                forget();
+                return zedb.delete(dbName).then(function() {
+                    setTimeout(function() {
+                        recreating = false;
+                        return init(wanted || schema);
+                    }, 1000);
                 });
             }
         };
+    }
 
-        function checkSchemaChange(schema) {
-            return function(db) {
-                // Let's see if the schema changed since last time we opened it
-                if (db.getObjectStoreNames().contains("_meta")) {
-                    return db.readStore("_meta").get("meta").then(function(meta) {
-                        meta.lastUse = Date.now();
-                        db.writeStore("_meta").put(meta);
-                        if (JSON.stringify(meta.schema) !== JSON.stringify(schema)) {
-                            console.info("Schemas differ, destroying old database and recreating.");
-                            db.close();
-                            return recreate();
-                        } else {
-                            return db;
-                        }
-                    });
-                } else {
-                    return recreate();
-                }
+    function forget() {
+        db = undefined;
+    }
 
-                function recreate() {
-                    return zedb.delete(dbName).then(function() {
-                        setTimeout(function() {
-                            return init(schema);
-                        }, 1000);
-                    });
-                }
-            };
+    // The database of a session project that was forgotten is closed to be deleted
+    function dropClosed() {
+        if (db && db.closed) {
+            forget();
         }
+    }
 
-        function init(schema) {
-            if (db) {
-                db.close();
-            }
-            return zedb.open(dbName, 1, function(db) {
-                // Let's create a fresh database
-                for (var objectStoreName in schema) {
-                    var storeMeta = schema[objectStoreName];
-                    var store = db.createObjectStore(objectStoreName, {
-                        keyPath: storeMeta.keyPath,
-                        autoIncrement: storeMeta.autoIncrement
-                    });
-                    if (storeMeta.indexes) {
-                        for (var indexName in storeMeta.indexes) {
-                            var indexMeta = storeMeta.indexes[indexName];
-                            store.createIndex(indexName, indexMeta.keyPath, {
-                                unique: indexMeta.unique,
-                                multiEntry: indexMeta.multiEntry
-                            });
-                        }
-                    }
-                    if (objectStoreName === "_meta") {
-                        store.add({
-                            key: "meta",
-                            schema: schema
+    function init(schema) {
+        // It must not come back once the project is deleted
+        if (sessionProjectGone(opts.get("url"))) {
+            return Promise.resolve();
+        }
+        if (db) {
+            db.close();
+        }
+        return zedb.open(dbName, 1, function(db) {
+            // Let's create a fresh database
+            for (var objectStoreName in schema) {
+                var storeMeta = schema[objectStoreName];
+                var store = db.createObjectStore(objectStoreName, {
+                    keyPath: storeMeta.keyPath,
+                    autoIncrement: storeMeta.autoIncrement
+                });
+                if (storeMeta.indexes) {
+                    for (var indexName in storeMeta.indexes) {
+                        var indexMeta = storeMeta.indexes[indexName];
+                        store.createIndex(indexName, indexMeta.keyPath, {
+                            unique: indexMeta.unique,
+                            multiEntry: indexMeta.multiEntry
                         });
                     }
                 }
-            }).then(checkSchemaChange(schema)).then(function(db_) {
-                if(!db_) {
-                    console.error("Got empty db variable");
+                if (objectStoreName === "_meta") {
+                    store.add({
+                        key: "meta",
+                        schema: schema
+                    });
                 }
-                db = db_;
-                eventbus.emit("dbavailable", db);
-                return db;
-            }, function(err) {
-                console.error("Could not create databases", err);
-            });
-
-        }
-
-        function get() {
+            }
+        }).then(function(opened) {
+            // Forgotten while this waited, perhaps behind the deletion: then it has
+            // just been made anew, and nobody else would remove it
+            if (sessionProjectGone(opts.get("url"))) {
+                opened.close();
+                return zedb.delete(dbName);
+            }
+            return checkSchemaChange(schema)(opened);
+        }).then(function(db_) {
+            if (!db_) {
+                // The database is being deleted and recreated. The init()
+                // that recreate() schedules announces the new one; until
+                // then there is none, and nothing must be told otherwise.
+                // Or the project is gone.
+                db = undefined;
+                return;
+            }
+            db = db_;
+            eventbus.emit("dbavailable", db);
             return db;
-        }
-
-        register(null, {
-            db: api
+        }, function(err) {
+            console.error("Could not create databases", err);
         });
+
     }
-});
+
+    function get() {
+        dropClosed();
+        return db;
+    }
+
+    register(null, {
+        db: api
+    });
+}

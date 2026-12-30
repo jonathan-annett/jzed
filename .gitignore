@@ -17,3 +17,9 @@ nw/download
 nw/app.nw
 Zed.desktop
 Zed.sh
+test-results/
+playwright-report/
+dist/
+dist-sandbox/
+dist-editor/
+dist-serve/

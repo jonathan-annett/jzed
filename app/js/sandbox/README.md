@@ -1,8 +1,8 @@
-Sandbox APIs
-============
+Extension sandbox
+=================
 
-These are APIs that can be called from Zed custom commands. They are available
-as CommonJS modules as follows:
+Extension code runs in workers on another origin and reaches the editor only
+through `require("zed/...")`:
 
     var session = require("zed/session");
 
@@ -10,7 +10,16 @@ as CommonJS modules as follows:
         // do something with the text
     });
 
-The implementations in this directory conist of two parts:
+The files here are the editor's side:
 
-* Proxies defined in `/app/config/api`, which shuttle the request from the sandbox to the Zed application via `sandboxRequest`, which uses HTML5's postMessage to communicate with its parent.
-* Implementations defined in `/app/js/sandbox` (this directory), which contain the actual implementation of the APIs running inside the Zed application.
+* `host.ts`: runs commands and answers calls. The security boundary.
+* `frame_link.ts`: the hidden frame on the sandbox origin.
+* `principal.ts`: whom a command acts for.
+* `policy.ts`, `package_config.ts`, `validate.ts`: the rules, as pure functions.
+* `consent.ts`: questions to the user.
+* `zed/`: the methods of each `zed/*` module.
+
+The other side is `app/sandbox/` (frame and worker) and `app/config/api/`
+(what `require("zed/...")` returns). A new method needs a check for every
+argument, a rule for restricted callers, a row in the table of
+`docs/sandbox-isolation.md` and a test.

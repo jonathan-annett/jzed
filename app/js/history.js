@@ -1,16 +1,11 @@
-define(function(require, exports, module) {
-    plugin.provides = ["history"];
-    return plugin;
+import createApi from "./history.web.js";
 
-    function plugin(options, imports, register) {
-        var api;
-        if(window.isNodeWebkit) {
-            api = require("./history.nw")();
-        } else {
-            api = require("./history.chrome")();
-        }
-        register(null, {
-            history: api
-        });
-    }
-});
+plugin.provides = ["history"];
+export default plugin;
+
+function plugin(options, imports, register) {
+    var api = createApi();
+    register(null, {
+        history: api
+    });
+}

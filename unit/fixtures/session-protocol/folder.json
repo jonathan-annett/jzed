@@ -1,0 +1,159 @@
+{
+  "about": "What aceedit's desktop (its real workspace, over a stand-in for the relay and for the disk) put into the shared document for a folder of six files after a device had set listFiles, asked for eight files and edited a.txt. asked: the requests, by id. final: the document as JSON. update: the same as a Yjs update in base64. Ids of Yjs and times differ from run to run.",
+  "generatedFrom": {
+    "repository": "aceedit",
+    "branch": "jzed-bridge-stage-7",
+    "commit": "74a84eb0e238ee89e5ab8268ebfe49a859817479",
+    "note": "not merged when this was made"
+  },
+  "asked": {
+    "request-number-0000": {
+      "op": "open",
+      "path": "a.txt"
+    },
+    "request-number-0001": {
+      "op": "open",
+      "path": "src/main.js"
+    },
+    "request-number-0002": {
+      "op": "open",
+      "path": "fake.txt"
+    },
+    "request-number-0003": {
+      "op": "open",
+      "path": "huge.txt"
+    },
+    "request-number-0004": {
+      "op": "open",
+      "path": "gone.txt"
+    },
+    "request-number-0005": {
+      "op": "open",
+      "path": ".git/config"
+    },
+    "request-number-0006": {
+      "op": "open",
+      "path": "../up"
+    },
+    "request-number-0007": {
+      "op": "open",
+      "path": 7
+    }
+  },
+  "final": {
+    "files": {
+      "a.txt": "new one ü🙂\r\n",
+      "src/main.js": "two\n"
+    },
+    "meta": {
+      "protocol": 1,
+      "features": [
+        "split-sync",
+        "mixed-line-breaks",
+        "save-over-1mb",
+        "forget-deletes-copy",
+        "file-list",
+        "open-request",
+        "disk-receipts",
+        "disk-watch"
+      ],
+      "folder": "folder",
+      "device": "Computer",
+      "diskState": "writable",
+      "listFiles": true,
+      "listInfo": {
+        "count": 5,
+        "cut": false
+      }
+    },
+    "list": {
+      "5": [
+        [
+          "pic.png",
+          3,
+          "binary"
+        ]
+      ],
+      "23": [
+        [
+          "fake.txt",
+          3,
+          "text"
+        ]
+      ],
+      "35": [
+        [
+          "a.txt",
+          12,
+          "text"
+        ]
+      ],
+      "45": [
+        [
+          "huge.txt",
+          1000001,
+          "large"
+        ]
+      ],
+      "51": [
+        [
+          "src/main.js",
+          4,
+          "text"
+        ]
+      ]
+    },
+    "requests": {},
+    "answers": {
+      "request-number-0000": {
+        "ok": true,
+        "path": "a.txt"
+      },
+      "request-number-0001": {
+        "ok": true,
+        "path": "src/main.js"
+      },
+      "request-number-0002": {
+        "ok": false,
+        "reason": "not-text",
+        "path": "fake.txt"
+      },
+      "request-number-0003": {
+        "ok": false,
+        "reason": "too-large",
+        "path": "huge.txt"
+      },
+      "request-number-0004": {
+        "ok": false,
+        "reason": "not-found",
+        "path": "gone.txt"
+      },
+      "request-number-0005": {
+        "ok": false,
+        "reason": "skipped",
+        "path": ".git/config"
+      },
+      "request-number-0006": {
+        "ok": false,
+        "reason": "bad-path"
+      },
+      "request-number-0007": {
+        "ok": false,
+        "reason": "bad-request"
+      }
+    },
+    "disk": {
+      "a.txt": {
+        "state": "written",
+        "hash": "B-hvYonarzbHl3Tu7Q9NpV5wUN7tAK3vZe1oGNGBRa8",
+        "at": 1798422770110
+      },
+      "src/main.js": {
+        "state": "written",
+        "hash": "J92O1EqD_5TVV_n9BBLtWoy8pp6gSSLYjAEYSgcwClo",
+        "at": 1798422770110
+      }
+    }
+  },
+  "update": "AhmSu/6TCwAoAQRtZXRhCHByb3RvY29sAX0BKAEEbWV0YQhmZWF0dXJlcwF1CHcKc3BsaXQtc3luY3cRbWl4ZWQtbGluZS1icmVha3N3DXNhdmUtb3Zlci0xbWJ3E2ZvcmdldC1kZWxldGVzLWNvcHl3CWZpbGUtbGlzdHcMb3Blbi1yZXF1ZXN0dw1kaXNrLXJlY2VpcHRzdwpkaXNrLXdhdGNoKAEEbWV0YQZmb2xkZXIBdwZmb2xkZXIoAQRtZXRhBmRldmljZQF3CENvbXB1dGVyKAEEbWV0YQlkaXNrU3RhdGUBdwh3cml0YWJsZSgBBGxpc3QCMzUBdQF1A3cFYS50eHR9DHcEdGV4dCgBBGxpc3QCMjMBdQF1A3cIZmFrZS50eHR9A3cEdGV4dCgBBGxpc3QCNDUBdQF1A3cIaHVnZS50eHR9gYl6dwVsYXJnZSgBBGxpc3QBNQF1AXUDdwdwaWMucG5nfQN3BmJpbmFyeSgBBGxpc3QCNTEBdQF1A3cLc3JjL21haW4uanN9BHcEdGV4dCgBBG1ldGEIbGlzdEluZm8BdgIFY291bnR9BQNjdXR5JwEFZmlsZXMFYS50eHQCBACSu/6TCwsMb25lIMO88J+Zgg0KKAEHYW5zd2VycxNyZXF1ZXN0LW51bWJlci0wMDAwAXYCAm9reARwYXRodwVhLnR4dCcBBWZpbGVzC3NyYy9tYWluLmpzAgQAkrv+kwsWBHR3bwooAQdhbnN3ZXJzE3JlcXVlc3QtbnVtYmVyLTAwMDEBdgICb2t4BHBhdGh3C3NyYy9tYWluLmpzKAEHYW5zd2VycxNyZXF1ZXN0LW51bWJlci0wMDAyAXYDAm9reQZyZWFzb253CG5vdC10ZXh0BHBhdGh3CGZha2UudHh0KAEHYW5zd2VycxNyZXF1ZXN0LW51bWJlci0wMDAzAXYDAm9reQZyZWFzb253CXRvby1sYXJnZQRwYXRodwhodWdlLnR4dCgBB2Fuc3dlcnMTcmVxdWVzdC1udW1iZXItMDAwNAF2AwJva3kGcmVhc29udwlub3QtZm91bmQEcGF0aHcIZ29uZS50eHQoAQdhbnN3ZXJzE3JlcXVlc3QtbnVtYmVyLTAwMDUBdgMCb2t5BnJlYXNvbncHc2tpcHBlZARwYXRodwsuZ2l0L2NvbmZpZygBB2Fuc3dlcnMTcmVxdWVzdC1udW1iZXItMDAwNgF2AgJva3kGcmVhc29udwhiYWQtcGF0aCgBB2Fuc3dlcnMTcmVxdWVzdC1udW1iZXItMDAwNwF2AgJva3kGcmVhc29udwtiYWQtcmVxdWVzdCgBBGRpc2sFYS50eHQBdgMFc3RhdGV3B3dyaXR0ZW4EaGFzaHcrQi1odllvbmFyemJIbDNUdTdROU5wVjV3VU43dEFLM3ZaZTFvR05HQlJhOAJhdHtCeiulmxvgACgBBGRpc2sLc3JjL21haW4uanMBdgMFc3RhdGV3B3dyaXR0ZW4EaGFzaHcrSjkyTzFFcURfNVRWVl9uOUJCTHRXb3k4cHA2Z1NTTFlqQUVZU2djd0NsbwJhdHtCeiulmxvgAArLq+mzCQAoAQRtZXRhCWxpc3RGaWxlcwF4IQEIcmVxdWVzdHMTcmVxdWVzdC1udW1iZXItMDAwMAEhAQhyZXF1ZXN0cxNyZXF1ZXN0LW51bWJlci0wMDAxASEBCHJlcXVlc3RzE3JlcXVlc3QtbnVtYmVyLTAwMDIBIQEIcmVxdWVzdHMTcmVxdWVzdC1udW1iZXItMDAwMwEhAQhyZXF1ZXN0cxNyZXF1ZXN0LW51bWJlci0wMDA0ASEBCHJlcXVlc3RzE3JlcXVlc3QtbnVtYmVyLTAwMDUBIQEIcmVxdWVzdHMTcmVxdWVzdC1udW1iZXItMDAwNgEhAQhyZXF1ZXN0cxNyZXF1ZXN0LW51bWJlci0wMDA3AUSSu/6TCwwEbmV3IAHLq+mzCQEBCA=="
+}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width">
+        <meta name="robots" content="noindex">
+        <title>jZed static server</title>
+        <link rel="stylesheet" href="/__jzed__/control.css">
+        <script src="/__jzed__/control.js" defer></script>
+    </head>
+    <body>
+        <main>
+            <p class="kind">jZed static server</p>
+            <h1 id="project">Static server</h1>
+            <p id="status" role="status">Starting…</p>
+            <div id="details" hidden>
+                <dl>
+                    <dt>Address</dt>
+                    <dd id="address"></dd>
+                    <dt>Network</dt>
+                    <dd id="network"></dd>
+                </dl>
+                <p>
+                    <label><input id="reload" type="checkbox" autocomplete="off" disabled> Reload the site when a file is saved</label>
+                </p>
+            </div>
+            <p class="buttons">
+                <button id="open" type="button" disabled>Open site</button>
+                <button id="stop" type="button" disabled>Stop</button>
+            </p>
+            <p class="note">
+                Keep this tab and the editor open while you use the site. The address works only in this browser.
+                Text that is not saved yet is served as it is in the editor.
+                The editor saves by itself shortly after you stop typing. A change made by another program is noticed
+                only in a file that is on screen in the editor, while the editor's tab can be seen.
+            </p>
+            <noscript><p>This page needs JavaScript.</p></noscript>
+        </main>
+    </body>
+</html>

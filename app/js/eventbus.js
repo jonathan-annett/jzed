@@ -1,16 +1,13 @@
-/*global define*/
-define(function(require, exports, module) {
-    plugin.provides = ["eventbus"];
-    return plugin;
+import events from "./lib/events.js";
 
-    function plugin(options, imports, register) {
-        var events = require("./lib/events");
-        var api = new events.EventEmitter(false);
+plugin.provides = ["eventbus"];
+export default plugin;
 
-        window.eventbus = api;
-        register(null, {
-            eventbus: api
-        });
-    }
+function plugin(options, imports, register) {
+    var api = new events.EventEmitter(false);
 
-});
+    window.eventbus = api;
+    register(null, {
+        eventbus: api
+    });
+}

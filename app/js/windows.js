@@ -1,18 +1,12 @@
-define(function(require, exports, module) {
-    plugin.provides = ["windows"];
-    return plugin;
+import createApi from "./windows.web.js";
 
-    function plugin(options, imports, register) {
-        var apiProm;
-        if(window.isNodeWebkit) {
-            apiProm = require("./windows.nw")();
-        } else {
-            apiProm = require("./windows.chrome")();
-        }
-        apiProm.then(function(api) {
-            register(null, {
-                windows: api
-            });
+plugin.provides = ["windows"];
+export default plugin;
+
+function plugin(options, imports, register) {
+    createApi().then(function(api) {
+        register(null, {
+            windows: api
         });
-    }
-});
+    });
+}

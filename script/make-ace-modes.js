@@ -11,7 +11,7 @@ global.define = function(name, injects, cb) {
 global.window = {
     require: function() {}
 }
-require('app/ace/ext-modelist.js');
+require('ace-builds/src/ext-modelist.js');
 
 var modesJson = require('app/config/default/modes.json');
 

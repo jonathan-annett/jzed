@@ -1,0 +1,28 @@
+{
+    // The third Cloudflare Worker, `jzed-static`: the host of every served
+    // project (<26 random characters>-static.jzed.net), as a static site
+    // with no script, the same for all of them. The projects themselves are
+    // not here: a service worker in the user's browser asks the editor for
+    // their files. `public-serve/` exists only on the `main` branch and is
+    // written by `npm run release`; its headers are in `_headers`. Names are
+    // flat because the free certificate covers `*.jzed.net` and nothing
+    // below that; the suffix is also in app/deployment.ts. Custom Domains take
+    // no wildcard, so this is a Route, on a proxied wildcard DNS record.
+    // Deploy: `npx wrangler deploy -c wrangler.serve.jsonc`
+    // See docs/static-server.md.
+    "name": "jzed-static",
+    "compatibility_date": "2026-12-17",
+    "workers_dev": false,
+    "preview_urls": false,
+    "routes": [
+        { "pattern": "*-static.jzed.net/*", "zone_name": "jzed.net" }
+    ],
+    "assets": {
+        "directory": "./public-serve",
+        // Each file at exactly its own name, ".html" included: the server tab is
+        // recognised by its address, and nothing is redirected away from it
+        "html_handling": "none",
+        // Every other address, the root included: 404.html
+        "not_found_handling": "404-page"
+    }
+}

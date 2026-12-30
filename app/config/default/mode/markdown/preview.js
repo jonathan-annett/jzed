@@ -8,5 +8,5 @@ module.exports = function(info) {
     var text = info.inputs.text;
     var converter = new Markdown.Converter();
     var html = converter.makeHtml(text);
-    return preview.showPreview(html);
+    return preview.showPreview(html, false, true);
 };

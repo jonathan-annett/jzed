@@ -1,0 +1,118 @@
+{
+  "source": "jzed's OWN output (app/js/session/awareness.ts), not aceedit's, which has no such message yet. See the session protocol, sections 6.1 and 12.1",
+  "room": {
+    "key": "yMfGxcTDwsHAv769vLu6ubi3trW0s7KxsK-urayrqqk"
+  },
+  "text": "one\r\ntwo 🙂\r\n",
+  "document": "0102e9070027010566696c6573097372632f612e747874020400e907000f6f6e650d0a74776f20f09f99820d0a00",
+  "messages": [
+    {
+      "what": "name only",
+      "frame": "0101010101010101010101010160721c03e656920e5ed7f23443fa8ac15cafab085062143ebd1d4cacef4dab854463daa3f5a37c9c0fd1cd7c729377dd58b9ed81b3e0796bf4ec5fd0c0eae377c810434d39033405b017baecc8179bf6e15bf7",
+      "plain": "100c41514944424155474277674a3501bb1701307b226e616d65223a224d616320c2b7206a7a6564222c22636f6c6f72223a332c226b696e64223a22646576696365227d",
+      "sender": "AQIDBAUGBwgJ",
+      "yjsClient": 3003,
+      "clock": 1,
+      "state": {
+        "name": "Mac · jzed",
+        "color": 3,
+        "kind": "device"
+      },
+      "cursor": null
+    },
+    {
+      "what": "file and cursor",
+      "frame": "020202020202020202020202246070066df7473ac1a0f95c6c69017dacde87db46a56ea81698883b0463be33d224d0e088bc39e382f1efd19b21e6c3a09caeb514dfffb0efb53415d0fe795e61fcee6061e8dcb64651034de1ceedf2d813d4e86afe031acce6a8ccfb6a0fb5d124d72f7b217b2ee8ea79277cdb72f65676ff4cdf059b039c2c168c2cb93c736f2e5506ca0c95728c60bd4d078ffb8fe7aa87430aa63d7589f51b1e1a800c9cd4b0b85f24a427ef46f78561331a447c73c974fd78002861ebc2d396bfbb540c7395e414182a6fdbd9d7892396b7af15525d9ce98154bb14e0fee0ad452fc16b50c647150994ba238d335e167f9963be5bc44299e0bda312b58c742e0995451e18a21c6d7166ce5b3cae545daa9c07bb28f01f0f341b7b32c398874ec98a669d",
+      "plain": "100c41514944424155474277674a800201bb1702fa017b226e616d65223a224d616320c2b7206a7a6564222c22636f6c6f72223a332c226b696e64223a22646576696365222c2266696c65223a227372632f612e747874222c22637572736f72223a7b22616e63686f72223a7b2274797065223a7b22636c69656e74223a313030312c22636c6f636b223a307d2c226974656d223a7b22636c69656e74223a313030312c22636c6f636b223a367d2c226173736f63223a307d2c2268656164223a7b2274797065223a7b22636c69656e74223a313030312c22636c6f636b223a307d2c226974656d223a7b22636c69656e74223a313030312c22636c6f636b223a367d2c226173736f63223a307d7d7d",
+      "sender": "AQIDBAUGBwgJ",
+      "yjsClient": 3003,
+      "clock": 2,
+      "state": {
+        "name": "Mac · jzed",
+        "color": 3,
+        "kind": "device",
+        "file": "src/a.txt",
+        "cursor": {
+          "anchor": {
+            "type": {
+              "client": 1001,
+              "clock": 0
+            },
+            "item": {
+              "client": 1001,
+              "clock": 6
+            },
+            "assoc": 0
+          },
+          "head": {
+            "type": {
+              "client": 1001,
+              "clock": 0
+            },
+            "item": {
+              "client": 1001,
+              "clock": 6
+            },
+            "assoc": 0
+          }
+        }
+      },
+      "cursor": {
+        "anchor": 5,
+        "head": 5
+      }
+    },
+    {
+      "what": "selection",
+      "frame": "03030303030303030303030367e6ea486abfba3d7ae404d4b2a428d6428f371cd5df877c303aedaf11f675ce78cc0c61de20c44e894b5dd49b1fcb55818cfb31b5e5ba3fe1bf44505f9489a47d42063ca467872db3014aeac3ad1ae983253231105863ae4bdfcc135673faef4e7740e18dbd6db36fbb97a0225398d026c813580087cea43dcc0e088e9b630ec29fe8c23a62fe3e4cc882aa1daf30c7189ce8f96cce0ef1e27d8190014be32047730ea5e43778b33b96d2016f47870cc476bff3c60ca0171d6159fd3b0799b7651a3ac23f8509fc33ed94fef47ddf7bf12c7c157517949e9d0141f4e5150de7879b34b60b53e5b189df9423eca1f26166e96b4c1c7b03d71fbad4aaf4abf32b96ce9a3b54ba54c7a44f7a13d5a97cca263947651a87b405e5bfdb98c4612cdc8b32",
+      "plain": "100c41514944424155474277674a820201bb1703fc017b226e616d65223a224d616320c2b7206a7a6564222c22636f6c6f72223a332c226b696e64223a22646576696365222c2266696c65223a227372632f612e747874222c22637572736f72223a7b22616e63686f72223a7b2274797065223a7b22636c69656e74223a313030312c22636c6f636b223a307d2c226974656d223a7b22636c69656e74223a313030312c22636c6f636b223a31317d2c226173736f63223a2d317d2c2268656164223a7b2274797065223a7b22636c69656e74223a313030312c22636c6f636b223a307d2c226974656d223a7b22636c69656e74223a313030312c22636c6f636b223a367d2c226173736f63223a307d7d7d",
+      "sender": "AQIDBAUGBwgJ",
+      "yjsClient": 3003,
+      "clock": 3,
+      "state": {
+        "name": "Mac · jzed",
+        "color": 3,
+        "kind": "device",
+        "file": "src/a.txt",
+        "cursor": {
+          "anchor": {
+            "type": {
+              "client": 1001,
+              "clock": 0
+            },
+            "item": {
+              "client": 1001,
+              "clock": 11
+            },
+            "assoc": -1
+          },
+          "head": {
+            "type": {
+              "client": 1001,
+              "clock": 0
+            },
+            "item": {
+              "client": 1001,
+              "clock": 6
+            },
+            "assoc": 0
+          }
+        }
+      },
+      "cursor": {
+        "anchor": 11,
+        "head": 5
+      }
+    },
+    {
+      "what": "gone",
+      "frame": "04040404040404040404040498d30c3e4fcaad2837b52ebae14108a9287f4144dda028f2d2ef160113bd7cd71bf1cf108580ee78",
+      "plain": "100c41514944424155474277674a0901bb1704046e756c6c",
+      "sender": "AQIDBAUGBwgJ",
+      "yjsClient": 3003,
+      "clock": 4,
+      "state": null,
+      "cursor": null
+    }
+  ]
+}

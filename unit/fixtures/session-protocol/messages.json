@@ -1,0 +1,131 @@
+{
+  "about": "What two EncryptedProviders (one desktop, one phone) sent each other through a stand-in for the relay, in order. Yjs client ids are fixed at 1001 (holder) and 2002 (joiner). WebRTC descriptions are placeholders. final: the shared document both had at the end.",
+  "generatedFrom": {
+    "repository": "aceedit",
+    "commit": "e1ebd6ba3da5824181e8a2b8241e691a98955456"
+  },
+  "sessionId": "QEFCQ0RFRkdISUpLTE1OTw",
+  "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "owner": "4OHi4-Tl5ufo6err7O3u7_Dx8vP09fb3-Pn6-_z9_v8",
+  "urls": [
+    "wss://relay.example/ws/QEFCQ0RFRkdISUpLTE1OTw?role=desktop",
+    "wss://relay.example/ws/QEFCQ0RFRkdISUpLTE1OTw?role=phone"
+  ],
+  "clientIds": {
+    "holder": "AQIDBAUGBwgJ",
+    "joiner": "ERITFBUWFxgZ"
+  },
+  "texts": [
+    {
+      "from": "holder",
+      "text": "{\"t\":\"claim\",\"h\":\"d90bad97384181273203dd0f8cc30e16a817bef7a51b026eb6bf0a7fcba3312a\"}"
+    },
+    {
+      "from": "holder",
+      "text": "{\"t\":\"revoke\",\"secret\":\"4OHi4-Tl5ufo6err7O3u7_Dx8vP09fb3-Pn6-_z9_v8\"}"
+    }
+  ],
+  "messages": [
+    {
+      "step": "holder connects, alone",
+      "from": "holder",
+      "plaintext": "00000401e9071e",
+      "frame": "a0a0a0a0a0a0a0a0a0a00045830c47a2bec4bc1aff795d8ac69f4cc0e54129669c8452"
+    },
+    {
+      "step": "holder connects, alone",
+      "from": "holder",
+      "plaintext": "01076465736b746f700c41514944424155474277674a",
+      "frame": "a0a0a0a0a0a0a0a0a0a00046fad0cdaf1fdb88ec35799059e44fa61325a34ffa5412f17e900c422cd2d043afabfa244a82dc"
+    },
+    {
+      "step": "joiner connects",
+      "from": "joiner",
+      "plaintext": "00000401d20f01",
+      "frame": "a0a0a0a0a0a0a0a0a0a00047c7eb1282a3380be4c5b3c4e923efd1716f184bd5290f19"
+    },
+    {
+      "step": "joiner connects",
+      "from": "holder",
+      "plaintext": "00000401e9071e",
+      "frame": "a0a0a0a0a0a0a0a0a0a000484d0183f744c72029a67b163b450bca17b75752a8bf8489"
+    },
+    {
+      "step": "joiner connects",
+      "from": "joiner",
+      "plaintext": "010570686f6e650c45524954464255574678675a",
+      "frame": "a0a0a0a0a0a0a0a0a0a000494e5225ddde77db480d81ae74726267537adc97d454ba0cd6b2653e505bdf5f43d7fb8415"
+    },
+    {
+      "step": "joiner connects",
+      "from": "holder",
+      "plaintext": "01076465736b746f700c41514944424155474277674a",
+      "frame": "a0a0a0a0a0a0a0a0a0a0004adc1752880d7dbd91f1141a19e4cf20c3d6f2a4aad9d56adfd2868fba75731692ca085a0c7fa4"
+    },
+    {
+      "step": "joiner connects",
+      "from": "joiner",
+      "plaintext": "0001190101d20f002801046d6574610970686f6e655365656e017800",
+      "frame": "a0a0a0a0a0a0a0a0a0a0004b52dc5078315bf3c8a8a5522d8ccd1a4b2f1951abc4d5fd294fd8fcc5e642e54cd247c75791d8b831dcd7ca2c"
+    },
+    {
+      "step": "joiner connects",
+      "from": "holder",
+      "plaintext": "0001d8010107e9070027010566696c65730b7372632f6d61696e2e6a73020400e90700186c65742061203d20313b0d0a6c65742062203d20323b0d0a27010566696c6573166e6f7465732f6772c3bcc39f6520f09f99822e747874022801046d65746106666f6c64657201770a6d792d70726f6a6563742801046d6574610664657669636501770d4d616320c2b7204368726f6d652801046d6574610661637469766501770b7372632f6d61696e2e6a732801056d6f6465730b7372632f6d61696e2e6a730177136163652f6d6f64652f7479706573637269707400",
+      "frame": "a0a0a0a0a0a0a0a0a0a0004ca4d8b395900d07cbcd5a1070e99f99788726bb113705a2eb8066dbfe77cd1523361ad50e9738cf473df662ff1668438edf3f3ef4f27b64111b84426bdb1f6ab4dc31f8e12b4f35e4dc8029200970b059d8af9a8beb68003aca4312c757b0ab7ccbcbdaedf81da98e5cfcbbd3cf239443111d00a0eba36dd986a5f252825820702891d091ed71430a674c73e49265fe716ac82faa1b1f398cf6f5030788a7a7766ed3cc85063795a30c99acb09be527be316a19eb92b43ef5f77c85b702a5b3b90dac319f83ada65ad22efd5b939d534359e97f910273e6f2e4c8729ff874de34aaacca67823ce4fbdde4d426"
+    },
+    {
+      "step": "joiner connects",
+      "from": "holder",
+      "plaintext": "020c41514944424155474277674a0c45524954464255574678675a797b2274797065223a2263616e646964617465222c2263616e646964617465223a7b2263616e646964617465223a2263616e6469646174653a31203120756470203120746573742e6c6f63616c20392074797020686f7374222c227364704d6964223a2230222c227364704d4c696e65496e646578223a307d7d",
+      "frame": "a0a0a0a0a0a0a0a0a0a0004da324566eee1a2c02fa1faad377b72653d8846acc75d6b730f634e8c7b3c3bf7e06eb6a7f6a4b5a35ba4f4be7083c7a365dccbf0919925cd2f805fcbb266f20287dc1b8b9e3dbf064faa1744ebe2e934cf547ee806d4043b9e62402b401e846f40c3767120069423eacb03b05ab492963be99bf735e5035abe24edf0ea2d9366d59103c96045d97a78af5c5c4768778ec9ce2140b5f18ce5288b53491e1eca8454c67f7e79d"
+    },
+    {
+      "step": "joiner connects",
+      "from": "holder",
+      "plaintext": "020c41514944424155474277674a0c45524954464255574678675a297b2274797065223a226f66666572222c22736470223a22763d30202874657374206f6666657229227d",
+      "frame": "a0a0a0a0a0a0a0a0a0a0004e2204fba555bd28d37407a7dda82d66830ace4c8c0e24ec5e708ddcbd2bbbb72feda7b1da92646487408005a2cd99885e83f48649f66c1254574d3bc6c2744db42976e9d24212cf3ea240e8569cbb6b1b22e58762f7"
+    },
+    {
+      "step": "joiner connects",
+      "from": "joiner",
+      "plaintext": "020c45524954464255574678675a0c41514944424155474277674a2b7b2274797065223a22616e73776572222c22736470223a22763d3020287465737420616e7377657229227d",
+      "frame": "a0a0a0a0a0a0a0a0a0a0004f3215d6e503511862756ecc52d822fa5c2e54ac57e8bf229640d070b55315894c293990d8feceed1fa0c98bb5ab1e56d61835bdf2c793758e2619808f5bed93a9099814a2ed9013cc14d5703a3f390d50ce4fc564a113b7"
+    },
+    {
+      "step": "joiner types",
+      "from": "joiner",
+      "plaintext": "0002150101d20f01c4e9070ce9070d072f2f20c3a90d0a00",
+      "frame": "a0a0a0a0a0a0a0a0a0a00050eb37032d0f9d685d63667d4ee5856bcb3242fa23eb6b95f0d544415a76854264de1e4f90aedc36a7"
+    },
+    {
+      "step": "holder deletes",
+      "from": "holder",
+      "plaintext": "0002070001e907010104",
+      "frame": "a0a0a0a0a0a0a0a0a0a000515b0716a1f7bde6e4d8acde1060ecf6451bbd0587d470a97cb97f"
+    },
+    {
+      "step": "joiner creates a file",
+      "from": "joiner",
+      "plaintext": "0002210102d20f0727010566696c6573076e65772e747874020400d20f07046e65770a00",
+      "frame": "a0a0a0a0a0a0a0a0a0a000525a9920fc99a352a69a209625e0f6d9bab301fe533deecd52ab8c9a53857354740b73432438e86085e30f2c1fce622b5d2d315917"
+    }
+  ],
+  "final": {
+    "files": {
+      "new.txt": "new\n",
+      "notes/grüße 🙂.txt": "",
+      "src/main.js": "a = 1;\r\n// é\r\nlet b = 2;\r\n"
+    },
+    "modes": {
+      "src/main.js": "ace/mode/typescript"
+    },
+    "meta": {
+      "active": "src/main.js",
+      "device": "Mac · Chrome",
+      "folder": "my-project",
+      "phoneSeen": true
+    }
+  },
+  "finalStateAsUpdate": "0204d20f002801046d6574610970686f6e655365656e0178c4e9070ce9070d072f2f20c3a90d0a27010566696c6573076e65772e747874020400d20f07046e65770a09e9070027010566696c65730b7372632f6d61696e2e6a73020100e907000484e907040861203d20313b0d0a84e9070c0c6c65742062203d20323b0d0a27010566696c6573166e6f7465732f6772c3bcc39f6520f09f99822e747874022801046d65746106666f6c64657201770a6d792d70726f6a6563742801046d6574610664657669636501770d4d616320c2b7204368726f6d652801046d6574610661637469766501770b7372632f6d61696e2e6a732801056d6f6465730b7372632f6d61696e2e6a730177136163652f6d6f64652f7479706573637269707401e907010104"
+}

@@ -1,23 +1,24 @@
-define(function(require, exports, module) {
-    "use strict";
+import commitHighlightRulesModule from "./commit_highlight_rules.js";
+var exports = {};
 
-    var oop = require("ace/lib/oop");
-    var TextMode = require("ace/mode/text").Mode;
-    var CommitHighlightRules = require("./commit_highlight_rules").CommitHighlightRules;
+var oop = ace.require("ace/lib/oop");
+var TextMode = ace.require("ace/mode/text").Mode;
+var CommitHighlightRules = commitHighlightRulesModule.CommitHighlightRules;
 
-    var Mode = function() {
-        this.HighlightRules = CommitHighlightRules;
+var Mode = function() {
+    this.HighlightRules = CommitHighlightRules;
+};
+oop.inherits(Mode, TextMode);
+
+(function() {
+    this.type = "text";
+
+    this.getNextLineIndent = function(state, line) {
+        return this.$getIndent(line);
     };
-    oop.inherits(Mode, TextMode);
+    this.$id = "mode/commit";
+}).call(Mode.prototype);
 
-    (function() {
-        this.type = "text";
+exports.Mode = Mode;
 
-        this.getNextLineIndent = function(state, line) {
-            return this.$getIndent(line);
-        };
-        this.$id = "mode/commit";
-    }).call(Mode.prototype);
-
-    exports.Mode = Mode;
-});
+export default exports;

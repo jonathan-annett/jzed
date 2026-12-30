@@ -1,23 +1,24 @@
-define(function(require, exports, module) {
-    "use strict";
+import zedUiHighlightRulesModule from "./zed_ui_highlight_rules.js";
+var exports = {};
 
-    var oop = require("ace/lib/oop");
-    var TextMode = require("ace/mode/text").Mode;
-    var ZedUiHighlightRules = require("./zed_ui_highlight_rules").ZedUiHighlightRules;
+var oop = ace.require("ace/lib/oop");
+var TextMode = ace.require("ace/mode/text").Mode;
+var ZedUiHighlightRules = zedUiHighlightRulesModule.ZedUiHighlightRules;
 
-    var Mode = function() {
-        this.HighlightRules = ZedUiHighlightRules;
+var Mode = function() {
+    this.HighlightRules = ZedUiHighlightRules;
+};
+oop.inherits(Mode, TextMode);
+
+(function() {
+    this.type = "text";
+
+    this.getNextLineIndent = function(state, line, tab) {
+        return this.$getIndent(line);
     };
-    oop.inherits(Mode, TextMode);
+    this.$id = "mode/zed_ui";
+}).call(Mode.prototype);
 
-    (function() {
-        this.type = "text";
+exports.Mode = Mode;
 
-        this.getNextLineIndent = function(state, line, tab) {
-            return this.$getIndent(line);
-        };
-        this.$id = "mode/zed_ui";
-    }).call(Mode.prototype);
-
-    exports.Mode = Mode;
-});
+export default exports;

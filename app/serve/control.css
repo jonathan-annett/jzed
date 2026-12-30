@@ -1,0 +1,49 @@
+:root {
+    color-scheme: light dark;
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+    max-width: 36em;
+    margin: 4em auto;
+    padding: 0 1em;
+}
+
+h1 {
+    margin: 0 0 0.5em;
+    overflow-wrap: anywhere;
+}
+
+.kind {
+    margin: 0;
+    opacity: 0.7;
+}
+
+#status[data-state="connected"]::before {
+    content: "● ";
+    color: #2a9d4a;
+}
+
+#status[data-state="lost"]::before,
+#status[data-state="failed"]::before {
+    content: "● ";
+    color: #d1453b;
+}
+
+dt {
+    font-weight: 600;
+}
+
+dd {
+    margin: 0 0 0.5em;
+    overflow-wrap: anywhere;
+}
+
+button {
+    font: inherit;
+    padding: 0.4em 1.2em;
+}
+
+.note {
+    opacity: 0.8;
+}

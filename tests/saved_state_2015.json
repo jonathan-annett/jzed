@@ -1,0 +1,862 @@
+{
+ "about": "The files and /.zedstate as the last release with the ACE of 2015 (build 46bcacf) left them after an editing session. Recorded, not written by hand.",
+ "files": {
+  "/typed.js": "var b = 2;\nfunction f() {\n    return 'é😀';\n}",
+  "/lines.txt": "all\nnew\n"
+ },
+ "state": {
+  "split": "1",
+  "session.current": [
+   "/lines.txt"
+  ],
+  "session.open": {
+   "/lines.txt": {
+    "scrollTop": 0,
+    "scrollLeft": 0,
+    "selection": {
+     "start": {
+      "row": 2,
+      "column": 0
+     },
+     "end": {
+      "row": 2,
+      "column": 0
+     }
+    },
+    "lastUse": 1798283397194,
+    "undo": [
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "removeLines",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 0
+          },
+          "end": {
+           "row": 1,
+           "column": 0
+          }
+         },
+         "nl": "\r\n",
+         "lines": [
+          "1"
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "removeText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 0
+          },
+          "end": {
+           "row": 3,
+           "column": 1
+          }
+         },
+         "text": "5"
+        },
+        {
+         "action": "removeText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 1
+          },
+          "end": {
+           "row": 3,
+           "column": 0
+          }
+         },
+         "text": "\r\n"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "removeLines",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 0
+          },
+          "end": {
+           "row": 1,
+           "column": 0
+          }
+         },
+         "nl": "\r\n",
+         "lines": [
+          "2"
+         ]
+        },
+        {
+         "action": "insertLines",
+         "range": {
+          "start": {
+           "row": 1,
+           "column": 0
+          },
+          "end": {
+           "row": 2,
+           "column": 0
+          }
+         },
+         "lines": [
+          "2"
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertLines",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 0
+          },
+          "end": {
+           "row": 3,
+           "column": 0
+          }
+         },
+         "lines": [
+          "2"
+         ]
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "removeText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 0
+          },
+          "end": {
+           "row": 3,
+           "column": 1
+          }
+         },
+         "text": "4"
+        },
+        {
+         "action": "removeLines",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 0
+          },
+          "end": {
+           "row": 3,
+           "column": 0
+          }
+         },
+         "nl": "\r\n",
+         "lines": [
+          "3",
+          "2",
+          "2"
+         ]
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 0
+          },
+          "end": {
+           "row": 0,
+           "column": 3
+          }
+         },
+         "text": "all"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 3
+          },
+          "end": {
+           "row": 1,
+           "column": 0
+          }
+         },
+         "text": "\n"
+        },
+        {
+         "action": "insertLines",
+         "range": {
+          "start": {
+           "row": 1,
+           "column": 0
+          },
+          "end": {
+           "row": 2,
+           "column": 0
+          }
+         },
+         "lines": [
+          "new"
+         ]
+        }
+       ]
+      }
+     ]
+    ],
+    "redo": []
+   },
+   "/typed.js": {
+    "scrollTop": 0,
+    "scrollLeft": 0,
+    "selection": {
+     "start": {
+      "row": 0,
+      "column": 0
+     },
+     "end": {
+      "row": 0,
+      "column": 0
+     }
+    },
+    "lastUse": 1798283387717,
+    "undo": [
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 0
+          },
+          "end": {
+           "row": 2,
+           "column": 1
+          }
+         },
+         "text": "f"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 1
+          },
+          "end": {
+           "row": 2,
+           "column": 2
+          }
+         },
+         "text": "u"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 2
+          },
+          "end": {
+           "row": 2,
+           "column": 3
+          }
+         },
+         "text": "n"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 3
+          },
+          "end": {
+           "row": 2,
+           "column": 4
+          }
+         },
+         "text": "c"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 4
+          },
+          "end": {
+           "row": 2,
+           "column": 5
+          }
+         },
+         "text": "t"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 5
+          },
+          "end": {
+           "row": 2,
+           "column": 6
+          }
+         },
+         "text": "i"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 6
+          },
+          "end": {
+           "row": 2,
+           "column": 7
+          }
+         },
+         "text": "o"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 7
+          },
+          "end": {
+           "row": 2,
+           "column": 8
+          }
+         },
+         "text": "n"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 8
+          },
+          "end": {
+           "row": 2,
+           "column": 9
+          }
+         },
+         "text": " "
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 9
+          },
+          "end": {
+           "row": 2,
+           "column": 10
+          }
+         },
+         "text": "f"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 10
+          },
+          "end": {
+           "row": 2,
+           "column": 12
+          }
+         },
+         "text": "()"
+        }
+       ]
+      },
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 12
+          },
+          "end": {
+           "row": 2,
+           "column": 13
+          }
+         },
+         "text": " "
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 13
+          },
+          "end": {
+           "row": 2,
+           "column": 14
+          }
+         },
+         "text": "{"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 14
+          },
+          "end": {
+           "row": 3,
+           "column": 0
+          }
+         },
+         "text": "\n"
+        },
+        {
+         "action": "insertLines",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 0
+          },
+          "end": {
+           "row": 4,
+           "column": 0
+          }
+         },
+         "lines": [
+          "    "
+         ]
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 4,
+           "column": 0
+          },
+          "end": {
+           "row": 4,
+           "column": 1
+          }
+         },
+         "text": "}"
+        }
+       ]
+      },
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 4
+          },
+          "end": {
+           "row": 3,
+           "column": 5
+          }
+         },
+         "text": "r"
+        }
+       ]
+      },
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 5
+          },
+          "end": {
+           "row": 3,
+           "column": 6
+          }
+         },
+         "text": "e"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 6
+          },
+          "end": {
+           "row": 3,
+           "column": 7
+          }
+         },
+         "text": "t"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 7
+          },
+          "end": {
+           "row": 3,
+           "column": 8
+          }
+         },
+         "text": "u"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 8
+          },
+          "end": {
+           "row": 3,
+           "column": 9
+          }
+         },
+         "text": "r"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 9
+          },
+          "end": {
+           "row": 3,
+           "column": 10
+          }
+         },
+         "text": "n"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 10
+          },
+          "end": {
+           "row": 3,
+           "column": 11
+          }
+         },
+         "text": " "
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 11
+          },
+          "end": {
+           "row": 3,
+           "column": 13
+          }
+         },
+         "text": "''"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 12
+          },
+          "end": {
+           "row": 3,
+           "column": 13
+          }
+         },
+         "text": "é"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 13
+          },
+          "end": {
+           "row": 3,
+           "column": 15
+          }
+         },
+         "text": "😀"
+        }
+       ]
+      },
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 16
+          },
+          "end": {
+           "row": 3,
+           "column": 17
+          }
+         },
+         "text": ";"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "removeLines",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 0
+          },
+          "end": {
+           "row": 1,
+           "column": 0
+          }
+         },
+         "nl": "\n",
+         "lines": [
+          "var a = 1;"
+         ]
+        }
+       ]
+      }
+     ]
+    ],
+    "redo": [
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 7
+          },
+          "end": {
+           "row": 3,
+           "column": 8
+          }
+         },
+         "text": "x"
+        }
+       ]
+      }
+     ],
+     [
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 0
+          },
+          "end": {
+           "row": 0,
+           "column": 3
+          }
+         },
+         "text": "one"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 0,
+           "column": 3
+          },
+          "end": {
+           "row": 1,
+           "column": 0
+          }
+         },
+         "text": "\n"
+        },
+        {
+         "action": "insertLines",
+         "range": {
+          "start": {
+           "row": 1,
+           "column": 0
+          },
+          "end": {
+           "row": 2,
+           "column": 0
+          }
+         },
+         "lines": [
+          "two"
+         ]
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 0
+          },
+          "end": {
+           "row": 2,
+           "column": 5
+          }
+         },
+         "text": "three"
+        }
+       ]
+      },
+      {
+       "group": "doc",
+       "deltas": [
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 5
+          },
+          "end": {
+           "row": 3,
+           "column": 6
+          }
+         },
+         "text": "/"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 5
+          },
+          "end": {
+           "row": 2,
+           "column": 6
+          }
+         },
+         "text": "/"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 3,
+           "column": 6
+          },
+          "end": {
+           "row": 3,
+           "column": 7
+          }
+         },
+         "text": "/"
+        },
+        {
+         "action": "insertText",
+         "range": {
+          "start": {
+           "row": 2,
+           "column": 6
+          },
+          "end": {
+           "row": 2,
+           "column": 7
+          }
+         },
+         "text": "/"
+        }
+       ]
+      }
+     ]
+    ]
+   }
+  },
+  "recent.commands": {
+   "Edit:Remove Line": 1798283398726,
+   "Edit:Move Lines Down": 1798283399459,
+   "Edit:Copy Lines Down": 1798283400191
+  }
+ }
+}

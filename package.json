@@ -1,0 +1,38 @@
+{
+  "name": "zed-revival",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Revival of the Zed code editor as a web app",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run && playwright test",
+    "test:unit": "vitest run",
+    "test:dev": "playwright test --project=dev",
+    "test:built": "playwright test --project=built",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p relay",
+    "release": "bash scripts/release.sh"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "lib0": "0.2.120",
+    "y-protocols": "1.0.7",
+    "yjs": "13.6.33"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "ace-builds": "1.45.2",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wrangler": "4.177.0"
+  }
+}

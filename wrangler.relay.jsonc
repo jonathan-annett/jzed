@@ -1,0 +1,21 @@
+{
+    // The Worker `jzed-relay`: the relay for shared sessions, meant for
+    // relay.jzed.dev. NOT deployed yet, and the editor does not know it:
+    // so far it is code and tests only, and nobody can reach it. It has a script and a
+    // Durable Object, unlike the three static sites, and no files to serve.
+    // The variables TEST_ORIGIN and TEST_MIN_VERSION (relay/rules.ts) are for
+    // `wrangler dev` in the tests. Never add them, or any "vars", here.
+    "name": "jzed-relay",
+    "main": "relay/index.ts",
+    "compatibility_date": "2026-12-17",
+    "workers_dev": false,
+    "preview_urls": false,
+    // Cloudflare's own request logs hold the address, and with it the room id
+    "observability": { "enabled": false },
+    "durable_objects": {
+        "bindings": [{ "name": "ROOMS", "class_name": "RelayRoom" }]
+    },
+    "migrations": [
+        { "tag": "v1", "new_sqlite_classes": ["RelayRoom"] }
+    ]
+}

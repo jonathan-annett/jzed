@@ -213,13 +213,6 @@
             "value": "zed",
             "readOnly": true
         },
-        "Configuration:Preferences:KeyBinding:Emacs": {
-            "doc": "Set keybinding to Emacs keybindings.",
-            "scriptUrl": "./command/set_preference.js",
-            "preference": "keybinding",
-            "value": "emacs",
-            "readOnly": true
-        },
         "Configuration:Preferences:KeyBinding:Vim": {
             "doc": "Set keybinding to Vim keybindings.",
             "scriptUrl": "./command/set_preference.js",

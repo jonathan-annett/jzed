@@ -1,0 +1,22 @@
+{
+    // The Cloudflare Worker `jzed`: the editor origin (jzed.dev)
+    // as a static site. No script, so requests are not billed. `public/`
+    // exists only on the `main` branch and is written by `npm run release`
+    // from a tested commit; its headers are in `public/_headers`. The sandbox
+    // origin is a second Worker, `jzed-sandbox` (wrangler.sandbox.jsonc).
+    // The custom domain is attached in the Cloudflare dashboard, where
+    // "Always Use HTTPS" must be on for the zone: nothing here redirects http.
+    // See docs/sandbox-isolation.md.
+    "name": "jzed",
+    "compatibility_date": "2026-12-17",
+    // There is no script to send these addresses to the editor, so have none:
+    // a copy of the editor there would have storage of its own and no sandbox
+    "workers_dev": false,
+    "preview_urls": false,
+    "assets": {
+        "directory": "./public",
+        // As before: "/editor.html" redirects to "/editor"
+        "html_handling": "auto-trailing-slash",
+        "not_found_handling": "none"
+    }
+}

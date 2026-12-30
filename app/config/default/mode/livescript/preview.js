@@ -12,5 +12,5 @@ module.exports = function(info) {
     } catch(e){
        javascript = e.message;
     }
-    return preview.showPreview("<pre>" + javascript.replace(/</g, "&lt;") + "</pre>");
+    return preview.showPreview("<pre>" + javascript.replace(/</g, "&lt;") + "</pre>", false, true);
 };

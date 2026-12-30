@@ -1,0 +1,124 @@
+{
+  "about": "Pairing links and what aceedit's page did with each on its development server: started pairing, said that the link is incomplete, or showed another page. The origin is replaced by an example.",
+  "generatedFrom": {
+    "repository": "aceedit",
+    "commit": "e1ebd6ba3da5824181e8a2b8241e691a98955456"
+  },
+  "links": [
+    {
+      "name": "well formed",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "accepted",
+      "room": "QEFCQ0RFRkdISUpLTE1OTw",
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "slash after the room",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw/#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "accepted",
+      "room": "QEFCQ0RFRkdISUpLTE1OTw",
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "query is ignored",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw?x=1#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "accepted",
+      "room": "QEFCQ0RFRkdISUpLTE1OTw",
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "last key character with unused bits set",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh9",
+      "result": "accepted",
+      "room": "QEFCQ0RFRkdISUpLTE1OTw",
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh9"
+    },
+    {
+      "name": "last room character with unused bits set",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTx#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "accepted",
+      "room": "QEFCQ0RFRkdISUpLTE1OTx",
+      "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+    },
+    {
+      "name": "no key",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw",
+      "result": "refused"
+    },
+    {
+      "name": "empty key",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#",
+      "result": "refused"
+    },
+    {
+      "name": "key too short",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh",
+      "result": "refused"
+    },
+    {
+      "name": "key too long",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8A",
+      "result": "refused"
+    },
+    {
+      "name": "key with padding",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+      "result": "refused"
+    },
+    {
+      "name": "key in ordinary base64",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh+",
+      "result": "refused"
+    },
+    {
+      "name": "key with an addition",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&v=2",
+      "result": "refused"
+    },
+    {
+      "name": "space after the key",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8%20",
+      "result": "refused"
+    },
+    {
+      "name": "room too short",
+      "link": "https://relay.example/pair/EFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "refused"
+    },
+    {
+      "name": "room too long",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTwA#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "refused"
+    },
+    {
+      "name": "room with a dot",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OT.#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "refused"
+    },
+    {
+      "name": "no room",
+      "link": "https://relay.example/pair/#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "not a pairing link"
+    },
+    {
+      "name": "other path",
+      "link": "https://relay.example/p/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "not a pairing link"
+    },
+    {
+      "name": "path in capitals",
+      "link": "https://relay.example/PAIR/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "not a pairing link"
+    },
+    {
+      "name": "path below",
+      "link": "https://relay.example/pair/QEFCQ0RFRkdISUpLTE1OTw/x#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "not a pairing link"
+    },
+    {
+      "name": "path before",
+      "link": "https://relay.example/x/pair/QEFCQ0RFRkdISUpLTE1OTw#AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "result": "not a pairing link"
+    }
+  ]
+}

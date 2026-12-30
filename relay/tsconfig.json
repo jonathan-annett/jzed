@@ -1,0 +1,10 @@
+{
+    // The Workers runtime has other globals than a page, so the relay is checked apart
+    "extends": "../tsconfig.json",
+    "compilerOptions": {
+        "lib": ["ES2022"],
+        "types": ["@cloudflare/workers-types"]
+    },
+    "include": ["*.ts"],
+    "exclude": []
+}

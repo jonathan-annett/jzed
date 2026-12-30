@@ -1,16 +1,11 @@
-define(function(require, exports, module) {
-    plugin.provides = ["webserver"];
-    return plugin;
+import createApi from "./webserver.web.js";
 
-    function plugin(options, imports, register) {
-        var api;
-        if(window.isNodeWebkit) {
-            api = require("./webserver.nw")();
-        } else {
-            api = require("./webserver.chrome")();
-        }
-        register(null, {
-            webserver: api
-        });
-    }
-});
+plugin.provides = ["webserver"];
+export default plugin;
+
+function plugin(options, imports, register) {
+    var api = createApi();
+    register(null, {
+        webserver: api
+    });
+}

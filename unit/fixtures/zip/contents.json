@@ -1,0 +1,14 @@
+{
+    "hash": "b1062c4d3dc03689b5a9b09a4a3cf97030e0845b6c1eef83e15ac335a7bd1b59",
+    "paths": [
+        "README.md",
+        "a-b/x.txt",
+        "a/b.txt",
+        "data.bin",
+        "empty.txt",
+        "src/Main.js",
+        "src/\u00e9t\u00e9/na\u00efve file.txt",
+        "\uff5e.txt",
+        "\ud83c\udf89 party.txt"
+    ]
+}

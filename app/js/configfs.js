@@ -1,17 +1,12 @@
-define(function(require, exports, module) {
-    plugin.consumes = ["command"];
-    plugin.provides = ["configfs"];
-    return plugin;
+import createApi from "./configfs.web.js";
 
-    function plugin(options, imports, register) {
-        var api;
-        if(window.isNodeWebkit) {
-            api = require("./configfs.nw")(imports.command);
-        } else {
-            api = require("./configfs.chrome")(imports.command);
-        }
-        register(null, {
-            configfs: api
-        });
-    }
-});
+plugin.consumes = ["command"];
+plugin.provides = ["configfs"];
+export default plugin;
+
+function plugin(options, imports, register) {
+    var api = createApi(imports.command);
+    register(null, {
+        configfs: api
+    });
+}

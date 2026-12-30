@@ -20,6 +20,7 @@
         "highlightSelectedWord": true,
         "hygienicMode": false,
         "hygienicModeRemote": true,
+        "indentWrappedLines": false,
         "keybinding": "zed",
         "nativeScrollBars": false,
         "persistentTree": false,

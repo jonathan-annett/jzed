@@ -8,5 +8,5 @@ var coffee = require("./coffee-script.js");
 module.exports = function(info) {
     var text = info.inputs.text;
     var javascript = coffee.compile(text);
-    return preview.showPreview("<pre>" + javascript.replace(/</g, "&lt;") + "</pre>");
+    return preview.showPreview("<pre>" + javascript.replace(/</g, "&lt;") + "</pre>", false, true);
 };

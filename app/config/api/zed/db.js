@@ -10,7 +10,7 @@ module.exports = {
         return module.exports.putMany(storeName, [obj]);
     },
     delete: function(storeName, keyPath) {
-        return module.exports.putMany(storeName, [keyPath]);
+        return module.exports.deleteMany(storeName, [keyPath]);
     },
     getMany: function(storeName, keyPaths) {
         return sandboxRequest("zed/db", "getMany", [storeName, keyPaths]);

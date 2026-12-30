@@ -28,17 +28,18 @@
  *
  * ***** END LICENSE BLOCK ******/
 
-define(function(require, exports, module) {
-"use strict";
+import acePopupModule from "./ace_popup.js";
+import { asOneStep } from "./undo_step.js";
+var exports = {};
 
 var ID_REGEX = /[a-zA-Z_0-9\$-]|[^\u0000-\u007F]/;
 
-var HashHandler = require("ace/keyboard/hash_handler").HashHandler;
-var AcePopup = require("./ace_popup").AcePopup;
-var util = require("ace/autocomplete/util");
-var event = require("ace/lib/event");
-var lang = require("ace/lib/lang");
-var snippetManager = require("ace/snippets").snippetManager;
+var HashHandler = ace.require("ace/keyboard/hash_handler").HashHandler;
+var AcePopup = acePopupModule.AcePopup;
+var util = ace.require("ace/autocomplete/util");
+var event = ace.require("ace/lib/event");
+var lang = ace.require("ace/lib/lang");
+var snippetManager = ace.require("ace/snippets").snippetManager;
 
 var Autocomplete = function() {
     this.autoInsert = true;
@@ -171,17 +172,20 @@ var Autocomplete = function() {
         if (data.completer && data.completer.insertMatch) {
             data.completer.insertMatch(this.editor);
         } else {
-            if (this.completions.filterText) {
-                var ranges = this.editor.selection.getAllRanges();
-                for (var i = 0, range; range = ranges[i]; i++) {
-                    range.start.column -= this.completions.filterText.length;
-                    this.editor.session.remove(range);
+            // Taking out what was typed and putting in the word is one step
+            asOneStep(this.editor.session, null, () => {
+                if (this.completions.filterText) {
+                    var ranges = this.editor.selection.getAllRanges();
+                    for (var i = 0, range; range = ranges[i]; i++) {
+                        range.start.column -= this.completions.filterText.length;
+                        this.editor.session.remove(range);
+                    }
                 }
-            }
-            if (data.snippet)
-                snippetManager.insertSnippet(this.editor, data.snippet);
-            else
-                this.editor.execCommand("insertstring", data.value || data);
+                if (data.snippet)
+                    snippetManager.insertSnippet(this.editor, data.snippet);
+                else
+                    this.editor.execCommand("insertstring", data.value || data);
+            });
         }
         this.detach();
     };
@@ -267,7 +271,6 @@ var Autocomplete = function() {
                 if (!results.finished) return;
                 return this.detach();
             }.bind(this);
-
 
             var prefix = results.prefix;
             var matches = results && results.matches;
@@ -396,4 +399,4 @@ var FilteredList = function(array, filterText) {
 exports.Autocomplete = Autocomplete;
 exports.FilteredList = FilteredList;
 
-});
+export default exports;

@@ -1,17 +1,12 @@
-define(function(require, exports, module) {
-    plugin.consumes = ["eventbus", "background", "command"];
-    plugin.provides = ["window"];
-    return plugin;
+import createApi from "./window.web.js";
 
-    function plugin(options, imports, register) {
-        var api;
-        if(window.isNodeWebkit) {
-            api = require("./window.nw")(imports.command, imports.background);
-        } else {
-            api = require("./window.chrome")(imports.eventbus, imports.background);
-        }
-        register(null, {
-            window: api
-        });
-    }
-});
+plugin.consumes = ["eventbus", "background", "command"];
+plugin.provides = ["window"];
+export default plugin;
+
+function plugin(options, imports, register) {
+    var api = createApi(imports.eventbus, imports.background);
+    register(null, {
+        window: api
+    });
+}

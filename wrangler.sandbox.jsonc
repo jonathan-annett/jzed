@@ -1,0 +1,23 @@
+{
+    // The second Cloudflare Worker, `jzed-sandbox`: the sandbox origin
+    // (sandbox.jzed.net) as a static site. No script, so requests are not
+    // billed. `public-sandbox/` exists only on the `main` branch and is
+    // written by `npm run release`; it holds the files extension code needs,
+    // with their headers in `_headers`. The custom domain is attached in the
+    // Cloudflare dashboard. Deploy: `npx wrangler deploy -c wrangler.sandbox.jsonc`
+    // See docs/sandbox-isolation.md.
+    "name": "jzed-sandbox",
+    "compatibility_date": "2026-12-17",
+    // The workers.dev address serves the same public files and runs nothing
+    // (the frame answers only a configured address). Kept so that headers can
+    // be checked before the domain is moved.
+    "workers_dev": true,
+    "preview_urls": false,
+    "assets": {
+        "directory": "./public-sandbox",
+        // Each file at exactly its own name, ".html" included: the editor asks
+        // for "frame.html", and `_headers` matches the address as asked
+        "html_handling": "none",
+        "not_found_handling": "none"
+    }
+}

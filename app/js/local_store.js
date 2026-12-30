@@ -1,18 +1,13 @@
-/*global define, _, nodeRequire */
-define(function(require, exports, module) {
-    plugin.consumes = [];
-    plugin.provides = ["local_store"];
-    return plugin;
+/*global _, nodeRequire */
+import createApi from "./local_store.web.js";
 
-    function plugin(options, imports, register) {
-        var api;
-        if(window.isNodeWebkit) {
-            api = require("./local_store.nw")();
-        } else {
-            api = require("./local_store.chrome")();
-        }
-        register(null, {
-            local_store: api
-        });
-    }
-});
+plugin.consumes = [];
+plugin.provides = ["local_store"];
+export default plugin;
+
+function plugin(options, imports, register) {
+    var api = createApi();
+    register(null, {
+        local_store: api
+    });
+}

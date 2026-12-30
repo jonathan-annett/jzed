@@ -1,0 +1,73 @@
+{
+  "about": "Binary frames made by encrypt() with a fixed key and fixed nonces; rejected: refused by decrypt().",
+  "generatedFrom": {
+    "repository": "aceedit",
+    "commit": "e1ebd6ba3da5824181e8a2b8241e691a98955456"
+  },
+  "sessionId": "QEFCQ0RFRkdISUpLTE1OTw",
+  "sessionIdBytes": "404142434445464748494a4b4c4d4e4f",
+  "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "keyBytes": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "frames": [
+    {
+      "name": "one byte",
+      "nonce": "000102030405060708090a0b",
+      "plaintext": "00",
+      "frame": "000102030405060708090a0b47e21e7614fe81b8503617cc0c094e7b79"
+    },
+    {
+      "name": "text, UTF-8",
+      "nonce": "101112131415161718191a1b",
+      "plaintext": "73657373696f6e2070726f746f636f6c3a206772c3bcc39f6520f09f9982",
+      "frame": "101112131415161718191a1b0e9beb6520a65493ba076769601a063fed70297cd87e942e82d912f8c7d68070f0785a51aca22ce0dece7f72a153"
+    },
+    {
+      "name": "every byte value",
+      "nonce": "f8f9fafbfcfdfeff00010203",
+      "plaintext": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff",
+      "frame": "f8f9fafbfcfdfeff00010203ffd167323690a7632bfdacef0df78a4dc62b06dbc0b36361367bcab5230c8fa14384fb4093c7b591010d9d6cb442df2a73773f63754b9db67105d72e4475ce0a0b49ffab29165f0c1ebd2ff3bf8963810a9a49c25dba0470e4c95bd41bb5cac0ad6e441ad6cae0bb830fae6a2b9295320c2bc6a7ba4f699338a7692dc46a15d610c27d65ccc13da7267d1a92efd2b08a406667fca2382930b92761bfa51cd7c4f4cf2bb7d63accaf298ef6a4efc152d88f0cd4ccaf91915eac0e4ba16a3d62a9429bb5e4df3f04f0d0234063a02f8eafab21fa305ca7a52e0ed7d539ebc629fc11d9d6ec5d8f865e64c27cff6b37ea610eff3b468030c44293a36b6db2c44873a509927fcd31d9c81e7c45e0f77dc4de"
+    },
+    {
+      "name": "same plaintext, other nonce",
+      "nonce": "0102030405060708090a0b0c",
+      "plaintext": "00",
+      "frame": "0102030405060708090a0b0c0518d6128085d5b489eb9d1a102dd52a9f"
+    },
+    {
+      "name": "empty plaintext",
+      "nonce": "202122232425262728292a2b",
+      "plaintext": "",
+      "frame": "202122232425262728292a2b9ea2c4d833e6356bebf2973f7e7189e2"
+    }
+  ],
+  "rejected": [
+    {
+      "name": "empty",
+      "frame": ""
+    },
+    {
+      "name": "nonce only",
+      "frame": "101112131415161718191a1b"
+    },
+    {
+      "name": "shorter than nonce and tag",
+      "frame": "101112131415161718191a1b0e9beb6520a65493ba076769601a06"
+    },
+    {
+      "name": "nonce changed",
+      "frame": "111112131415161718191a1b0e9beb6520a65493ba076769601a063fed70297cd87e942e82d912f8c7d68070f0785a51aca22ce0dece7f72a153"
+    },
+    {
+      "name": "ciphertext changed",
+      "frame": "101112131415161718191a1b0f9beb6520a65493ba076769601a063fed70297cd87e942e82d912f8c7d68070f0785a51aca22ce0dece7f72a153"
+    },
+    {
+      "name": "tag changed",
+      "frame": "101112131415161718191a1b0e9beb6520a65493ba076769601a063fed70297cd87e942e82d912f8c7d68070f0785a51aca22ce0dece7f72a152"
+    },
+    {
+      "name": "last byte missing",
+      "frame": "101112131415161718191a1b0e9beb6520a65493ba076769601a063fed70297cd87e942e82d912f8c7d68070f0785a51aca22ce0dece7f72a1"
+    }
+  ]
+}

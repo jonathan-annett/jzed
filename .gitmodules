@@ -1,6 +1,3 @@
-[submodule "app/manual"]
-	path = app/manual
-	url = https://github.com/zedapp/manual.git
 [submodule "app/config/packages/gh/zedapp/javascript-mode"]
 	path = app/config/packages/gh/zedapp/javascript-mode
 	url = https://github.com/zedapp/javascript-mode.git
@@ -25,9 +22,6 @@
 [submodule "app/config/packages/gh/zedapp/bracket-check"]
 	path = app/config/packages/gh/zedapp/bracket-check
 	url = https://github.com/zedapp/bracket-check.git
-[submodule "app/ace"]
-	path = app/ace
-	url = https://github.com/zefhemel/ace-builds.git
 [submodule "app/config/packages/gh/zedapp/snippets"]
 	path = app/config/packages/gh/zedapp/snippets
 	url = https://github.com/zedapp/snippets.git

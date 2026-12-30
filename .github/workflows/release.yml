@@ -1,0 +1,300 @@
+# The release gate, on GitHub's machines.
+#
+# Three branches ask for a run. Push a commit of `revival` to one of them:
+#     git push jzed <commit>:refs/heads/<branch> --force
+#
+# `release-request`: the whole gate (typecheck, build, unit tests, every browser
+#     test, split over four machines) and, only if all of it passes, the built
+#     sites are published to `main` with scripts/release.sh, which is what
+#     deploys. Nothing else pushes `main`. If the whole suite has already passed
+#     for exactly this commit (see `last-full.txt` below), it is not run again.
+# `test-request`: the same whole suite, nothing published.
+# `quick-request`: for work in progress. Typecheck, build, all unit tests, and
+#     the browser tests of the areas that changed since the last commit for
+#     which the whole suite passed, plus a small fixed set, against the built
+#     editor only, on one machine (scripts/select-tests.mjs decides). It turns
+#     into the whole suite by itself when the change touches what is served or
+#     how the sites are kept apart, when the files are not known to the
+#     selection, and after four quick runs in a row. Nothing is published, and a
+#     quick run never counts for a release.
+#
+# `npm run release` on a developer machine still works and does the whole gate
+# in one place.
+#
+# The result is written to the branch `ci-results` (one small text file per
+# run, and `latest.txt`), for tools that cannot read the Actions pages. There
+# too: `last-full.txt`, the last commit for which the whole suite passed, and
+# `quick-count.txt`, the quick runs that passed since.
+name: Release gate
+
+on:
+  push:
+    branches: [release-request, test-request, quick-request]
+
+# One release at a time; a newer request waits for the older one
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    name: Decide what to run
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mode: ${{ steps.decide.outputs.mode }}
+      specs: ${{ steps.decide.outputs.specs }}
+      why: ${{ steps.decide.outputs.why }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide
+        id: decide
+        run: |
+          set -eu
+          last=""; count=0
+          # No --depth here: it would cut the history that the ancestor check needs
+          if git fetch -q origin ci-results 2>/dev/null; then
+            last="$(git show FETCH_HEAD:last-full.txt 2>/dev/null | head -1 | tr -cd '0-9a-f' || true)"
+            count="$(git show FETCH_HEAD:quick-count.txt 2>/dev/null | head -1 | tr -cd '0-9' || true)"
+          fi
+          count="${count:-0}"
+          mode=full; specs=""; why="the whole suite was asked for"
+          case "$GITHUB_REF_NAME" in
+            release-request)
+              why="a release needs the whole suite"
+              if [ -n "$last" ] && [ "$last" = "$GITHUB_SHA" ]; then
+                mode=none; why="the whole suite has already passed for this commit"
+              fi ;;
+            quick-request)
+              if [ -z "$last" ] || ! git cat-file -e "$last^{commit}" 2>/dev/null; then
+                why="no commit is recorded for which the whole suite passed"
+              elif ! git merge-base --is-ancestor "$last" "$GITHUB_SHA"; then
+                why="the last fully tested commit is not an ancestor of this one"
+              elif [ "$count" -ge 4 ]; then
+                why="four quick runs have passed since the last whole suite"
+              else
+                chosen="$(node scripts/select-tests.mjs "$last" "$GITHUB_SHA")"
+                if [ "$chosen" = "full" ]; then
+                  why="the change touches what is served, or files the selection does not know"
+                else
+                  mode=quick; specs="$chosen"; why="changes since $(echo "$last" | cut -c1-7)"
+                fi
+              fi ;;
+          esac
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
+          echo "why=$why" >> "$GITHUB_OUTPUT"
+          echo "mode: $mode ($why)"; echo "specs: $specs"
+
+  checks:
+    name: Typecheck, build, unit tests
+    needs: plan
+    if: needs.plan.outputs.mode != 'none'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install, typecheck, build, unit tests
+        run: |
+          set -o pipefail
+          { npm ci && npm run typecheck && npm run build && npm run test:unit; } 2>&1 | tee checks.log
+      - name: Keep the end of the log
+        if: always()
+        run: tail -12 checks.log | sed 's/\x1b\[[0-9;]*m//g' > summary-0-checks.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: summary-0-checks
+          path: summary-0-checks.txt
+          retention-days: 7
+
+  browser:
+    name: Browser tests (${{ matrix.shard }} of 4)
+    needs: plan
+    if: needs.plan.outputs.mode == 'full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Chrome
+        run: google-chrome --version
+      - name: Browser tests
+        run: |
+          set -o pipefail
+          npm ci 2>&1 | tail -5
+          npx playwright test --shard=${{ matrix.shard }}/4 2>&1 | tee browser-${{ matrix.shard }}.log
+      - name: Keep the failures
+        if: always()
+        run: |
+          { grep -E '✘|^\s+[0-9]+ (passed|failed|flaky|skipped|did not run)' browser-${{ matrix.shard }}.log || true
+            echo '----'
+            awk '/^  [0-9]+\) /{f=1} f' browser-${{ matrix.shard }}.log | head -150 || true
+            echo '---- end of log'
+            tail -15 browser-${{ matrix.shard }}.log || true
+          } > summary-${{ matrix.shard }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: summary-${{ matrix.shard }}
+          path: summary-${{ matrix.shard }}.txt
+          retention-days: 7
+
+  quick:
+    name: Browser tests of the changed areas
+    needs: plan
+    if: needs.plan.outputs.mode == 'quick'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Chrome
+        run: google-chrome --version
+      - name: Browser tests
+        env:
+          SPECS: ${{ needs.plan.outputs.specs }}
+        run: |
+          set -o pipefail
+          npm ci 2>&1 | tail -5
+          echo "specs: $SPECS"
+          # shellcheck disable=SC2086
+          npx playwright test --project=built $SPECS 2>&1 | tee browser-q.log
+      - name: Keep the failures
+        if: always()
+        run: |
+          { grep -E '✘|^\s+[0-9]+ (passed|failed|flaky|skipped|did not run)' browser-q.log || true
+            echo '----'
+            awk '/^  [0-9]+\) /{f=1} f' browser-q.log | head -150 || true
+            echo '---- end of log'
+            tail -15 browser-q.log || true
+          } > summary-q.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: summary-q
+          path: summary-q.txt
+          retention-days: 7
+
+  publish:
+    name: Publish to main
+    needs: [plan, checks, browser]
+    # Only a push to `release-request` publishes, and only when the whole suite
+    # passed: in this run, or before for exactly this commit (mode `none`)
+    if: >-
+      always() && github.ref == 'refs/heads/release-request' && needs.plan.result == 'success' &&
+      (needs.plan.outputs.mode == 'none' ||
+       (needs.plan.outputs.mode == 'full' && needs.checks.result == 'success' && needs.browser.result == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    outputs:
+      result: ${{ steps.release.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build and publish
+        id: release
+        env:
+          REMOTE: origin
+          RELEASE_GATE: passed-in-ci
+        run: |
+          git config user.name "jzed release gate"
+          git config user.email "release-gate@users.noreply.github.com"
+          set -o pipefail
+          bash scripts/release.sh | tee "$RUNNER_TEMP/release.log"
+          echo "result=$(grep "^release: pushed" "$RUNNER_TEMP/release.log" | tail -1)" >> "$GITHUB_OUTPUT"
+
+  report:
+    name: Write the result to ci-results
+    needs: [plan, checks, browser, quick, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: summaries
+          pattern: summary-*
+          merge-multiple: true
+        continue-on-error: true
+      - name: Commit the result
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          short="$(echo "$GITHUB_SHA" | cut -c1-7)"
+          file="$(date -u +%Y-%m-%d-%H%M)-$short.txt"
+          {
+            echo "commit $GITHUB_SHA"
+            echo "run https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+            echo "finished $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "mode: ${{ needs.plan.outputs.mode }} (${{ needs.plan.outputs.why }})"
+            echo "specs: ${{ needs.plan.outputs.specs }}"
+            echo "checks: ${{ needs.checks.result }}"
+            echo "browser: ${{ needs.browser.result }}"
+            echo "quick: ${{ needs.quick.result }}"
+            echo "publish: ${{ needs.publish.result }}"
+            echo "published: ${{ needs.publish.outputs.result }}"
+            for f in summaries/summary-*.txt; do
+              [ -f "$f" ] || continue
+              echo; echo "== $(basename "$f")"; cat "$f"
+            done
+          } > "/tmp/$file"
+          git init -q results && cd results
+          git config user.name "jzed release gate"
+          git config user.email "release-gate@users.noreply.github.com"
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 "$url" ci-results 2>/dev/null; then
+            git checkout -q -b ci-results FETCH_HEAD
+          else
+            git checkout -q --orphan ci-results
+          fi
+          cp "/tmp/$file" .
+          cp "/tmp/$file" latest.txt
+          # The whole suite passed for this commit: later quick runs compare with it
+          if [ "${{ needs.plan.outputs.mode }}" = full ] && [ "${{ needs.checks.result }}" = success ] && [ "${{ needs.browser.result }}" = success ]; then
+            echo "$GITHUB_SHA" > last-full.txt
+            echo 0 > quick-count.txt
+          fi
+          if [ "${{ needs.plan.outputs.mode }}" = quick ] && [ "${{ needs.checks.result }}" = success ] && [ "${{ needs.quick.result }}" = success ]; then
+            echo $(( $(cat quick-count.txt 2>/dev/null || echo 0) + 1 )) > quick-count.txt
+          fi
+          git add -A
+          git commit -q -m "Result for $short (${{ needs.plan.outputs.mode }}): checks ${{ needs.checks.result }}, browser ${{ needs.browser.result }}, quick ${{ needs.quick.result }}, publish ${{ needs.publish.result }}"
+          git push -q "$url" HEAD:ci-results

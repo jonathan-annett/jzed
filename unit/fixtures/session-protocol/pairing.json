@@ -1,0 +1,154 @@
+{
+  "about": "Commitment and code, key agreement, sealed session record and the four pairing messages, made by randomCode(), generateEcdh(), commitment(), sharedKey(), sealJson() and PairingChannel. All keys are test keys.",
+  "generatedFrom": {
+    "repository": "aceedit",
+    "commit": "e1ebd6ba3da5824181e8a2b8241e691a98955456"
+  },
+  "joiner": {
+    "privateJwk": {
+      "key_ops": [
+        "deriveKey"
+      ],
+      "ext": true,
+      "kty": "EC",
+      "x": "4SF2crZuFtnpDBSKrxBoq6w3v2POtE2zpI3RInTMGlE",
+      "y": "XwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw",
+      "crv": "P-256",
+      "d": "sLv34mDp9MStJLXLhsqb1DYKrkW8PmhcuDv-gCeeHiw"
+    },
+    "pub": "BOEhdnK2bhbZ6QwUiq8QaKusN79jzrRNs6SN0SJ0zBpRXwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw"
+  },
+  "holder": {
+    "privateJwk": {
+      "key_ops": [
+        "deriveKey"
+      ],
+      "ext": true,
+      "kty": "EC",
+      "x": "Ci7JwJ5LU6TfEH4Bj__gt6JRyTDjXtluZAkY-QmBv30",
+      "y": "1oIYD0bTJn9bXyrBrHg8I31wZQ97RfoLpTwIwjXuAIM",
+      "crv": "P-256",
+      "d": "nF5qdUrY5KX27HOY5PXdQ6he_ynjYxsGk18FuwbOamQ"
+    },
+    "pub": "BAouycCeS1Ok3xB-AY__4LeiUckw417ZbmQJGPkJgb991oIYD0bTJn9bXyrBrHg8I31wZQ97RfoLpTwIwjXuAIM"
+  },
+  "codes": [
+    {
+      "random": 0,
+      "code": "0000",
+      "commit": "vVaBXA_eb9ALv9t2VUT2hO4-dLqNu3hH7cS204SEAps"
+    },
+    {
+      "random": 7,
+      "code": "0007",
+      "commit": "Po9AhEZG0Ef-9SboDjPQPqBPIWRIBOKMcxqCgv3RaYA"
+    },
+    {
+      "random": 4821,
+      "code": "4821",
+      "commit": "AiJ8FssgTz94RrhRThpLjewpjN1-O09jC6a09rDUGf0"
+    },
+    {
+      "random": 9999,
+      "code": "9999",
+      "commit": "Vz1M7KXJNguk8ayAhG1SjUwIf3p3lMfKHZ7w02Wt9Tk"
+    },
+    {
+      "random": 10000,
+      "code": "0000",
+      "commit": "vVaBXA_eb9ALv9t2VUT2hO4-dLqNu3hH7cS204SEAps"
+    },
+    {
+      "random": 4294967295,
+      "code": "7295",
+      "commit": "Ey6JcqK1sxBUr3RxDNUoTV2QEal0p_Z0yFHHIY6pq88"
+    }
+  ],
+  "sealed": [
+    {
+      "name": "folder session",
+      "payload": {
+        "record": {
+          "id": "QEFCQ0RFRkdISUpLTE1OTw",
+          "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "name": "my-project",
+          "device": "Mac · Chrome"
+        },
+        "ephemeral": false
+      },
+      "plaintext": "{\"record\":{\"id\":\"QEFCQ0RFRkdISUpLTE1OTw\",\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"name\":\"my-project\",\"device\":\"Mac · Chrome\"},\"ephemeral\":false}",
+      "nonce": "303132333435363738393a3b",
+      "box": "MDEyMzQ1Njc4OTo7iCNF_5t8W4r7VCbC8evIGE9ntoA8wcfAdMM3fUz3Xe_uPHGZFex7FEBkyvuoccfVJ5uJTIqZbnEbfkOgQg0J9sQNgLAn3-O8u8Mjng-DdakBLKsellKDr6S9m4LjZCMV0YWTNwbaY5qZrT_La7OsFhKpsOKsvOzxXoWEXyKcFznv8ISt3VcEzZ1NqtIut0lqUWGx2KbO8MKOdUuCr2MHWjv4qarAknXq4qScwdU"
+    },
+    {
+      "name": "private note",
+      "payload": {
+        "record": {
+          "id": "QEFCQ0RFRkdISUpLTE1OTw",
+          "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "name": "Private note",
+          "device": "Mac · Chrome"
+        },
+        "ephemeral": true
+      },
+      "plaintext": "{\"record\":{\"id\":\"QEFCQ0RFRkdISUpLTE1OTw\",\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"name\":\"Private note\",\"device\":\"Mac · Chrome\"},\"ephemeral\":true}",
+      "nonce": "38393a3b3c3d3e3f40414243",
+      "box": "ODk6Ozw9Pj9AQUJDY1GvR-DDFBZMHK8uUu0-8Ki3WtSExiucN_GtOwinaW0Q73aTPBYshycjz3DK7vnWLxfzvtJlSZFTc1Ra_5bnfqSAcqm1Fw6lt9IuNjdPdDvhPjK4RxZxmNwVvHJd_6rmITOqjYJoBiAYZp2wOiFNaIyTjsBzZFH1k8dAfv7B3SQV4eJiw6Xj1pvdLKNzcZddIO8LQDRwuWuX7D591Y5wg1Hl9Bku-_9XjwDCB3mH"
+    }
+  ],
+  "channel": {
+    "room": "kJGSk5SVlpeYmZqbnJ2enw",
+    "key": "YGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn8",
+    "owner": "wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8",
+    "urls": [
+      "wss://relay.example/ws/kJGSk5SVlpeYmZqbnJ2enw?role=desktop",
+      "wss://relay.example/ws/kJGSk5SVlpeYmZqbnJ2enw?role=phone"
+    ],
+    "holderText": [
+      "{\"t\":\"claim\",\"h\":\"81171c18266142622b330b901decbf2c78270252338bc9e10634d84ea84650f5\"}",
+      "{\"t\":\"revoke\",\"secret\":\"wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t8\"}"
+    ],
+    "messages": [
+      {
+        "from": "joiner",
+        "message": {
+          "t": "hello",
+          "pub": "BOEhdnK2bhbZ6QwUiq8QaKusN79jzrRNs6SN0SJ0zBpRXwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw",
+          "commit": "AiJ8FssgTz94RrhRThpLjewpjN1-O09jC6a09rDUGf0",
+          "device": "Linux · Chrome"
+        },
+        "plaintext": "{\"t\":\"hello\",\"pub\":\"BOEhdnK2bhbZ6QwUiq8QaKusN79jzrRNs6SN0SJ0zBpRXwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw\",\"commit\":\"AiJ8FssgTz94RrhRThpLjewpjN1-O09jC6a09rDUGf0\",\"device\":\"Linux · Chrome\"}",
+        "frame": "a0a0a0a0a0a0a0a0a0a000015659e8a54086a0455fe9bc2a762418f52e71135a48e5021a61bf5ddf77fa82d971559772731759310755d3534fe00f0ad3319388189e9c235f8b9ede95a3b49a266908d7fa59c67c228876912f61107bbc62af83bd3fee2e20b991e8e108ece9d80790a8b619f2018bbefdcc4ce5790363fb10488681578c493496f0578aaa1c1a25dc32c73ef545c9c40eea2ac574630d536d08dbd5cbda50bae8f28be9fb0fc07a55b18583b3c3b5fc6a07c2447aa831cf89083232877a9064e94da687a051bc5ed7986b58980dd3bb74df9a540f"
+      },
+      {
+        "from": "holder",
+        "message": {
+          "t": "approved",
+          "to": "BOEhdnK2bhbZ6QwUiq8QaKusN79jzrRNs6SN0SJ0zBpRXwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw",
+          "pub": "BAouycCeS1Ok3xB-AY__4LeiUckw417ZbmQJGPkJgb991oIYD0bTJn9bXyrBrHg8I31wZQ97RfoLpTwIwjXuAIM",
+          "box": "MDEyMzQ1Njc4OTo7iCNF_5t8W4r7VCbC8evIGE9ntoA8wcfAdMM3fUz3Xe_uPHGZFex7FEBkyvuoccfVJ5uJTIqZbnEbfkOgQg0J9sQNgLAn3-O8u8Mjng-DdakBLKsellKDr6S9m4LjZCMV0YWTNwbaY5qZrT_La7OsFhKpsOKsvOzxXoWEXyKcFznv8ISt3VcEzZ1NqtIut0lqUWGx2KbO8MKOdUuCr2MHWjv4qarAknXq4qScwdU"
+        },
+        "plaintext": "{\"t\":\"approved\",\"to\":\"BOEhdnK2bhbZ6QwUiq8QaKusN79jzrRNs6SN0SJ0zBpRXwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw\",\"pub\":\"BAouycCeS1Ok3xB-AY__4LeiUckw417ZbmQJGPkJgb991oIYD0bTJn9bXyrBrHg8I31wZQ97RfoLpTwIwjXuAIM\",\"box\":\"MDEyMzQ1Njc4OTo7iCNF_5t8W4r7VCbC8evIGE9ntoA8wcfAdMM3fUz3Xe_uPHGZFex7FEBkyvuoccfVJ5uJTIqZbnEbfkOgQg0J9sQNgLAn3-O8u8Mjng-DdakBLKsellKDr6S9m4LjZCMV0YWTNwbaY5qZrT_La7OsFhKpsOKsvOzxXoWEXyKcFznv8ISt3VcEzZ1NqtIut0lqUWGx2KbO8MKOdUuCr2MHWjv4qarAknXq4qScwdU\"}",
+        "frame": "a0a0a0a0a0a0a0a0a0a00002123e1b7652458c50fcc808b41f3dc8bb150f4191de3659af040a9004caf6d6d973d4d8157aee8c06e23be5f3b5cda8afffb39f775a6659c7fe2ecef9e4885d2c28eac464b334b5c11b689f11b522853facff2c815ab521e0b88c4e1e64f9cdee91e1137961d8bd5810c21bda062218949c849e5937bb1a5e7ea8865b7bb99908bad66fac4c07fb250308575e042b7504f8571b96ca1a947fd96819f06904a5ee8edd2cb312f634f062a352d15525e7e141830479e07a7400a071f5e496092701b2e42fc304797c375927df38c5dbca8c28f0170ecd944bccfff2e779a57b165f295970ac2bb9b4ceb50325b9eff9cc0099846738ed7da93db73c437c33bf1869d950e1c31b48a4e32e5bc8cc6e93d2fd711438e182d20839ad5ced6c9523a3e51d89948342906856047188eef0f806336db70a3f4934d81ecfa49597868cd6005dd8f4d681d91ea063d573044318f0ca5eb569ad7dcfc9c31e112dae6571887e76c45b72699653764184001716010040a46e7756f47ec4580e08163f9780aab6682604e4527984d624ebc0505639d7b15e336f2b67f9d46c91436b8e8b6f3d00c796775587e8a7e02cce76b7420c55089cdfd767f149af993eae419853ca67a52ed3cd2068acd428d49fa314a4bd271408079110b01e8ad72e43605242fd1a"
+      },
+      {
+        "from": "holder",
+        "message": {
+          "t": "rejected",
+          "reason": "Pairing was cancelled on the computer."
+        },
+        "plaintext": "{\"t\":\"rejected\",\"reason\":\"Pairing was cancelled on the computer.\"}",
+        "frame": "a0a0a0a0a0a0a0a0a0a0000309a9b16efdef13d36b09538f5f9578ffcfdd5707899abfd7388ee2f878bb57a73188ecd086d00c27ed4b7d9488122c94a060b7e97b602b9ecf55cafdac1eefa8a038af52f4ce5d019c83f8974e88e1832088"
+      },
+      {
+        "from": "joiner",
+        "message": {
+          "t": "ack",
+          "pub": "BOEhdnK2bhbZ6QwUiq8QaKusN79jzrRNs6SN0SJ0zBpRXwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw"
+        },
+        "plaintext": "{\"t\":\"ack\",\"pub\":\"BOEhdnK2bhbZ6QwUiq8QaKusN79jzrRNs6SN0SJ0zBpRXwGdYJ10B6CawHGUdM9mF9qDJFpPpei0FFZph83oulw\"}",
+        "frame": "a0a0a0a0a0a0a0a0a0a000042a4a72ba32101d0ce6e3da9904883b29eaee81c487cea35b334edf6c71b79c893ce1f5cdc5c6d91be02787592eb70f8cd86a6f70ac6cd4fd35e7d088e39f3e9974d8be150faceed4a01c987813535ed45352a8012fa1bf71f2731eba39df60777aba8c7ab6ec71af2589bfe2a7c65e3dd5a7ffa18e53fdb6e44e60"
+      }
+    ]
+  }
+}

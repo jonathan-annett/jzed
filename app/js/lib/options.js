@@ -1,20 +1,22 @@
-/*global define*/
-define(function(require, exports, module) {
-    var options = {};
+/** @type {{get(name: string): string | undefined, set(name: string, value: string | undefined): void}} */
+var exports = /** @type {any} */ ({});
 
-    var urlReq = location.search.substring(1);
-    var parts = urlReq.split("&");
+var options = {};
 
-    parts.forEach(function(part) {
-        var spl = part.split('=');
-        options[spl[0]] = decodeURIComponent(spl[1]);
-    });
+var urlReq = location.search.substring(1);
+var parts = urlReq.split("&");
 
-    exports.get = function(name) {
-        return options[name];
-    };
-
-    exports.set = function(name, value) {
-        options[name] = value;
-    };
+parts.forEach(function(part) {
+    var spl = part.split('=');
+    options[spl[0]] = decodeURIComponent(spl[1]);
 });
+
+exports.get = function(name) {
+    return options[name];
+};
+
+exports.set = function(name, value) {
+    options[name] = value;
+};
+
+export default exports;
