@@ -1,0 +1,1 @@
+(function(){var e=`__jzed__:loaded-again`;(async function(){(await navigator.serviceWorker?.getRegistration(`/`))?.active&&!navigator.serviceWorker.controller&&Date.now()-Number(sessionStorage.getItem(e))>5e3&&(sessionStorage.setItem(e,String(Date.now())),location.reload())})().catch(()=>{})})();

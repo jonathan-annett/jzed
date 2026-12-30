@@ -1,0 +1,9 @@
+import{c as e,l as t,u as n}from"./editor-c6AKYQKQ.js";var r=500,i=e=>`
+h2 { font-size: 16px; }
+.body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.project { font-weight: 600; }
+.choice { margin: 0 0 10px; }
+.choice button { font-weight: 600; }
+.choice p { margin: 4px 0 0; color: ${e.muted}; }
+.footer { justify-content: flex-end; }
+`;function a(a,o){let s=zed.getService(`config`),c=s.getEditorTheme(String(s.getPreference(`editorTheme`)));return new Promise(s=>{let l=null,u=n({label:`Serve a project you have not trusted?`,style:i,dark:c?.dark??!0,onEscape:()=>u.close(),onClose(){zed.getService(`editor`).getActiveEditor().focus(),s(l)}}),d=(t,n,i,a)=>{let o=e(n,()=>{l=i,u.close()},{id:t,"aria-describedby":a,disabled:``});return setTimeout(()=>o.disabled=!1,r),o},f=(e,n,r,i)=>t(`div`,{class:`choice`},d(e,n,{network:r},e+`-text`),t(`p`,{id:e+`-text`},i)),p=e(`Cancel`,()=>u.close(),{id:`cancel`});u.dialog.append(t(`h2`,{},`Serve a project you have not trusted?`),t(`div`,{class:`body`},t(`div`,{id:`about`},t(`p`,{class:`project`},a),t(`p`,{},`Its pages run their own code in your browser. That code can read every file in this project and, with network access, send them anywhere. It cannot reach the editor or your other projects.`)),f(`with-network`,`Serve with network`,!0,`For sites that load fonts, libraries or data from elsewhere.`),f(`without-network`,`Serve, blocking most network access`,!1,`Stops ordinary requests. A page built to get data out can still do it.`)),t(`div`,{class:`footer`},t(`span`,{class:`hint`,id:`trust-text`},`Serving does not make the project trusted.`+(o?` Trusting it is a separate step: you are asked first, and nothing is served.`:``)),...o?[d(`trust`,`Trust this project...`,`trust`,`trust-text`)]:[],p)),u.dialog.setAttribute(`aria-describedby`,`about`),p.focus()})}export{a as askToServe};
