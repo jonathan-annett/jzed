@@ -1,0 +1,108 @@
+commit 72e2e4f9b2a966ab0e87725dda8668350f19531a
+run https://github.com/jonathan-annett/jzed/actions/runs/52732937261 attempt 1
+finished 2026-12-30T11:02:39Z
+mode: full (the whole suite was asked for)
+specs: 
+checks: success
+browser: success
+quick: skipped
+publish: skipped
+published: 
+
+== summary-0-checks.txt
+ ✓ unit/session_random.test.ts (2 tests) 6091ms
+   ✓ 300 rounds with LF 3720ms
+   ✓ 300 rounds with CRLF 2368ms
+
+ Test Files  67 passed (67)
+      Tests  979 passed (979)
+   Start at  10:41:32
+   Duration  23.79s (tests 91%, import 6%, transform 3%)
+
+    Isolate  67 workers spawned · ~106ms startup each (spawn + environment, per file)
+             at least ~2.27s faster with isolate: false — reuses workers across files instead of one per file
+
+
+== summary-1.txt
+  4 skipped
+  301 passed (16.5m)
+----
+---- end of log
+  ✓  294 [dev] › tests/serve.spec.ts:146:1 › a stopped worker is started by the next request and finds the server tab again (1.4s)
+  ✓  295 [dev] › tests/serve.spec.ts:161:1 › a hard reload goes to the host, which learns the address, and then shows the site again (600ms)
+  ✓  296 [dev] › tests/serve.spec.ts:177:1 › a worker that the page removes is registered again (5.5s)
+  ✓  297 [dev] › tests/serve.spec.ts:201:1 › the site cannot be opened before the worker answers for the host (616ms)
+  ✓  298 [dev] › tests/serve.spec.ts:228:1 › pressing Open site right after the worker is gone waits for a new one (454ms)
+  ✓  299 [dev] › tests/serve.spec.ts:237:1 › an address that was never served says so, and does not load itself again (901ms)
+  ✓  300 [dev] › tests/serve.spec.ts:259:1 › without the editor there is a page that says so, and Start connects again (11.5s)
+  ✓  301 [dev] › tests/serve.spec.ts:293:1 › Stop ends the server from either side, and the project's paths stay in the browser (726ms)
+  ✓  302 [dev] › tests/serve.spec.ts:308:1 › two projects at once keep their files and storage apart (789ms)
+  ✓  303 [dev] › tests/serve.spec.ts:325:1 › one project open in two editors has two server tabs, and either will do (657ms)
+  -  304 [dev] › tests/serve.spec.ts:339:1 › a frame on another site is not served, as it has a worker of its own or none
+  ✓  305 [dev] › tests/serve.spec.ts:356:1 › a served page can neither replace the worker nor reach the editor (446ms)
+
+  4 skipped
+  301 passed (16.5m)
+
+== summary-2.txt
+  7 skipped
+  305 passed (20.7m)
+----
+---- end of log
+  ✓  301 [built] › tests/data-safety.spec.ts:297:1 › rename does not overwrite a target it cannot read (816ms)
+  ✓  302 [built] › tests/data-safety.spec.ts:310:1 › copy asks before it replaces a file (1.2s)
+  ✓  303 [built] › tests/data-safety.spec.ts:321:1 › Delete Tree deletes the directory, not every path that starts like it (1.2s)
+  ✓  304 [built] › tests/data-safety.spec.ts:332:1 › going over the storage quota fails the save and keeps the edits (1.4s)
+  ✓  305 [built] › tests/data-safety.spec.ts:358:1 › changing a preference keeps what else is in user.json (1.4s)
+  ✓  306 [built] › tests/data-safety.spec.ts:375:1 › a user.json that cannot be read is not written over (1.4s)
+  ✓  307 [built] › tests/data-safety.spec.ts:410:1 › zed/config.reload() settles (443ms)
+  ✓  308 [built] › tests/data-safety.spec.ts:419:1 › zed/db.delete deletes (2.4s)
+  ✓  309 [built] › tests/data-safety.spec.ts:449:1 › an answer that cannot cross to the sandbox is an error, not silence (587ms)
+  ✓  310 [built] › tests/data-safety.spec.ts:467:1 › rename asks before it replaces a document that is not saved yet (1.3s)
+  ✓  311 [built] › tests/data-safety.spec.ts:488:1 › a split showing a file that gets replaced shows the replacement's file no more (1.3s)
+  ✓  312 [built] › tests/data-safety.spec.ts:519:1 › a delete that fails leaves a read-only document read-only (687ms)
+
+  7 skipped
+  305 passed (20.7m)
+
+== summary-3.txt
+  1 skipped
+  289 passed (14.9m)
+----
+---- end of log
+  ✓  279 [built] › tests/shared_sessions.spec.ts:157:1 › the record and the offline copy survive a reload, with a key that cannot be exported (1.7s)
+  ✓  280 [built] › tests/shared_sessions.spec.ts:191:1 › forgetting deletes the record, the copy and all that the editor kept, also for another tab (6.4s)
+  ✓  281 [built] › tests/shared_sessions.spec.ts:234:1 › a session ended by the other side is deleted here, open or not (4.9s)
+  ✓  282 [built] › tests/shared_sessions.spec.ts:271:1 › names from the other side are text, and the project cannot be trusted (1.5s)
+  ✓  283 [built] › tests/shared_sessions.spec.ts:300:1 › the content policy lets the editor connect to the one relay only (610ms)
+  ✓  284 [built] › tests/shared_sessions.spec.ts:346:1 › removing a session from the recent projects asks once, and Cancel changes nothing (5.3s)
+  ✓  285 [built] › tests/shared_sessions.spec.ts:393:1 › confirming forgets everything, and a second tab with the project open sends and stores no more (9.4s)
+  ✓  286 [built] › tests/shared_sessions.spec.ts:423:1 › a session that is open here is forgotten from the project picker over it (4.8s)
+  ✓  287 [built] › tests/shared_sessions.spec.ts:434:1 › if the key of an open session cannot be deleted, it stays listed and can be forgotten again (6.8s)
+  ✓  288 [built] › tests/shared_sessions.spec.ts:461:1 › a failure is reported, leaves nothing unreachable, and a second try finishes (6.8s)
+  ✓  289 [built] › tests/shared_sessions.spec.ts:497:1 › with the preference off a session is still forgotten, and the names in the question are text (5.1s)
+  ✓  290 [built] › tests/shared_sessions.spec.ts:512:1 › other projects are removed without a question, and a session does not drop off the list (3.8s)
+
+  1 skipped
+  289 passed (14.9m)
+
+== summary-4.txt
+  1 skipped
+  300 passed (17.4m)
+----
+---- end of log
+  ✓  290 [partitioned] › tests/serve.spec.ts:201:1 › the site cannot be opened before the worker answers for the host (562ms)
+  ✓  291 [partitioned] › tests/serve.spec.ts:228:1 › pressing Open site right after the worker is gone waits for a new one (403ms)
+  ✓  292 [partitioned] › tests/serve.spec.ts:237:1 › an address that was never served says so, and does not load itself again (959ms)
+  ✓  293 [partitioned] › tests/serve.spec.ts:259:1 › without the editor there is a page that says so, and Start connects again (11.5s)
+  ✓  294 [partitioned] › tests/serve.spec.ts:293:1 › Stop ends the server from either side, and the project's paths stay in the browser (704ms)
+  ✓  295 [partitioned] › tests/serve.spec.ts:308:1 › two projects at once keep their files and storage apart (720ms)
+  ✓  296 [partitioned] › tests/serve.spec.ts:325:1 › one project open in two editors has two server tabs, and either will do (565ms)
+  ✓  297 [partitioned] › tests/serve.spec.ts:339:1 › a frame on another site is not served, as it has a worker of its own or none (489ms)
+  ✓  298 [partitioned] › tests/serve.spec.ts:356:1 › a served page can neither replace the worker nor reach the editor (497ms)
+  ✓  299 [partitioned] › tests/serve_popup.spec.ts:41:1 › the server tab may open from a key, the menu, the command box and the question (7.8s)
+  ✓  300 [partitioned] › tests/serve_popup.spec.ts:75:1 › where the server tab is blocked, a notice says so and has a button that opens it (6.8s)
+  ✓  301 [partitioned] › tests/serve_popup.spec.ts:85:1 › the server tab opens at once, however long the rest takes to load (7.0s)
+
+  1 skipped
+  300 passed (17.4m)
