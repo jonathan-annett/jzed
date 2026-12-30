@@ -1,0 +1,10 @@
+commit 72e2e4f9b2a966ab0e87725dda8668350f19531a
+run https://github.com/jonathan-annett/jzed/actions/runs/52736728390 attempt 1
+finished 2026-12-30T11:05:38Z
+mode: none (the whole suite has already passed for this commit)
+specs: 
+checks: skipped
+browser: skipped
+quick: skipped
+publish: success
+published: release: pushed main (be1e6ba) built from 72e2e4f
