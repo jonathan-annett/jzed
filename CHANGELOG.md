@@ -19,6 +19,11 @@ After 2.0.0 (30 December 2026, no new version number)
     * `GitHub:Set Token` gives a token, or another one, at any time. `GitHub:Forget Token` forgets it. Forgetting does not make the token invalid: revoke it at GitHub.
     * A token that is held is used only for a repository that you tick as private. A public repository is still opened with nothing that says who asks.
     * The project that is made says that it came from a private repository. Nothing of the token is kept with it. Saving back is still not there.
+* **Read-only browser projects.** A browser project (from GitHub, from a zip, or made new) can be made read only: tick "Read only" in the project's sign, or run `Project:Toggle Read Only`. It works at once, in both directions, and the project remembers it.
+    * While it is on, the editors take no typing in any split, and nothing in the project is saved, made, renamed or deleted. The project's file system refuses every write itself, so no extension, tool or script changes a file either. The sign, the name over each editor and the project picker say "read only".
+    * Reading goes on: highlighting, checking, searching, the preview, the static server, `Project:Download As Zip`, `Project:Convert To Local Folder` and removing the project.
+    * Switching it on first saves what is not saved yet. If a file cannot be saved, the project stays as it was and jZed says so.
+    * "GitHub Repository" has a box "Open read only". It is ticked for a public repository and not ticked for a private one; set it either way before opening. A zip project and a new browser project are not read only at first.
 
 ### Removed
 
