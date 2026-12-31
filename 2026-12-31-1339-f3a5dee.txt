@@ -1,0 +1,10 @@
+commit f3a5dee587c5e0f35d93e31f9fc53ae97456e690
+run https://github.com/jonathan-annett/jzed/actions/runs/52974652789 attempt 1
+finished 2026-12-31T13:39:51Z
+mode: none (the whole suite has already passed for this commit)
+specs: 
+checks: skipped
+browser: skipped
+quick: skipped
+publish: success
+published: release: pushed main (aece0fc) built from f3a5dee
