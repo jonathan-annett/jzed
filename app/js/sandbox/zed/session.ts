@@ -28,6 +28,11 @@ function getSession(caller: Principal, name: string | undefined, write: boolean)
         throw new Error("Could not get session: " + name);
     }
     allow(documentRefusal(caller, session.filename, write, inConfigProject()));
+    // A project that the user has made read only: its documents take no change from anybody
+    const readOnly = write && session.readOnly && !session.dontPersist ? zed.getService("fs").refuses?.edit : undefined;
+    if (readOnly) {
+        throw new Refused(readOnly);
+    }
     return session;
 }
 

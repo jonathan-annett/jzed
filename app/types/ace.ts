@@ -38,8 +38,10 @@ export interface ZedSession extends Ace.EditSession {
     mode: ZedMode;
     /** Zed: holds changes that are not known to be on disk. */
     dirty?: boolean;
-    /** Zed. */
+    /** Zed: takes no typing, by itself or because the whole project is read only. */
     readOnly?: boolean;
+    /** Zed: `readOnly` by itself, for a file of the project: what it goes back to when the project can be changed again. */
+    ownReadOnly?: boolean;
     /** Zed: not on disk yet, or deleted there while holding unsaved changes. */
     newFile?: boolean;
     /** Zed: `Date.now()` of the last time it was shown. */

@@ -40,7 +40,7 @@ const plugin: ZedPlugin<"eventbus" | "command" | "config" | "editor" | "keys", "
             if (!spec || !command.isVisible(session, spec)) {
                 return null;
             }
-            const reason = spec.refusal?.() ?? undefined;
+            const reason = spec.refusal?.() ?? command.readOnlyRefusal(spec, editor.getActiveEditor()) ?? undefined;
             return {
                 key: command.identifyCurrentKey(name),
                 disabled: !!reason || FILE_ONLY.includes(name) && !isProjectFile(session.filename), reason

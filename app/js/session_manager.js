@@ -109,6 +109,8 @@ function plugin(options, imports, register) {
         replaceFile: replaceFile,
         bind: bind,
         unbind: unbind,
+        holdAndSave: holdAndSave,
+        refusalsChanged: refusalsChanged,
         backup: backup,
         getSession: function(path) {
             return sessions[path] || api.specialDocs[path];
@@ -181,7 +183,7 @@ function plugin(options, imports, register) {
             return;
         }
         var path = session.filename;
-        var alwaysReadOnly = !!session.readOnly;
+        var alwaysReadOnly = byItself(session);
         // Null: this file is not shared, though others of the project are
         var live = fs.openLive(path, session, {
             view: function() {
@@ -298,8 +300,83 @@ function plugin(options, imports, register) {
         }
     }
 
+    /**
+     * True while the user has made the whole project read only, which its file
+     * system says (`refuses.edit`): no document of it takes typing then
+     */
+    function projectReadOnly() {
+        return !!(fs.refuses && fs.refuses.edit);
+    }
+
+    /** Whether the document would be read only in a project that is not */
+    function byItself(session) {
+        return "ownReadOnly" in session ? !!session.ownReadOnly : !!session.readOnly;
+    }
+
+    /** `readOnly`: by itself. In a read-only project it is so in any case */
+    function setReadOnly(session, readOnly) {
+        session.ownReadOnly = !!readOnly;
+        session.readOnly = !!readOnly || projectReadOnly();
+    }
+
+    /**
+     * For a project that is about to be made read only: stops the typing in
+     * every editor, and saves what is unsaved. Resolves to true if nothing is
+     * left to write. The caller then calls `refusalsChanged`, whatever came of
+     * it: that gives the editors back what their documents allow.
+     */
+    function holdAndSave() {
+        editor.getEditors(true).forEach(function(edit) {
+            edit.setReadOnly(true);
+        });
+        return saveAll().then(function(saved) {
+            // A write that was under way for another reason is over by now, too
+            return saved && Object.keys(sessions).every(function(path) {
+                return !hasUnsavedChanges(sessions[path]);
+            });
+        });
+    }
+
+    /**
+     * The file system refuses something else than before (`refuses` in the
+     * contract): the open documents and the editors follow.
+     */
+    function refusalsChanged() {
+        var changed = [];
+        Object.keys(sessions).forEach(function(path) {
+            var session = sessions[path];
+            if (session.dontPersist) {
+                return;
+            }
+            if (session.moving) {
+                // What it goes back to when the rename or delete is over
+                var before = "ownReadOnly" in session ? !!session.ownReadOnly : !!session.wasReadOnly;
+                session.ownReadOnly = before;
+                session.wasReadOnly = before || projectReadOnly();
+                return;
+            }
+            var was = !!session.readOnly;
+            setReadOnly(session, byItself(session));
+            if (was !== session.readOnly) {
+                changed.push(session);
+            }
+            if (was && !session.readOnly) {
+                // Not watched while nothing could be written
+                watch(session);
+            }
+        });
+        editor.getEditors(true).forEach(function(edit) {
+            var session = edit.getSession();
+            // `holdAndSave` may have stopped an editor whose document is as it was
+            if (changed.indexOf(session) !== -1 || edit.getReadOnly() !== !!session.readOnly) {
+                // Also tells the title bar
+                editor.switchSession(session, edit);
+            }
+        });
+    }
+
     function showReadOnly(session, readOnly) {
-        session.readOnly = readOnly;
+        setReadOnly(session, readOnly);
         editor.getEditors(true).forEach(function(edit) {
             if (edit.getSession() === session) {
                 // Also tells the title bar
@@ -902,7 +979,7 @@ function plugin(options, imports, register) {
                 }
                 var session = createFileSession(path, text);
                 session.savedValue = text;
-                session.readOnly = window.readOnlyFiles && !!window.readOnlyFiles[path];
+                setReadOnly(session, window.readOnlyFiles && !!window.readOnlyFiles[path]);
                 goLive(session, text);
                 if (unrestored[path]) {
                     editor.setSessionState(session, unrestored[path]);
@@ -933,6 +1010,7 @@ function plugin(options, imports, register) {
             debug("Creating new, empty file", path);
             var session = createFileSession(path, "");
             session.newFile = true;
+            setReadOnly(session, false);
             return session;
         });
     }
