@@ -36,6 +36,7 @@ After 2.0.0 (30 December 2026, no new version number)
 
 ### Fixed
 
+* Typing quickly into the bar that goes to files (`Ctrl-E`) could leave the list of an earlier moment under what was typed: after `#text`, the files of the project in place of "Project search: text", so that Enter opened a file. The list now always belongs to what the bar says.
 * Zips saved by jZed no longer make the command-line `zip` warn ("Local Entry CRC does not match CD") when it changes them. A zip saved before stays as it is until it is saved again.
 * A page that was open while jZed was updated failed with a technical message ("TypeError: Failed to fetch dynamically imported module") when it needed a part that it had not loaded yet. It now says: "jZed has been updated. Load the page again."
 * In the project picker an entry could only be removed with the `Delete` key, which a Mac laptop does not have. `Command-Backspace` (or `Ctrl-Backspace`) now does the same.
