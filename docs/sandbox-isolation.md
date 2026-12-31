@@ -206,6 +206,11 @@ log.
   and `bitbucket.org`, which follow the user's Install or Update.
 - Each request is written to the console. `Extensions:Network Access` shows the
   permissions and takes them back.
+- The token for GitHub that the user may give the editor for a private
+  repository is a variable of one module of the editor's page
+  (`js/zip/github_token.ts`). No `zed/*` method reads it or that module, and
+  `zed/http` sends only the headers that the extension itself gave. The
+  commands that set and forget it are `userOnly`.
 
 ## 7. Previews
 

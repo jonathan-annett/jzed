@@ -16,7 +16,8 @@ What it does today
 * The project picker offers **Scratch** (kept in the browser), **Local Folder** (a folder on
   your disk), **Browser Project** (files kept inside the browser, for this site), **Zip File**
   (edit what is in a zip, unpacked in the browser), **GitHub Repository** (a public repository,
-  fetched without signing in and kept in the browser), **Configuration** and **Manual**.
+  fetched without signing in, or a private one with a token that is kept in memory only; the
+  files are kept in the browser), **Configuration** and **Manual**.
 * Two layouts, chosen in the welcome dialog: **Chromeless** (only the text; files and
   commands are a key press away) and **Traditional** (a menu bar and a file tree).
 * Multiple cursors, split views, code completion, a preview split, and syntax checking
