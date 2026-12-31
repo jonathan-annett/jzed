@@ -1,4 +1,4 @@
-import{c as e,ht as t,l as n,u as r}from"./editor-c6AKYQKQ.js";var i=80,a=e=>t(e,i),o=e=>`
+import{c as e,ht as t,l as n,u as r}from"./editor-BX6k0tgM.js";var i=80,a=e=>t(e,i),o=e=>`
 h2 { font-size: 16px; }
 .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .name { margin: 0 0 2px; font-weight: 600; }
