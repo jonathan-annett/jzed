@@ -16,7 +16,7 @@ After 2.0.0 (30 December 2026, no new version number)
 
 ### Removed
 
-* What was left of the GitHub projects of the original Zed, which signed in with a token. They were not offered any more. A token that an old version stored in the browser is deleted when jZed starts.
+* What was left of the GitHub projects of the original Zed, which signed in with a token. They were not offered any more. A token that an old version stored in the browser is deleted when jZed starts. It stays valid at GitHub until you revoke it there (Settings, Developer settings, Personal access tokens).
 
 ### Fixed
 
