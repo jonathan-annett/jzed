@@ -20,7 +20,9 @@ const about = ({ hasZip, source }: ProjectRecord) => [
     keepSentence(hasZip),
     hasZip ? "Your changes are not in the zip file until you choose \u201cSave Zip\u201d. Closing this tab writes nothing to it." :
         "They do not follow you to another browser or computer. To take them out, choose \u201cDownload as Zip\u201d or \u201cConvert to Local Folder\u201d.",
-    ...source.kind === "github" ? ["They are a copy of what was on GitHub when they were fetched. Nothing that you change here is saved back to GitHub."] : []
+    ...source.kind === "github" ? ["They are a copy of what was on GitHub when they were fetched. Nothing that you change here is saved back to GitHub."] : [],
+    ...source.kind === "github" && source.private === true ? ["They came from a private repository. The token that they were fetched with is not kept with them, " +
+        "and a zip or a folder that you make of them holds the files only."] : []
 ];
 
 /** Whether the user has the project as it is now */

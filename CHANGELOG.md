@@ -11,8 +11,14 @@ After 2.0.0 (30 December 2026, no new version number)
 
 * **GitHub Repository** in the project picker (`Project:Open GitHub Repository`): open a public repository from GitHub without signing in. Type `owner/name`, `owner/name@branch`, or paste its address.
     * Your browser fetches the files of one commit, and they become a browser project: kept inside this browser, for this site, and not sent anywhere else. The project remembers the repository, the commit and the day.
-    * Nothing can be saved back to GitHub yet. Private repositories cannot be opened. Links and submodules are left out and listed. Files kept with Git LFS stay as their small pointer files.
+    * Nothing can be saved back to GitHub yet. Links and submodules are left out and listed. Files kept with Git LFS stay as their small pointer files.
     * At most 5,000 files and 200 MB. GitHub answers 60 requests an hour for people who are not signed in; jZed says when it can be tried again.
+* **Private repositories** on GitHub can be opened with a token. In "GitHub Repository", tick "It is private (needs a token)" and paste a fine-grained personal access token that you made at GitHub for that one repository, with the permission "Contents: Read-only".
+    * jZed keeps the token in the memory of the tab only. It is never stored, and it is gone when the tab is closed or loaded again. It is sent to api.github.com and to no other address.
+    * Classic tokens (`ghp_`) are refused: such a token reaches every repository that you can reach.
+    * `GitHub:Set Token` gives a token, or another one, at any time. `GitHub:Forget Token` forgets it. Forgetting does not make the token invalid: revoke it at GitHub.
+    * A token that is held is used only for a repository that you tick as private. A public repository is still opened with nothing that says who asks.
+    * The project that is made says that it came from a private repository. Nothing of the token is kept with it. Saving back is still not there.
 
 ### Removed
 

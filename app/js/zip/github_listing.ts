@@ -25,6 +25,25 @@ export function vetCommit(text: string): string {
     return id;
 }
 
+/** What GitHub says of a repository that was asked for with a token */
+export interface Access {
+    readonly private: boolean;
+    /** Whether GitHub says that it may be written to. Only what was said when it was fetched: a hint, nothing to rely on */
+    readonly canPush: boolean;
+}
+
+/** The answer about a repository: only whether it is private, and whether it may be written to, are taken from it */
+export function vetAccess(answer: unknown): Access {
+    if (!isObject(answer) || typeof answer.private !== "boolean") {
+        throw new GithubError("bad-answer");
+    }
+    const { permissions } = answer;
+    if (permissions !== undefined && (!isObject(permissions) || permissions.push !== undefined && typeof permissions.push !== "boolean")) {
+        throw new GithubError("bad-answer");
+    }
+    return { private: answer.private, canPush: permissions?.push === true };
+}
+
 /** One file of the commit */
 export interface ListedFile {
     readonly path: string;

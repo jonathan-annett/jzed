@@ -63,3 +63,20 @@ export const SITE_WITH_MORE: RepoEntry[] = [
 ];
 
 export const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
+
+/**
+ * A made-up token of the shape that jZed takes, for tests of private
+ * repositories. It is put together here from parts, so that no file of the
+ * repository has a text of a token's shape in it. It is no token of GitHub.
+ */
+export const canaryToken = (mark = "CANARY") => ["github", "pat", `11TEST${mark}`.padEnd(22, "0"), `jZedTest${mark}NotARealToken`.padEnd(59, "0")].join("_");
+
+/** A token of another kind, by its prefix (`p`: classic), as made-up as the one above */
+export const otherToken = (kind: string) => "gh" + kind + "_" + "0".repeat(36);
+
+/** What `GET /repos/<owner>/<repo>` answers, as far as jZed reads it */
+export const aboutRepo = (isPrivate = true, push = false) =>
+    ({ id: 1, name: REPO, full_name: `${OWNER}/${REPO}`, private: isPrivate, permissions: { admin: false, push, pull: true } });
+
+export const ABOUT = `${API}/repos/${OWNER}/${REPO}`;
+export const blob = (data: string | Uint8Array = "") => `${API}/repos/${OWNER}/${REPO}/git/blobs/${blobSha(data)}`;
