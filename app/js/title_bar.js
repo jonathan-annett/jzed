@@ -75,18 +75,7 @@ function plugin(options, imports, register) {
                         // Bit too early
                         return;
                     }
-                    var editorClasses = _.filter(edit.container.getAttribute("class").split(" "), function(cls) {
-                        return cls.indexOf("editor-") === 0;
-                    });
-                    var clsToAdd = "pathbar-" + editorClasses[0].substring("editor-".length);
-                    // Remove old pathbar-* classes
-                    var pathBarEl = edit.pathBarEl;
-                    _.each(pathBarEl.attr("class").split(" "), function(cls) {
-                        if (cls.indexOf("pathbar-") === 0) {
-                            pathBarEl.removeClass(cls);
-                        }
-                    });
-                    pathBarEl.addClass(clsToAdd);
+                    placePathBar(edit);
                 });
             });
             eventbus.on("switchsession", switchSession);
@@ -104,6 +93,11 @@ function plugin(options, imports, register) {
                         });
                     });
                     edit.pathBarEl = el;
+                    // Now, not at the first change of the splits: until then
+                    // all of them would lie on one spot. A saved state can
+                    // also name a split that is not restored, and then no
+                    // change is announced at all
+                    placePathBar(edit);
                 });
             });
 
@@ -159,6 +153,25 @@ function plugin(options, imports, register) {
             });
         }
     };
+
+    /**
+     * Puts the path bar of an editor where the editor is: `editor-single`
+     * makes `pathbar-single`, and so on. It has one such class at a time.
+     */
+    function placePathBar(edit) {
+        var editorClasses = _.filter(edit.container.getAttribute("class").split(" "), function(cls) {
+            return cls.indexOf("editor-") === 0;
+        });
+        var clsToAdd = "pathbar-" + editorClasses[0].substring("editor-".length);
+        // Remove old pathbar-* classes
+        var pathBarEl = edit.pathBarEl;
+        _.each(pathBarEl.attr("class").split(" "), function(cls) {
+            if (cls.indexOf("pathbar-") === 0) {
+                pathBarEl.removeClass(cls);
+            }
+        });
+        pathBarEl.addClass(clsToAdd);
+    }
 
     function update() {
         var title = opts.get('title');
