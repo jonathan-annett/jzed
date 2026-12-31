@@ -1,4 +1,4 @@
-import{c as e,l as t,u as n}from"./editor-BX6k0tgM.js";var r=500,i=e=>`
+import{c as e,l as t,u as n}from"./editor-CUo33ioa.js";var r=500,i=e=>`
 h2 { font-size: 16px; }
 .body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .project { font-weight: 600; }
