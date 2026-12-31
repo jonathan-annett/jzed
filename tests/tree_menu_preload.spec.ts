@@ -13,6 +13,7 @@ const tree = (page: Page) => page.locator("#file-tree");
 const node = (page: Page, title: string) => tree(page).locator("a.dynatree-title", { hasText: new RegExp("^" + title + "$") });
 const menu = (page: Page) => page.getByRole("menu");
 const notices = (page: Page) => page.locator("#data-notices > div");
+const UPDATED = "jZed has been updated. Load the page again.";
 
 /** A project with two files; the tree is shown only when asked for */
 async function project(page: Page) {
@@ -94,7 +95,7 @@ test("a right click while the code is being fetched waits for that fetch, and ma
     expect(seen).toHaveLength(1);
 });
 
-test("a fetch ahead that fails says nothing, and the next right click fetches again", async ({ page, problems }) => {
+test("a fetch ahead that fails brings no message of the tree's own, and the next right click fetches again", async ({ page, problems }, testInfo) => {
     await project(page);
     const seen = requests(page);
     let failed = false;
@@ -110,9 +111,19 @@ test("a fetch ahead that fails says nothing, and the next right click fetches ag
     expect((await refused).status()).toBe(404);
     // The page has dealt with the answer
     await idle(page);
-    await expect(notices(page)).toHaveCount(0);
     await expect(menu(page)).toHaveCount(0);
-    // The browser reports the file that was not there; the editor reports nothing
+    // The built editor says what it says of any part that it could not load
+    // later: Vite sends its event only there. In dev nothing is shown
+    const said = async () => {
+        if (testInfo.project.name === "dev") {
+            await expect(notices(page)).toHaveCount(0);
+        } else {
+            await expect(notices(page).locator("span")).toHaveText([UPDATED]);
+            await expect(page.locator("body")).not.toContainText("TypeError");
+        }
+    };
+    await said();
+    // The browser reports the file that was not there; the tree reports nothing
     const NOT_THERE = /^Failed to load resource: .* 404 /;
     await expect.poll(() => problems.errors.length).toBeGreaterThan(0);
     expect(problems.errors.filter((error) => !NOT_THERE.test(error))).toEqual([]);
@@ -124,7 +135,8 @@ test("a fetch ahead that fails says nothing, and the next right click fetches ag
     await expect(menu(page)).toBeVisible();
     await expect(menu(page)).toHaveAttribute("aria-label", "note.md");
     expect(seen).toHaveLength(2);
-    await expect(notices(page)).toHaveCount(0);
+    // Nothing more was said for the menu that opened
+    await said();
     expect(problems.errors.splice(0).filter((error) => !NOT_THERE.test(error))).toEqual([]);
 });
 
