@@ -4,7 +4,7 @@
  * that fails or is cancelled leaves nothing behind.
  *
  * A private repository needs a token (`github_token.ts`). The token is used
- * only if the user ticks "This repository is private": a repository that is
+ * only if the user ticks "It is private (needs a token)": a repository that is
  * opened without the tick is asked for exactly as if no token were held.
  *
  * Names in the sentences come from GitHub. They are inserted as text only.
@@ -33,7 +33,7 @@ const ABOUT = [
     "Nothing can be saved back to GitHub from here yet.",
     "A public repository is opened without a token. jZed does not sign in to GitHub: a private repository needs a token that you make there."
 ];
-const PRIVATE_HINT = " To open a private repository, tick \u201cThis repository is private\u201d and give a token.";
+const PRIVATE_HINT = " To open a private repository, tick \u201cIt is private (needs a token)\u201d and give a token.";
 /** Most names that are listed of what was left out */
 const MAX_LISTED = 20;
 
@@ -97,7 +97,7 @@ export async function openGithubRepository(): Promise<void> {
 /** Why what is typed for the repository cannot be used, or null */
 function repositoryProblem(typed: string): string | null {
     // It would end up in the project's record, and on the screen
-    return looksLikeToken(typed) ? "This looks like a token, not a repository. It has been removed from this field: a token goes into the field under \u201cThis repository is private\u201d." :
+    return looksLikeToken(typed) ? "This looks like a token, not a repository. It has been removed from this field: a token goes into the field under \u201cIt is private (needs a token)\u201d." :
         addressProblem(typed);
 }
 

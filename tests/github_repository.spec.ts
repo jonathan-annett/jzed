@@ -151,7 +151,7 @@ test("by owner/name, from the picker: what is said first, the files, where they 
     await expect(field(page)).toBeFocused();
     // Said before anything is fetched
     for (const text of ["The files are fetched from GitHub by this browser.", "kept inside this browser, for this site: not in a folder on your disk, and they are not sent anywhere else",
-        "Nothing can be saved back to GitHub from here yet.", "Only public repositories can be opened.", "does not sign in"]) {
+        "Nothing can be saved back to GitHub from here yet.", "A public repository is opened without a token.", "does not sign in"]) {
         await expect(dialog(page)).toContainText(text);
     }
     // What is no address of a repository is refused with a sentence, and nothing is asked for
@@ -293,7 +293,7 @@ test("a repository that is not there or private, and one that GitHub has under a
     github.answers.set(commitUrl("no-such"), { status: 404, body: '{"message":"Not Found"}' });
     await openPicker(page);
     await refused(page, problems, `${OWNER}/${REPO}`, "GitHub has no public repository with this name. It may be private, or the name may be spelled another way.", 404);
-    await refused(page, problems, `${OWNER}/${REPO}@no-such`, "or the repository has no branch, tag or commit called no-such. A private repository cannot be opened.", 404);
+    await refused(page, problems, `${OWNER}/${REPO}@no-such`, "or the repository has no branch, tag or commit called no-such. To open a private repository, tick", 404);
     expect(github.urls).toEqual([commitUrl(), commitUrl("no-such")]);
     // A redirect is not followed: `problems` would see a request to another host
     github.answers.set(commitUrl(), { status: 301, headers: { location: "https://example.com/elsewhere" } });

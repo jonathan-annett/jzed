@@ -88,7 +88,7 @@ export function forgetGithubToken(): void {
 }
 
 export interface TokenPart {
-    /** The box "This repository is private", and under it the field, or the sentence that a token is held */
+    /** The box "It is private (needs a token)", and under it the field, or the sentence that a token is held */
     readonly parts: Node[];
     /** Whether the box is ticked */
     wanted(): boolean;
@@ -125,7 +125,8 @@ export function tokenPart(ticked: boolean): TokenPart {
     box.addEventListener("change", show);
     show();
     return {
-        parts: [element("label", { class: "check", for: "github-private" }, box, "This repository is private"), under],
+        // Without the word "repository", which is the label of the field above: a label names one thing
+        parts: [element("label", { class: "check", for: "github-private" }, box, "It is private (needs a token)"), under],
         wanted: () => box.checked,
         take() {
             if (!box.checked || hasToken()) {
