@@ -25,6 +25,8 @@ export interface MakeOptions {
     readonly withToken?: boolean;
     /** Called when the list of files is known, with the bytes that it states, before a file is fetched. May throw */
     readonly beforeFiles?: (bytes: number) => Promise<void>;
+    /** The project is read only from the start: the user can switch that off in its sign */
+    readonly readOnly?: boolean;
 }
 
 /**
@@ -32,7 +34,7 @@ export interface MakeOptions {
  * Rejects with `Cancelled` soon after `cancelled()` is true, and then, as
  * after any other failure, nothing of it is in the store.
  */
-export async function makeFromGithub(store: ProjectStore, address: RepositoryAddress, { fetcher, progress, cancelled, limits, withToken, beforeFiles }: MakeOptions): Promise<MadeProject> {
+export async function makeFromGithub(store: ProjectStore, address: RepositoryAddress, { fetcher, progress, cancelled, limits, withToken, beforeFiles, readOnly }: MakeOptions): Promise<MadeProject> {
     const stop = new AbortController();
     const look = setInterval(() => {
         if (cancelled()) {
@@ -57,7 +59,7 @@ export async function makeFromGithub(store: ProjectStore, address: RepositoryAdd
             })
         }));
         const record = await store.create(counted(watched, progress, "fetch", check), address.repo,
-            sourceOf(address, commit, fetched, access), originOf(address, commit, fetched, listing, access), true);
+            sourceOf(address, commit, fetched, access), originOf(address, commit, fetched, listing, access), true, readOnly === true);
         if (cancelled()) {
             await store.delete(record.id);
             throw new Cancelled();
