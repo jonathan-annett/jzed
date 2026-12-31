@@ -421,13 +421,6 @@ export interface WebFsOptions {
     fullUrl?: string;
 }
 
-/** Options of `fs/github.js`. */
-export interface GithubFsOptions {
-    /** `owner/name` */
-    repo: string;
-    branch: string;
-}
-
 /** Options of `fs/textarea.js` (Chrome extension only; not reachable on web). */
 export interface TextareaFsOptions {
     text: string;

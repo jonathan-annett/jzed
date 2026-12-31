@@ -493,12 +493,6 @@ export interface SandboxesService {
     authorOf(result: object): Principal | undefined;
 }
 
-/** A repository and branch chosen in the GitHub picker. */
-export interface GithubChoice {
-    repo: string;
-    branch: string;
-}
-
 /** `open_ui`: the project picker. */
 export interface OpenUiService {
     openInNewWindow: boolean;
@@ -510,8 +504,8 @@ export interface OpenUiService {
     projectList(): void;
     open(title: string, url: string): void;
     firstRun(): Promise<void>;
-    githubAuth(currentToken?: string): Promise<string | undefined>;
-    github(): Promise<GithubChoice | undefined>;
+    /** Asks which public repository on GitHub, and makes a browser project of it. */
+    githubRepository(): Promise<void>;
     zedd(): Promise<string | undefined>;
     /** Chrome App only. */
     localChrome(): Promise<{ title: string; url: string } | undefined>;

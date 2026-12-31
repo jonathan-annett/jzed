@@ -131,10 +131,10 @@ are under `app/`. This work fixed none of them.
    success, resolves on failure.
 5. **External changes overwrite unsaved edits** by default, because
    `globalAutoRevert` is true (`js/session_manager.js:187`).
-6. GitHub backend: `btoa` throws synchronously on text outside Latin-1
-   (`js/fs/github.js:394`), and local and fetched content are decoded
-   differently (`js/fs/github.js:355,378`). The token goes in the query string
-   (`js/fs/github.js:49`).
+6. GitHub backend (`js/fs/github.js`, since removed with the rest of the old
+   GitHub project type): `btoa` threw synchronously on text outside Latin-1,
+   local and fetched content were decoded differently, and the token went in
+   the query string.
 
 ### Promises that never settle or errors that vanish
 
@@ -235,8 +235,8 @@ typed. Importers can stay JavaScript.
    union through `dep/architect.js`, so do it after them.
 8. `web`: util, poll_watcher, `lib/url_extractor`. Fix bug 4. Not exercised by
    any test, and likely to be replaced by the new agent backend.
-9. `github`: `dep/zedb.js`, `lib/path`, poll_watcher. Largest, unreachable on
-   web, depends on a retired API: decide whether to delete before converting.
+9. `github`: removed. It was unreachable on the web and depended on a way of
+   signing in that GitHub has retired.
 
 `dep/zedb.js` should get types (from `ZedbDatabase` in `services.ts`) before
-`github`, `db` and `symbol`.
+`db` and `symbol`.

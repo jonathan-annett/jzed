@@ -66,5 +66,5 @@ test("no displayed text calls the product by its old name", () => {
     // An entry that matches nothing any more goes
     expect(ALLOWED.map((entry) => entry.text).filter((text) => !used.has(text))).toEqual([]);
     // The files were found at all
-    expect(FILES).toEqual(expect.arrayContaining(["js/first_run.ts", "js/open_ui.js", "open/github_token.html", "serve/control.html"]));
+    expect(FILES).toEqual(expect.arrayContaining(["js/first_run.ts", "js/open_ui.js", "open/zedd.html", "serve/control.html"]));
 });

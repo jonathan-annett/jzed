@@ -4,18 +4,16 @@ import version from "./version.js";
 import options from "./lib/options.js";
 import icons from "./lib/icons.js";
 import filterList from "./lib/filter_list.js";
-import githubUi from "./open/github.js";
 import { canOpenFolders, forgetFolder, folderId, pickFolder, rememberFolder } from "./fs/local_folders.ts";
 import { showNotice, describeError } from "./lib/notices.js";
 import { SESSION_PREFERENCE, sessionProjectId, sessionsKept } from "./fs/session_address.ts";
-import { BROWSER_SCHEME, browserProjectId, canOpenZips, ZIP_SCHEME, zipsKept } from "./fs/zip_address.ts";
-import { CANNOT_OPEN_ZIPS, chooseAndOpenZip, makeBrowserProject } from "./fs/zip_choose.ts";
+import { BROWSER_SCHEME, browserProjectId, canOpenZips, GITHUB_ENTRY, ZIP_SCHEME, zipsKept } from "./fs/zip_address.ts";
+import { CANNOT_OPEN_ZIPS, chooseAndOpenZip, makeBrowserProject, openGithubRepository } from "./fs/zip_choose.ts";
 import { heldSessionsKept } from "./fs/session_host_rules.ts";
 import zedb from "../dep/zedb.js";
 import urlExtractorModule from "./lib/url_extractor.js";
 import { markFirst } from "./lib/marks.ts";
 import { askLayout } from "./first_run.ts";
-import { debug } from "./lib/debug_log.ts";
 
 plugin.consumes = ["eventbus", "history", "local_store", "fs", "editor", "config", "background", "menu"];
 plugin.provides = ["open_ui"];
@@ -61,6 +59,9 @@ function plugin(opts, imports, register) {
         }, {
             name: "Zip File",
             url: ZIP_SCHEME
+        }, {
+            name: "GitHub Repository",
+            url: GITHUB_ENTRY
         }] : [{
             section: CANNOT_OPEN_ZIPS
         }], [{
@@ -85,9 +86,6 @@ function plugin(opts, imports, register) {
         }, {
             name: "Remote Folder",
             url: "zedrem:"
-        }, {
-            name: "Github Repository",
-            url: "gh:"
         }, {
             section: PRODUCT_SECTION
         }, {
@@ -115,9 +113,6 @@ function plugin(opts, imports, register) {
         }, {
             name: "Remote Folder",
             url: "zedrem:",
-        }, {
-            name: "Github Repository",
-            url: "gh:",
         }, {
             section: PRODUCT_SECTION
         }, {
@@ -391,16 +386,6 @@ function plugin(opts, imports, register) {
                             return api.close();
                         }
                         switch (b.url) {
-                            case "gh:":
-                                api.github().then(function(repo) {
-                                    if (repo) {
-                                        api.open(repo.repo + " [" + repo.branch + "]", "gh:" + repo.repo + ":" + repo.branch);
-                                        api.close();
-                                    } else {
-                                        api.showOpenUi();
-                                    }
-                                });
-                                return; // Don't close the UI
                             case "zedd:":
                                 api.zedd().then(function(url) {
                                     if (url) {
@@ -422,6 +407,9 @@ function plugin(opts, imports, register) {
                                 return; // Stays open until the project is
                             case BROWSER_SCHEME:
                                 api.browserProject();
+                                return;
+                            case GITHUB_ENTRY:
+                                api.githubRepository();
                                 return;
                             case "zedrem:":
                                 api.zedrem().then(function(url) {
@@ -515,68 +503,6 @@ function plugin(opts, imports, register) {
                 options.set("title", title);
                 options.set("url", url);
                 eventbus.emit("urlchanged");
-            }
-        },
-        githubAuth: function(githubToken) {
-            return new Promise(function(resolve, reject) {
-                var el = $("<div class='modal-view'></div>");
-                $("body").append(el);
-                $.get("/open/github_token.html", function(html) {
-                    el.html(html);
-                    $("#token-form").submit(function(event) {
-                        event.preventDefault();
-                        verifyToken($("#token").val());
-                    });
-                    $("#cancel").click(function() {
-                        close();
-                    });
-
-                    $("#token").val(githubToken);
-
-                    function close() {
-                        el.remove();
-                        resolve();
-                    }
-
-                    function verifyToken(token) {
-                        $.ajax({
-                            type: "GET",
-                            url: "https://api.github.com/user?access_token=" + token,
-                            dataType: "json",
-                            processData: false,
-                            success: function() {
-                                localStore.set("githubToken", token);
-                                resolve(token);
-                                close();
-                            },
-                            error: function() {
-                                $("#hint").text("Invalid token");
-                            }
-                        });
-                    }
-                });
-
-            });
-        },
-        github: function() {
-            return localStore.get("githubToken").then(function(githubToken) {
-                if (!githubToken) {
-                    return api.githubAuth().then(function(githubToken) {
-                        if (githubToken) {
-                            return pick(githubToken);
-                        } else {
-                            debug("Shoing project list again");
-                            api.projectList();
-                            return;
-                        }
-                    });
-                } else {
-                    return pick(githubToken);
-                }
-            });
-
-            function pick(githubToken) {
-                return githubUi(githubToken)(headerEl, phraseEl, listEl);
             }
         },
         zedd: function() {
@@ -786,6 +712,12 @@ function plugin(opts, imports, register) {
         },
         browserProject: function() {
             return makeBrowserProject().then(function() {
+                api.projectList();
+            });
+        },
+        // Asks which repository; the files are fetched without signing in
+        githubRepository: function() {
+            return openGithubRepository().then(function() {
                 api.projectList();
             });
         },
