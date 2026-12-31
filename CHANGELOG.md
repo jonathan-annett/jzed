@@ -16,6 +16,8 @@ After 2.0.0 (30 December 2026, no new version number)
 * The menu of the file tree (right click) no longer closes, or fails to open, when another file appears in the project or goes. It closes only when the file or folder it is for has gone.
 * A project that was opened only for a moment was sometimes missing from the recently opened ones in the project picker. It is now listed as soon as it starts to open.
 * The first right click in the file tree no longer waits for the menu to be loaded: its code is fetched as soon as the tree is shown.
+* The file name over the editor could be drawn on top of "No file" when the project was last closed with a preview beside the file. Each name now has its own place from the start.
+* A dialog opened with the mouse did not show which button has the keyboard (the one that `Enter` and `Space` press). The ring is now drawn however the dialog was opened.
 
 2.0.0 (30 December 2026): jZed, the revival
 -------------------------------------------
