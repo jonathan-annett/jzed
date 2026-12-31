@@ -5,6 +5,7 @@
  *
  *     zip-projects/<id>/files/...      the project's files
  *     zip-projects/<id>/project.json   its record
+ *     zip-projects/<id>/origin.json    for one that was fetched from elsewhere: what was fetched (`github_origin.ts`)
  *
  * The folder has the name that it had when zips were the only source. It cannot
  * be renamed there, and copying a user's files to give it another name would risk
@@ -17,7 +18,7 @@
 import { BROWSER_SCHEME, ZIP_SCHEME } from "../fs/zip_address.ts";
 import { ContentsHash } from "./contents_hash.ts";
 import { ZipError } from "./errors.ts";
-import { projectNameError } from "./new_project.ts";
+import { projectNameError, uniqueName } from "./new_project.ts";
 import { isLeftOut, PathCheck, sortFiles, type ProjectFile } from "./paths.ts";
 import { openZip, ZIP_LIMITS, type ZipLimits, type ZipSource } from "./read.ts";
 import { writeZip, type MadeZip } from "./write.ts";
@@ -26,6 +27,9 @@ import { writeZip, type MadeZip } from "./write.ts";
 export const STORE_FOLDER = "zip-projects";
 const FILES = "files";
 const RECORD = "project.json";
+const ORIGIN = "origin.json";
+/** Held while a name is chosen and its record written, so that two tabs do not take one name */
+const NAMES_LOCK = "jzed-browser-project-names";
 const REMOVE_ATTEMPTS = 5;
 const ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 
@@ -34,7 +38,8 @@ export type ProjectSource =
     | { readonly kind: "new" }
     /** `name`: of the zip, such as `site.zip` */
     | { readonly kind: "zip"; readonly name: string }
-    | { readonly kind: "github"; readonly owner: string; readonly repo: string; readonly ref: string; readonly commit: string };
+    /** `ref`: the branch, tag or commit that was asked for, or "" for none. `fetched`: when, in milliseconds since 1970 */
+    | { readonly kind: "github"; readonly owner: string; readonly repo: string; readonly ref: string; readonly commit: string; readonly fetched?: number };
 
 /** What is kept about a project. Dates are in milliseconds since 1970. */
 export interface ProjectRecord {
@@ -160,8 +165,12 @@ export class ProjectStore {
         return this.create(await openZip(zip, limits), name, { kind: "zip", name });
     }
 
-    /** Makes a project of files from anywhere: all of them, or nothing. Limits are up to the files' source. */
-    async create(files: Iterable<ProjectFile>, name: string, source: ProjectSource): Promise<ProjectRecord> {
+    /**
+     * Makes a project of files from anywhere: all of them, or nothing. Limits are up to the files' source.
+     * `origin`: what is kept beside the record about where the files came from, as JSON.
+     * `unique`: the name gets a number behind it if another project has it already.
+     */
+    async create(files: Iterable<ProjectFile>, name: string, source: ProjectSource, origin: object | null = null, unique = false): Promise<ProjectRecord> {
         const sorted = sortFiles(files).filter((file) => !isLeftOut(file.path));
         const paths = new PathCheck();
         sorted.forEach((file) => paths.addFile(file.path));
@@ -187,14 +196,22 @@ export class ProjectStore {
                     }
                     await writeFile(folder, fileName, bytes);
                 }
-                const record: ProjectRecord = {
-                    version: 2, id, name, source, hasZip: source.kind === "zip",
-                    hashOpened: hash.digest(), hashSaved: null,
-                    revision: 0, savedRevision: source.kind === "zip" ? 0 : NO_COPY,
-                    opened: Date.now(), changed: null, saved: null
+                if (origin) {
+                    await writeFile(project, ORIGIN, new TextEncoder().encode(JSON.stringify(origin)));
+                }
+                const write = async (name: string) => {
+                    const record: ProjectRecord = {
+                        version: 2, id, name, source, hasZip: source.kind === "zip",
+                        hashOpened: hash.digest(), hashSaved: null,
+                        revision: 0, savedRevision: source.kind === "zip" ? 0 : NO_COPY,
+                        opened: Date.now(), changed: null, saved: null
+                    };
+                    await this.writeRecord(record);
+                    return record;
                 };
-                await this.writeRecord(record);
-                return record;
+                // The name is chosen last, when the files are there: fetching them can take long
+                return await (unique ? this.locks.request(NAMES_LOCK, {}, async () =>
+                    write(uniqueName(name, (await this.list()).map((record) => record.name)))) : write(name));
             } catch (error) {
                 await this.removeHalfMade(id);
                 throw error;
@@ -204,7 +221,7 @@ export class ProjectStore {
 
     /** Makes a project that the user has named. Rejects with a `ZipError` "name" if there is one of that name, also from another tab */
     async createNamed(files: Iterable<ProjectFile>, name: string): Promise<ProjectRecord> {
-        return stored(() => this.locks.request("jzed-browser-project-names", {}, async () => {
+        return stored(() => this.locks.request(NAMES_LOCK, {}, async () => {
             const problem = projectNameError(name, (await this.list()).map((record) => record.name));
             if (problem) {
                 throw new ZipError("name", null, { detail: problem });
@@ -248,6 +265,22 @@ export class ProjectStore {
             throw new ZipError("unknown-project");
         }
         return record;
+    }
+
+    /** What was kept about where the project's files came from, as it was written; null if nothing was */
+    async origin(id: string): Promise<unknown> {
+        await this.get(id);
+        return stored(async () => {
+            try {
+                const file = await (await this.root.getDirectoryHandle(id)).getFileHandle(ORIGIN);
+                return JSON.parse(await (await file.getFile()).text()) as unknown;
+            } catch (error) {
+                if (isNotFound(error) || error instanceof SyntaxError) {
+                    return null;
+                }
+                throw error;
+            }
+        });
     }
 
     /**
