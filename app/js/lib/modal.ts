@@ -24,6 +24,13 @@
 /** Marks the element of an open dialog. `trust_ui.js` looks for it: keys then belong to the dialog. */
 const MARK = "data-editor-modal";
 
+/**
+ * Marks what has the focus because the dialog, or a key, put it there. The
+ * browser shows the ring of `:focus-visible` only if the keyboard was used
+ * last: a dialog opened by a click would not show which button Enter presses.
+ */
+const SHOWN = "data-focus-shown";
+
 export interface Colors {
     readonly scheme: "light" | "dark";
     readonly back: string;
@@ -77,12 +84,12 @@ button {
     background: ${c.back}; color: ${c.text}; font: inherit; cursor: pointer;
 }
 button:disabled { opacity: .5; cursor: default; }
-:focus-visible { outline: 2px solid ${c.accent}; outline-offset: 1px; }
+:focus-visible, [${SHOWN}]:focus { outline: 2px solid ${c.accent}; outline-offset: 1px; }
 .body { flex: none; padding: 0 12px 4px; }
 .footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; border-top: 1px solid ${c.line}; }
 .hint { flex: 1 1 200px; color: ${c.muted}; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
-@media (forced-colors: active) { :focus-visible { outline-color: Highlight; } }
+@media (forced-colors: active) { :focus-visible, [${SHOWN}]:focus { outline-color: Highlight; } }
 `;
 
 /** Makes an element. Text only ever becomes text. */
@@ -118,6 +125,11 @@ export interface ModalOptions {
     onEscape(): void;
     /** After it was closed, in any way. */
     onClose(): void;
+    /**
+     * The dialog shows in its own way what has the focus (a menu, by the
+     * background of the entry): the ring is left to the browser.
+     */
+    readonly ownFocus?: boolean;
 }
 
 export interface Modal {
@@ -196,6 +208,23 @@ export function openModal(options: ModalOptions): Modal {
             event.preventDefault();
         }
     });
+    if (!options.ownFocus) {
+        // A press of the mouse gives the focus before anything else can run
+        let byMouse = false;
+        dialog.addEventListener("mousedown", () => {
+            byMouse = true;
+            setTimeout(() => (byMouse = false));
+        }, true);
+        dialog.addEventListener("focusin", (event) => {
+            if (!byMouse && event.target instanceof HTMLElement && event.target !== dialog) {
+                event.target.setAttribute(SHOWN, "");
+            }
+        });
+        // Gone with the focus: the mouse may bring it back, and then the browser decides
+        dialog.addEventListener("focusout", (event) => {
+            (event.target as Element).removeAttribute(SHOWN);
+        });
+    }
     // The editor and jQuery listen on the document
     for (const type of ["keydown", "keyup", "keypress", "paste", "copy", "cut"]) {
         host.addEventListener(type, (event) => event.stopPropagation());

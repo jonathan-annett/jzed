@@ -67,7 +67,7 @@ export function openContextMenu(options: ContextMenuOptions): ContextMenu {
     let pressed = false;
     const title = shortName(options.title);
     const modal = openModal({
-        label: title, style, dark: options.dark,
+        label: title, style, dark: options.dark, ownFocus: true,
         onEscape: () => close(),
         onClose() {
             window.removeEventListener("blur", close);
