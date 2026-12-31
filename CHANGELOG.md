@@ -24,6 +24,11 @@ After 2.0.0 (30 December 2026, no new version number)
     * Reading goes on: highlighting, checking, searching, the preview, the static server, `Project:Download As Zip`, `Project:Convert To Local Folder` and removing the project.
     * Switching it on first saves what is not saved yet. If a file cannot be saved, the project stays as it was and jZed says so.
     * "GitHub Repository" has a box "Open read only". It is ticked for a public repository and not ticked for a private one; set it either way before opening. A zip project and a new browser project are not read only at first.
+* **The readme first.** A project that was fetched from GitHub or unpacked from a zip file shows its readme the first time it is opened, in place of the start page: `README.md` (or `.markdown`, `.mdown`) from the top of the project with its preview beside it, otherwise `README.txt`, `README.rst` or `README` as text. After that the project opens with the files that were open last.
+
+### Changed
+
+* The field for a GitHub token is no longer a password field, so that a browser does not take the dialog for a login, offer to save the token as a password, and fill it in later for another repository. What is typed is hidden as before. In a browser that cannot hide the text of an ordinary field, it is still a password field.
 
 ### Removed
 

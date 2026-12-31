@@ -17,6 +17,8 @@ GitHub Repository
 
 Your browser fetches the files from GitHub, as they are in one commit, and jZed makes a browser project of them: the files are kept inside this browser, for this site. They are not in a folder on your disk, and they are not sent anywhere else. The project is named after the repository. Its sign at the top right of the editor ("Browser project") and its entry in the project picker say where it came from: the repository, the branch or tag, the commit, and the day it was fetched. To take your work out, use `Project:Download As Zip` or `Project:Convert To Local Folder`.
 
+**The readme first.** The first time such a project is opened, jZed shows its readme in place of the start page, if there is one at the top of the project: `README.md` (or `.markdown`, `.mdown`) with its preview beside it, otherwise `README.txt`, `README.rst` or `README` as text. Capital or small letters do not matter. A project that was unpacked from a zip file does the same. This happens once: after that the project opens with the files that were open last, like any project. Nothing in the project is changed by it.
+
 What it does not do:
 
 * **No signing in.** jZed does not sign in to GitHub. Without a token, a private repository looks like one that does not exist.
@@ -44,7 +46,9 @@ A private repository needs a token: a long text that GitHub makes for you, and t
 
 jZed takes fine-grained tokens only. A classic token (it begins with `ghp_`) is refused before anything is sent, because it reaches every repository that you can reach.
 
-**Where jZed keeps the token, and for how long.** In the memory of the tab, and nowhere else. It is not written to the browser's storage, not to the project, not into an address, and it is never shown. It is gone when you close the tab or load the page again. Opening the fetched project from the project picker loads the page, so the token is gone then, too. Another tab does not have it.
+A fine-grained token for "All repositories" works too, but if it leaks, every repository of the account is at risk: make the token for the one repository.
+
+**Where jZed keeps the token, and for how long.** In the memory of the tab, and nowhere else. It is not written to the browser's storage, not to the project, not into an address, and it is never shown. It is gone when you close the tab or load the page again. Opening the fetched project from the project picker loads the page, so the token is gone then, too. Another tab does not have it. The field for the token hides what you type, but it is not a password field, so that your browser does not take the dialog for a login and offer to save the token as a password. If a browser or a password manager offers to save it all the same, say no.
 
 **Where the token is sent.** To `https://api.github.com`, and to no other address. With a token, jZed asks that one address for everything: first for the repository itself, then for the commit, the list of files, and each file. Every file is checked against the size and the content id of the list, as for a public repository.
 
@@ -75,7 +79,7 @@ A repository from GitHub is read only from the start if "Open read only" was tic
 * This is refused by the project's file system itself, not only by the menus. An extension, a tool or a script of the project's configuration that tries to change a file or a document is told: "This project is read only. Switch it off in the project's sign to change files."
 * What only reads goes on: `Tools:Static Server:Start` serves the project, `Project:Download As Zip` (or `Project:Save Zip`) makes a zip of it, `Project:Convert To Local Folder` copies it into a folder, and "Remove this project" removes it, after its usual question.
 
-**What jZed still writes.** Its own notes about the project, none of which is a file of yours: the project's record, which holds this switch and whether you have downloaded a zip; which files are open and where the cursor is; the list of names that "go to symbol" uses; and the list of recent projects. All of these are kept in the browser beside the project, not among its files.
+**What jZed still writes.** Its own notes about the project, none of which is a file of yours: the project's record, which holds this switch, whether you have downloaded a zip, and whether the project has been opened before; which files are open and where the cursor is; the list of names that "go to symbol" uses; and the list of recent projects. All of these are kept in the browser beside the project, not among its files.
 
 **Changes that are not saved yet.** When you switch read only on, typing stops first, and every open file with changes that are not saved yet is saved. If one of them cannot be saved, the project is not made read only, typing works again, and jZed says so: nothing that you typed is left where it would never be written. When you switch it off, editing simply works again.
 
