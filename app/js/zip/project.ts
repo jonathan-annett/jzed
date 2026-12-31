@@ -160,8 +160,23 @@ export const ownAddress = async (id: string) => projectAddress(await (await proj
 /** Rejects with a `ZipError` if the project cannot be opened */
 export async function openStoredProject(id: string): Promise<{ fs: LocalFs; name: string }> {
     const zips = await projectStore();
-    const record = await zips.get(id);
+    let record = await zips.get(id);
     const folder = await zips.folder(id);
+    // The note that the project was never opened is taken out of the record here, before there is a file system
+    // and so before anything counts as open: nothing writes the record by itself a moment after the start.
+    // Whatever happens to the readme later, it is not tried a second time
+    let first = false;
+    if (record.firstOpening === true) {
+        try {
+            const taken = await zips.endFirstOpening(id);
+            first = taken !== null;
+            // Null: another tab was first, and the record is another by now
+            record = taken ?? await zips.get(id);
+        } catch (error) {
+            // The project opens all the same, without its readme
+            console.warn("Could not note that the browser project has been opened", String(error));
+        }
+    }
     markUnpacked(id);
     const current: OpenedProject = opened = { record, onChange() {} };
     show(current, record);
@@ -196,17 +211,10 @@ export async function openStoredProject(id: string): Promise<{ fs: LocalFs; name
     });
     current.fs = fs;
     followReadOnly(current);
-    if (record.firstOpening === true) {
+    if (first) {
+        // Only reads: the record was settled above
         fs.firstOpening = async () => {
             delete fs.firstOpening;
-            // Noted before anything is looked for: whatever happens next, it is not tried a second time
-            const taken = await zips.endFirstOpening(id);
-            if (!taken) {
-                return null;
-            }
-            if (taken.revision >= current.record.revision) {
-                show(current, taken);
-            }
             const names: string[] = [];
             for await (const entry of folder.values()) {
                 if (entry.kind === "file" && !isLeftOut(entry.name)) {

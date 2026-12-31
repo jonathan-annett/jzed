@@ -289,9 +289,9 @@ export interface FileSystemBackend {
     refuses?: Readonly<Partial<Record<"delete" | "rename" | "write" | "edit", string>>>;
     /**
      * Only a project that was just made of files from elsewhere (a zip, a repository) and has never been opened
-     * has this. The session manager calls it once, when the editor has started. It notes that the project has
-     * been opened, and resolves to the file to show in place of the start page, with whether its preview is wanted;
-     * to null if there is none, or if the project was opened before after all (in another tab). It only reads files.
+     * has this. The session manager calls it once, when the editor has started. It resolves to the file to show
+     * in place of the start page, with whether its preview is wanted; to null if there is none. It only reads, and
+     * writes nothing: that the project has been opened was noted before this file system was made.
      */
     firstOpening?: () => Promise<{ path: FsPath; preview: boolean } | null>;
     /**

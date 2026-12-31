@@ -314,3 +314,39 @@ test("a new browser project, which is made with a readme, shows the start page a
     expect(await openFiles(page)).toEqual([]);
     await expect(previewPane(page)).toBeHidden();
 });
+
+// Tests and users take the project for open when the editor is there. A write of the record that came by itself
+// after that would make "the record as it was" a matter of the moment
+for (const kind of ["repository", "zip"] as const) {
+    test(`the record of a ${kind} project is settled before its file system is there: nothing writes it by itself afterwards`, async ({ page, github }) => {
+        await page.addInitScript(() => {
+            const writes: { name: string; projectOpen: boolean }[] = (window as any).recordWrites = [];
+            const proto = FileSystemFileHandle.prototype as any;
+            const real = proto.createWritable;
+            proto.createWritable = function (this: FileSystemFileHandle, ...values: unknown[]) {
+                let projectOpen = false;
+                try {
+                    projectOpen = !!(window as any).zed?.getService("fs");
+                } catch {
+                    // No file system yet
+                }
+                writes.push({ name: this.name, projectOpen });
+                return real.apply(this, values);
+            };
+        });
+        if (kind === "zip") {
+            await openZipProject(page, [{ name: "README.md", data: README }, { name: "js/a.js", data: "var a;\n" }]);
+        } else {
+            await openRepository(page, github, WITH_README);
+        }
+        // As soon as the editor is there, the note is gone
+        expect(await record(page)).not.toHaveProperty("firstOpening");
+        const before = JSON.stringify(await record(page));
+        await expectReadmeWithPreview(page);
+        await page.waitForTimeout(1500);
+        expect(JSON.stringify(await record(page))).toBe(before);
+        const writes = await page.evaluate(() => (window as any).recordWrites as { name: string; projectOpen: boolean }[]);
+        // Written once on this page, to take the note out, and that before the project had a file system
+        expect(writes.filter(({ name }) => name === "project.json")).toEqual([{ name: "project.json", projectOpen: false }]);
+    });
+}
