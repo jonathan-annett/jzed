@@ -1,4 +1,4 @@
-import{_t as e,c as t,l as n,yt as r}from"./editor-BKqhVWsA.js";import{i,n as a,r as o}from"./session_dialog-CBtfc5E1.js";var s=e=>`
+import{_t as e,c as t,l as n,yt as r}from"./editor-DDlVX84R.js";import{i,n as a,r as o}from"./session_dialog-RnaWcamR.js";var s=e=>`
 #code { margin: 4px 0 12px; font: 600 48px/1.2 monospace; letter-spacing: .25em; padding-left: .25em; text-align: center; }
 #code:focus { outline: none; }
 #status:empty, #problem:empty { display: none; }

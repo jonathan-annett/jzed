@@ -1,4 +1,4 @@
-import"./session_project-DZLEQbfn.js";var{ace:e}=globalThis,t=[`#3b82f6`,`#e5484d`,`#1f9d55`,`#c97a12`,`#a259f0`,`#0f95a3`,`#d9489b`,`#8a8a1f`],n=2e3,r=8,i=`
+import"./session_project-DHG_ZyD4.js";var{ace:e}=globalThis,t=[`#3b82f6`,`#e5484d`,`#1f9d55`,`#c97a12`,`#a259f0`,`#0f95a3`,`#d9489b`,`#8a8a1f`],n=2e3,r=8,i=`
 .session-caret, .session-selection { position: absolute; }
 .session-caret { width: 2px !important; margin-left: -1px; }
 .session-selection { opacity: .28; }

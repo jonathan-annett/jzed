@@ -23,21 +23,23 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/config-code-CceY89EV.json
   Cache-Control: public, max-age=31536000, immutable
-/assets/convert_dialog-XJx3X5P8.js
+/assets/convert_dialog-DduUU_Hj.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/csslint-WfnbfwSd.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/dialog-BWd8k5iw.js
+/assets/dialog-4GK8Hdxl.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/drop_dialog-BqSgd4X3.js
+/assets/drop_dialog-6qjBvHvI.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/editor-BKqhVWsA.js
+/assets/editor-DDlVX84R.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/github_open_dialog-2sfXM4uV.js
+/assets/github_open_dialog-DUqp5n3b.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/github_token_dialog-CkYI71qz.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/host-BdMrQ3rP.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/indicator-CmC_Oqtq.js
+/assets/indicator-C-Z7TSjG.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/infer-cc_mA-uu.js
   Cache-Control: public, max-age=31536000, immutable
@@ -45,7 +47,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/json_parse-pKA73b4Q.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/keep-DGONhOSF.js
+/assets/keep-BiEETed4.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/livescript-oirj11yI.js
   Cache-Control: public, max-age=31536000, immutable
@@ -53,13 +55,13 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/menu_bar-Bqrdky_W.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/menu_context-DbPMrJTc.js
+/assets/menu_context-DaGnCDZV.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/menu_items-y9WWI8--.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/new_dialog-BtX1v-U7.js
+/assets/new_dialog-DquVx3kj.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/open_dialog-DfplJcPz.js
+/assets/open_dialog-BHi2dHFt.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/pagedown-a6KB-uN6.js
   Cache-Control: public, max-age=31536000, immutable
@@ -71,35 +73,35 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/php-aUZVWylC.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/project-CQJz9Zba.js
+/assets/project-BII70fTI.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/question-BiIDUTaF.js
+/assets/question-COmkrMHu.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/remove_dialog-wtFuBQty.js
+/assets/remove_dialog-tkKMpeAt.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/save_dialog-B_xVzU-g.js
+/assets/save_dialog-DQM8-g1h.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/serving-B8Eb3pb_.js
+/assets/serving-D8kmixCS.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/session-47hFLEk6.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_cursors-DHqcurSB.js
+/assets/session_cursors-CftOrVzB.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_dialog-CBtfc5E1.js
+/assets/session_dialog-RnaWcamR.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_host_dialog-C4xQNnLE.js
+/assets/session_host_dialog-CXgKyAKU.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_host_folder-BEx8CilY.js
+/assets/session_host_folder-BBCXcmjP.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_hosting-k_3PKzuD.js
+/assets/session_hosting-DRbiVBIP.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_indicator-CLFSpJya.js
+/assets/session_indicator-DSB6ez_Q.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_join_dialog-CdXaopVg.js
+/assets/session_join_dialog-C9EVsY_5.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_list_dialog-BWdTIuUi.js
+/assets/session_list_dialog-BqG-CI-O.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/session_project-DZLEQbfn.js
+/assets/session_project-DHG_ZyD4.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/skulpt.min-CqI1qYR6.js
   Cache-Control: public, max-age=31536000, immutable
@@ -115,7 +117,7 @@
   Cache-Control: public, max-age=31536000, immutable
 /assets/vendor-BH3AxmQZ.js
   Cache-Control: public, max-age=31536000, immutable
-/assets/work_dialog-BHLxYMWd.js
+/assets/work_dialog-DrbcZUua.js
   Cache-Control: public, max-age=31536000, immutable
 /assets/zed-logo-eNSyKw3j.png
   Cache-Control: public, max-age=31536000, immutable
