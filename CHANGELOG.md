@@ -14,6 +14,7 @@ After 2.0.0 (30 December 2026, no new version number)
 * In the project picker an entry could only be removed with the `Delete` key, which a Mac laptop does not have. `Command-Backspace` (or `Ctrl-Backspace`) now does the same.
 * In the project picker, a click on an entry's picture or on its key (such as Alt-S) did nothing, and the picker then ignored every click until the page was loaded again. Such a click now opens the entry.
 * The menu of the file tree (right click) no longer closes, or fails to open, when another file appears in the project or goes. It closes only when the file or folder it is for has gone.
+* A project that was opened only for a moment was sometimes missing from the recently opened ones in the project picker. It is now listed as soon as it starts to open.
 
 2.0.0 (30 December 2026): jZed, the revival
 -------------------------------------------
