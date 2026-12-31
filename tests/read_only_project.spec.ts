@@ -498,6 +498,8 @@ test("a second split takes no typing either, and both do again when it is switch
     await openZipProject(page);
     await gotoFile(page, "/notes.txt");
     await runCommand(page, "Split:Vertical Two");
+    // The command box closes first and runs the command a moment later (`onSelect` in ui.js): wait for the split itself
+    await expect.poll(() => editors(page).then((all) => all.length)).toBe(2);
     await page.evaluate(() => {
         const editor = window.zed!.getService("editor");
         editor.setActiveEditor(editor.getEditors()[1]);
