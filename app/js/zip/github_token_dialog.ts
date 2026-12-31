@@ -10,6 +10,7 @@
 import { button, element } from "../lib/modal.ts";
 import { showNotice } from "../lib/notices.js";
 import { forgetToken, hasToken, setToken } from "./github_token.ts";
+import { hideTyped } from "./hidden_field.ts";
 import { WorkDialog } from "./work_dialog.ts";
 
 const NOTICE = "github:token";
@@ -32,20 +33,28 @@ export interface TokenField {
     empty(): void;
 }
 
-/** The field for a token. Its text is hidden as it is typed, and no browser is asked to remember it */
+/**
+ * The field for a token. Its text is hidden as it is typed, and no browser is asked to remember it.
+ *
+ * It is not a password field (`hidden_field.ts`), so that with the field for the repository beside it a browser does
+ * not see a login, offer to save the token, and fill it in later for another repository. For the same reason nothing
+ * of the field says "token", "password" or "user" but the label that the user reads: it has no name, neither field of
+ * the dialog is to be completed, and they are in no `<form>`.
+ */
 export function tokenField(): TokenField {
     const input = element("input", {
-        id: "github-token", type: "password", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
+        id: "zip-hidden-text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
         // Password managers that go by these leave the field alone
         "data-1p-ignore": "", "data-lpignore": "true", "data-bwignore": "", "data-form-type": "other",
-        "aria-describedby": "github-token-hint zip-problem"
+        "aria-describedby": "zip-hidden-hint zip-problem"
     });
+    hideTyped(input);
     const empty = () => {
         input.value = "";
     };
     return {
-        parts: [element("label", { for: "github-token" }, "Token"), input,
-            element("div", { id: "github-token-hint" }, ...TOKEN_ABOUT.map((text) => element("p", { class: "muted" }, text)))],
+        parts: [element("label", { for: "zip-hidden-text" }, "Token"), input,
+            element("div", { id: "zip-hidden-hint" }, ...TOKEN_ABOUT.map((text) => element("p", { class: "muted" }, text)))],
         input, empty,
         take() {
             const typed = input.value;
