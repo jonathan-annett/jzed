@@ -56,6 +56,13 @@ describe("the browser tests of a quick run", () => {
         }
     });
 
+    it("runs the specs of the path labels and of the dialogs' focus ring for their code", () => {
+        expect(select(["app/js/title_bar.js"])).toEqual(expect.arrayContaining([spec("title_bar_labels"), spec("checking"), spec("shared_live")]));
+        for (const file of ["app/js/lib/modal.ts", "app/js/lib/menu_context.ts"]) {
+            expect(select([file]), file).toEqual(expect.arrayContaining([spec("modal_focus_ring")]));
+        }
+    });
+
     it("asks for the whole suite for a file that nobody has listed", () => {
         expect(select(["app/js/something_new.js"])).toBe("full");
         expect(select(["somewhere/else.txt"])).toBe("full");
