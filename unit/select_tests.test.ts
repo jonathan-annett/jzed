@@ -74,6 +74,15 @@ describe("the browser tests of a quick run", () => {
         expect(select(["unit/github_token.test.ts", "unit/support/fake_storage.ts"])).toEqual(select(["unit/zip_store.test.ts"]));
     });
 
+    it("runs the spec of read-only projects for the store and the sign, and for everything in the editor that it stops", () => {
+        for (const file of ["app/js/zip/store.ts", "app/js/zip/project.ts", "app/js/zip/indicator.ts", "app/js/zip/github_open_dialog.ts", "app/js/zip_commands.ts",
+            "app/js/fs/local.ts", "app/js/session_manager.js", "app/js/command.js", "app/js/menu.ts", "app/js/tree.js", "app/js/lib/menu_tree_items.ts", "app/js/file.js",
+            "app/js/dnd.js", "app/js/title_bar.js", "app/js/static_server.ts", "tests/zip_files.ts", "unit/support/github_repo.ts"]) {
+            expect(select([file]), file).toEqual(expect.arrayContaining([spec("read_only_project")]));
+        }
+        expect(select(["tests/read_only_project.spec.ts"])).toEqual(expect.arrayContaining([spec("read_only_project")]));
+    });
+
     it("runs the specs of the path labels and of the dialogs' focus ring for their code", () => {
         expect(select(["app/js/title_bar.js"])).toEqual(expect.arrayContaining([spec("title_bar_labels"), spec("checking"), spec("shared_live")]));
         for (const file of ["app/js/lib/modal.ts", "app/js/lib/menu_context.ts"]) {

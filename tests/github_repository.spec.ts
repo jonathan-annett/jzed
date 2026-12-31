@@ -97,11 +97,15 @@ const heading = (page: Page) => dialog(page).locator("h2");
 const field = (page: Page) => dialog(page).getByLabel("Repository");
 const today = (page: Page) => page.evaluate(() => new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }));
 
-/** On the picker: asks for the repository, and waits for the question */
+/**
+ * On the picker: asks for the repository, and waits for the question. The box "Open read only", which is ticked for a
+ * public repository, is unticked: these tests change the project. What it does is in read_only_project.spec.ts
+ */
 async function ask(page: Page, text: string) {
     await pickerEntry(page, "GitHub Repository").click();
     await expect(field(page)).toBeFocused();
     await field(page).fill(text);
+    await dialog(page).getByLabel("Open read only").uncheck();
     await press(page, "Open");
 }
 
@@ -163,6 +167,8 @@ test("by owner/name, from the picker: what is said first, the files, where they 
         await expect(field(page)).toBeFocused();
     }
     expect(github.asked).toEqual([]);
+    // Not read only, which it would be as the box is at first: this test changes a file below
+    await dialog(page).getByLabel("Open read only").uncheck();
     await field(page).fill(` ${OWNER}/${REPO} `);
     await page.keyboard.press("Enter");
     await acknowledge(page);
