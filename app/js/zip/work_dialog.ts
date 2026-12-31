@@ -71,8 +71,8 @@ export class WorkDialog {
         });
     }
 
-    /** Asks for a line of text, `first` to begin with, until `problem` has nothing to say about it. Resolves to null for Cancel */
-    askText(heading: string, label: string, confirm: string, about: string, problem: (text: string) => string | null, first = ""): Promise<string | null> {
+    /** Asks for a line of text, `first` to begin with, until `problem` has nothing to say about it. `about`: one paragraph, or several. Resolves to null for Cancel */
+    askText(heading: string, label: string, confirm: string, about: string | readonly string[], problem: (text: string) => string | null, first = ""): Promise<string | null> {
         return new Promise((resolve) => {
             if (this.closed) {
                 resolve(null);
@@ -105,7 +105,8 @@ export class WorkDialog {
                 }
             });
             this.title.textContent = heading;
-            this.body.replaceChildren(element("label", { for: "zip-text" }, label), input, said, element("p", { class: "muted", id: "zip-hint" }, about));
+            this.body.replaceChildren(element("label", { for: "zip-text" }, label), input, said, typeof about === "string" ? element("p", { class: "muted", id: "zip-hint" }, about) :
+                    element("div", { id: "zip-hint" }, ...about.map((text) => element("p", { class: "muted" }, text))));
             this.footer.replaceChildren(button(confirm, send, { id: "zip-confirm" }), button("Cancel", () => done(null), { id: "zip-cancel" }));
             input.focus();
         });

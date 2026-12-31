@@ -1,7 +1,7 @@
 Zed Projects
 ============
 
-Zed is an editor based on projects. When you do a fresh Zed install, a few project-like options will be available, depending on the version of Zed these may include "Local Folder", "Dropbox Folder", "Remote Folder", "Github Repository", and "Manual".
+Zed is an editor based on projects. When you do a fresh Zed install, a few project-like options will be available, depending on the version of Zed these may include "Local Folder", "Dropbox Folder", "Remote Folder", "GitHub Repository", and "Manual".
 
 Editing Local Files
 -------------------
@@ -11,9 +11,22 @@ Editing Files on Dropbox (Chrome App only)
 ------------------------------------------
 To edit files on Dropbox, select "Dropbox Folder", login with Dropbox and select the folder to edit. Similar to local folders, the most recently edited Dropbox folders are also listed under "Recently Opened."
 
-Github Repository
+GitHub Repository
 -----------------
-When selecting the github repository option the first time, you will be guided through the process of creating a Github token and entering it into Zed for authentication. After that you will be presented with a list of all your public and private Github repositories. Alternatively, you can paste in a Github repository URL in the search box at the top. After selecting a repository you choose a branch to edit, after that you can start editing. Edits are kept locally until you run the `Version Control:Commit` command, which will allow to see any changed files, enter a commit message and commit the changes back to Github.
+"GitHub Repository" in the project picker, or the command `Project:Open GitHub Repository`, opens a public repository from GitHub without signing in. Type its name as `owner/name`, add `@` and a branch, tag or commit to get that one (`owner/name@v1.0`), or paste its address (`https://github.com/owner/name` or `https://github.com/owner/name/tree/branch`).
+
+Your browser fetches the files from GitHub, as they are in one commit, and jZed makes a browser project of them: the files are kept inside this browser, for this site. They are not in a folder on your disk, and they are not sent anywhere else. The project is named after the repository. Its sign at the top right of the editor ("Browser project") and its entry in the project picker say where it came from: the repository, the branch or tag, the commit, and the day it was fetched. To take your work out, use `Project:Download As Zip` or `Project:Convert To Local Folder`.
+
+What it does not do:
+
+* **No private repositories.** jZed does not sign in to GitHub and keeps no token. A private repository looks like one that does not exist.
+* **No saving back.** Nothing that you change is sent to GitHub. There is no commit, no push, and no update from GitHub either: to get newer files, open the repository again, which makes a new project.
+* **Links and submodules are left out.** A symbolic link and a submodule (another repository inside this one) are not fetched. jZed lists them when the repository is opened.
+* **Large files kept with Git LFS** stay the small pointer files that the repository itself holds. Their real content is not fetched.
+* **Limits:** at most 5,000 files and 200 MB. A repository with more is not opened, and neither is one so large that GitHub does not list all of its files in one answer.
+* **GitHub's own limit:** for people who are not signed in, GitHub answers 60 requests an hour, counted for the network address, which you may share with others. Opening a repository takes two of them; the files themselves come from another address of GitHub and are not counted in it. When the limit is reached, jZed says when it can be tried again.
+
+A fetch that fails or that you cancel leaves nothing behind.
 
 Renaming a Project
 ------------------

@@ -7,6 +7,17 @@ Zed, see `app/manual/changelog.md`.
 After 2.0.0 (30 December 2026, no new version number)
 -----------------------------------------------------
 
+### New
+
+* **GitHub Repository** in the project picker (`Project:Open GitHub Repository`): open a public repository from GitHub without signing in. Type `owner/name`, `owner/name@branch`, or paste its address.
+    * Your browser fetches the files of one commit, and they become a browser project: kept inside this browser, for this site, and not sent anywhere else. The project remembers the repository, the commit and the day.
+    * Nothing can be saved back to GitHub yet. Private repositories cannot be opened. Links and submodules are left out and listed. Files kept with Git LFS stay as their small pointer files.
+    * At most 5,000 files and 200 MB. GitHub answers 60 requests an hour for people who are not signed in; jZed says when it can be tried again.
+
+### Removed
+
+* What was left of the GitHub projects of the original Zed, which signed in with a token. They were not offered any more. A token that an old version stored in the browser is deleted when jZed starts. It stays valid at GitHub until you revoke it there (Settings, Developer settings, Personal access tokens).
+
 ### Fixed
 
 * Zips saved by jZed no longer make the command-line `zip` warn ("Local Entry CRC does not match CD") when it changes them. A zip saved before stays as it is until it is saved again.

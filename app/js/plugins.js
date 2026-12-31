@@ -47,7 +47,6 @@ import zipCommandsPlugin from "./zip_commands.ts";
 import fsBrowserPlugin from "./fs/browser.js";
 import fsConfigWebPlugin from "./fs/config.web.js";
 import fsEmptyPlugin from "./fs/empty.js";
-import fsGithubPlugin from "./fs/github.js";
 import fsLocalPlugin from "./fs/local_plugin.ts";
 import fsSessionPlugin from "./fs/session_plugin.ts";
 import fsStaticPlugin from "./fs/static.js";
@@ -103,7 +102,6 @@ export default {
     "fs/browser": fsBrowserPlugin,
     "fs/config.web": fsConfigWebPlugin,
     "fs/empty": fsEmptyPlugin,
-    "fs/github": fsGithubPlugin,
     "fs/local": fsLocalPlugin,
     "fs/session": fsSessionPlugin,
     "fs/static": fsStaticPlugin,

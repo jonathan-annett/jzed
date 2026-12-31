@@ -50,6 +50,6 @@ test("every tab that the editor opens has noopener, but for the two that are kno
         expect(mentions === 0 || /noopener/.test(code) || file in KNOWN, file).toBe(true);
     }
     expect(found).toEqual(KNOWN);
-    // The preview's links, links of extensions, the old help link, the GitHub page, "Open site"
-    expect(safe).toBe(5);
+    // The preview's links, links of extensions, the old help link, "Open site"
+    expect(safe).toBe(4);
 });

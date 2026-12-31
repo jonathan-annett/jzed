@@ -7,19 +7,20 @@ import { zipMarker } from "../fs/zip_address.ts";
 import { button, element } from "../lib/modal.ts";
 import { describeError, showNotice } from "../lib/notices.js";
 import { keepSentence } from "./keep.ts";
-import { isGone, kindOf, openedProject, projectTitle, refreshOpened, removeFromRecent } from "./project.ts";
+import { isGone, kindOf, openedProject, originOf, projectTitle, refreshOpened, removeFromRecent } from "./project.ts";
 import { isChanged, type ProjectRecord } from "./store.ts";
 
 const SEEN = "seen";
 
-const about = ({ hasZip }: ProjectRecord) => [
+const about = ({ hasZip, source }: ProjectRecord) => [
     "The files of this project are on this computer, inside the browser's private storage for this site.",
     "That is not a folder that you can open in a file manager.",
     "jZed does not send them anywhere.",
     "They are removed if you clear this site's data in the browser.",
     keepSentence(hasZip),
     hasZip ? "Your changes are not in the zip file until you choose \u201cSave Zip\u201d. Closing this tab writes nothing to it." :
-        "They do not follow you to another browser or computer. To take them out, choose \u201cDownload as Zip\u201d or \u201cConvert to Local Folder\u201d."
+        "They do not follow you to another browser or computer. To take them out, choose \u201cDownload as Zip\u201d or \u201cConvert to Local Folder\u201d.",
+    ...source.kind === "github" ? ["They are a copy of what was on GitHub when they were fetched. Nothing that you change here is saved back to GitHub."] : []
 ];
 
 /** Whether the user has the project as it is now */
@@ -90,6 +91,7 @@ function showAbout(first: boolean): void {
     const project = openedProject()!;
     const { id, hasZip } = project.record;
     const title = `Where the files of this ${kindOf(project.record)} are`;
+    const origin = originOf(project.record);
     const modal = openDialog(title, {
         onEscape() {
             if (!first) {
@@ -134,6 +136,7 @@ function showAbout(first: boolean): void {
     modal.dialog.append(
         element("h2", {}, title),
         element("div", { class: "body", id: "about" }, element("p", { class: "name" }, projectTitle(project.record)),
+            ...origin === null ? [] : [element("p", { id: "zip-origin" }, origin[0]!.toUpperCase() + origin.slice(1) + ".")],
             element("ul", {}, ...about(project.record).map((text) => element("li", {}, text))), state),
         element("div", { class: "footer" }, ...first ? [] : [save, convert, remove], close));
     modal.dialog.setAttribute("aria-describedby", "about");

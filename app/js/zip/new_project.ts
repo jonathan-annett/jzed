@@ -27,6 +27,17 @@ export function projectNameError(name: string, existing: readonly string[]): str
     return existing.some((other) => asShown(other) === asShown(name)) ? "There is a browser project with this name already." : null;
 }
 
+/** `name`, or `name (2)` and so on: the first that no project in `existing` is shown as */
+export function uniqueName(name: string, existing: readonly string[]): string {
+    const taken = new Set(existing.map(asShown));
+    for (let number = 2, unique = name; ; number++) {
+        if (!taken.has(asShown(unique))) {
+            return unique;
+        }
+        unique = `${name} (${number})`;
+    }
+}
+
 export const README = "README.md";
 
 export const readmeText = (name: string) => `# ${name}

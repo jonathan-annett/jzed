@@ -15,7 +15,9 @@ const PHASES = {
     zip: "Making the zip",
     write: "Writing the zip",
     copy: "Copying",
-    check: "Checking what was written"
+    check: "Checking what was written",
+    list: "Asking GitHub for the list of files",
+    fetch: "Fetching from GitHub"
 };
 
 export const newProgress = (phase: Progress["phase"]): Progress => ({ phase, files: 0, bytes: 0, total: 0 });

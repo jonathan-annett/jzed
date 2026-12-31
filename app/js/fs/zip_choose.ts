@@ -80,6 +80,15 @@ export function makeBrowserProject(): Promise<void> {
     return alone("The browser project could not be made", async () => (await import("../zip/new_dialog.ts")).newProject());
 }
 
+/** Asks which public repository on GitHub, fetches its files and makes a browser project of them. Resolves as `chooseAndOpenZip` */
+export function openGithubRepository(): Promise<void> {
+    if (!canOpenZips()) {
+        showNotice("zip:open", CANNOT_OPEN_ZIPS + ".");
+        return Promise.resolve();
+    }
+    return alone("The repository could not be opened", async () => (await import("../zip/github_open_dialog.ts")).openGithubRepository());
+}
+
 /** Lets the user choose a zip and opens it. Resolves when that is over; the page may be on its way to the project then */
 export function chooseAndOpenZip(): Promise<void> {
     if (!canOpenZips()) {

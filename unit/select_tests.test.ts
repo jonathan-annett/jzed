@@ -56,6 +56,14 @@ describe("the browser tests of a quick run", () => {
         }
     });
 
+    it("runs the spec of repositories from GitHub for their code, and for the code of browser projects that they use", () => {
+        for (const file of ["app/js/zip/github_fetch.ts", "app/js/zip/github_open_dialog.ts", "app/js/zip/store.ts", "app/js/zip/work_dialog.ts", "app/js/zip_commands.ts",
+            "app/js/fs/zip_choose.ts", "app/js/open_ui.js", "tests/zip_files.ts"]) {
+            expect(select([file]), file).toEqual(expect.arrayContaining([spec("github_repository")]));
+        }
+        expect(select(["app/js/zip/github_listing.ts"])).toEqual(expect.arrayContaining([spec("browser_project"), spec("zip_project")]));
+    });
+
     it("runs the specs of the path labels and of the dialogs' focus ring for their code", () => {
         expect(select(["app/js/title_bar.js"])).toEqual(expect.arrayContaining([spec("title_bar_labels"), spec("checking"), spec("shared_live")]));
         for (const file of ["app/js/lib/modal.ts", "app/js/lib/menu_context.ts"]) {

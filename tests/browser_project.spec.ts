@@ -67,7 +67,7 @@ async function openNew(page: Page, name = "Notes") {
 
 test("a new project: its name, its first file, and an edit that is there after a reload and from the picker", async ({ page }) => {
     await openPicker(page);
-    await expect(page.locator("#item-list a")).toHaveText([/^Scratch/, /^Local Folder/, /^Browser Project/, /^Zip File/, /^Configuration/, /^Manual/]);
+    await expect(page.locator("#item-list a")).toHaveText([/^Scratch/, /^Local Folder/, /^Browser Project/, /^Zip File/, /^GitHub Repository/, /^Configuration/, /^Manual/]);
     await pickerEntry(page, "Browser Project").click();
     await expect(heading(page)).toHaveText("New browser project");
     for (const [name, problem] of [["  ", "Give the project a name."], ["a".repeat(61), "This name is too long."], ["a/b", "slashes"], ["a\\b", "slashes"], [".a", "start with a dot"]] as const) {

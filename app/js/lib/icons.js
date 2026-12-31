@@ -7,7 +7,8 @@ function protocolIcon(url) {
             return "img/config.png";
         case "nwconfig":
             return "img/config.png";
-        case "gh":
+        // The picker's entry for a repository on GitHub
+        case "github":
             return "img/github.png";
         case "zedrem":
             return "img/remote.png";
