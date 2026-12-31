@@ -90,34 +90,11 @@ var updated = false;
  */
 export function watchForUpdate() {
     window.addEventListener("vite:preloadError", function(event) {
-        if (!silenced && isUpdated(event.payload)) {
+        if (isUpdated(event.payload)) {
             updated = true;
             showNotice("updated", UPDATED);
         }
     });
-}
-
-/** How many parts are being fetched ahead of their use, with nobody waiting for them */
-var silenced = 0;
-
-/**
- * For a part that is fetched before anybody has asked for it: until the
- * function that this returns is called, a part that cannot be fetched is not
- * announced. Whoever asks for it later fetches again, and that failure is said.
- * To be called before the `import()`, and its result once that has settled or
- * as soon as somebody waits for it.
- *
- * @returns {() => void}
- */
-export function silenceUpdateNotice() {
-    var over = false;
-    silenced++;
-    return function() {
-        if (!over) {
-            over = true;
-            silenced--;
-        }
-    };
 }
 
 /** A short description of whatever a backend rejected with */

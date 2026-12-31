@@ -1,6 +1,6 @@
 /*global $, _ */
 import { isInternalDocument } from "./lib/internal_docs.ts";
-import { showNotice, clearNotice, silenceUpdateNotice } from "./lib/notices.js";
+import { showNotice, clearNotice } from "./lib/notices.js";
 import urlOptions from "./lib/options.js";
 import { refusal as serveRefusal } from "./static_server.ts";
 
@@ -41,9 +41,6 @@ function plugin(options, imports, register) {
     var menuCode = null;
     // Whether fetching ahead has been arranged
     var menuAhead = false;
-    // While a fetch ahead is under way that no menu is waiting for: ends the
-    // silence about its failure
-    var menuQuiet = null;
     // Waiting for a finger to have been down long enough
     var longPress = null;
     var LONG_PRESS = 550;
@@ -258,13 +255,6 @@ function plugin(options, imports, register) {
         ignoreActivate = false;
     }
 
-    function noLongerQuiet() {
-        if (menuQuiet) {
-            menuQuiet();
-            menuQuiet = null;
-        }
-    }
-
     function fetchMenu() {
         if (!menuCode) {
             var fetching = menuCode = import("./lib/menu_context.ts");
@@ -283,8 +273,8 @@ function plugin(options, imports, register) {
      * shown, and done when the browser is idle: with "Always show the file
      * tree" the tree is filled while the editor starts, and a timer would put
      * the fetch into the middle of that. A browser without idle callbacks
-     * gets a timer. If the fetch fails nothing is said, and the first menu
-     * fetches again
+     * gets a timer. If the fetch fails the tree says nothing of its own, and
+     * the first menu fetches again
      */
     function fetchMenuAhead() {
         if (menuAhead) {
@@ -300,8 +290,10 @@ function plugin(options, imports, register) {
             if (menuCode) {
                 return;
             }
-            menuQuiet = silenceUpdateNotice();
-            fetchMenu().then(noLongerQuiet, noLongerQuiet);
+            fetchMenu().catch(function() {
+                // Nobody has asked for a menu: the tree says nothing of its
+                // own. The menu that is asked for fetches again, and reports
+            });
         }
         if (window.requestIdleCallback) {
             // The limit is for a page that is never idle
@@ -521,8 +513,7 @@ function plugin(options, imports, register) {
             // replaced before the menu opens, or while it is open
             menuTarget = target;
             var asked = menuAsked;
-            // A fetch ahead that is under way is waited for, and is this menu's now
-            noLongerQuiet();
+            // A fetch ahead that is under way is waited for
             fetchMenu().then(function(lib) {
                 if (asked !== menuAsked || !treeVisible) {
                     return;
