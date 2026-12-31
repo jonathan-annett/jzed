@@ -1,0 +1,159 @@
+commit 1026b5cfde34e442f23ebc201605b42cfccf753b
+run https://github.com/jonathan-annett/jzed/actions/runs/53055268850 attempt 1
+finished 2026-12-31T23:50:24Z
+mode: full (the whole suite was asked for)
+specs: 
+checks: success
+browser: failure
+quick: skipped
+publish: skipped
+published: 
+
+== summary-0-checks.txt
+ ✓ unit/session_random.test.ts (2 tests) 4924ms
+   ✓ 300 rounds with LF 3037ms
+   ✓ 300 rounds with CRLF 1885ms
+
+ Test Files  73 passed (73)
+      Tests  1234 passed (1234)
+   Start at  23:27:33
+   Duration  21.58s (tests 90%, import 6%, transform 3%)
+
+    Isolate  73 workers spawned · ~93ms startup each (spawn + environment, per file)
+             at least ~2.17s faster with isolate: false — reuses workers across files instead of one per file
+
+
+== summary-1.txt
+  3 skipped
+  334 passed (21.8m)
+----
+---- end of log
+  ✓  326 [dev] › tests/serve_editor.spec.ts:253:5 › pages served with network reach other sites (2.6s)
+  ✓  327 [dev] › tests/serve_editor.spec.ts:253:5 › pages served without network cannot load from other sites, but can still go there (2.4s)
+  ✓  328 [dev] › tests/serve_editor.spec.ts:288:1 › after the editor was loaded again, Start serves the site at the same address from a new server tab (4.7s)
+  ✓  329 [dev] › tests/serve_editor.spec.ts:308:1 › Start while the project is served replaces the server tab, and may change the choice (3.7s)
+  ✓  330 [dev] › tests/serve_editor.spec.ts:328:1 › two projects in two editor tabs, and one project in two, are served side by side (7.6s)
+  ✓  331 [dev] › tests/serve_editor.spec.ts:355:1 › serving ends with Stop, in the editor or the server tab, and when either tab goes (6.7s)
+  ✓  332 [dev] › tests/serve_editor.spec.ts:410:1 › a hostile site finds no way to the editor and no file that is not served (4.0s)
+  ✓  333 [dev] › tests/serve_editor.spec.ts:471:1 › the editor takes the first message only from the window it opened and the origin it expects (1.5s)
+  ✓  334 [dev] › tests/serve_editor.spec.ts:515:1 › a server tab of another version is not used, and one that is closed too early is said (2.4s)
+  ✓  335 [dev] › tests/serve_editor.spec.ts:535:1 › no extension, handler or configuration starts or stops the server (3.5s)
+  ✓  336 [dev] › tests/serve_editor.spec.ts:571:1 › what cannot be served says why (3.1s)
+  ✓  337 [dev] › tests/serve_editor.spec.ts:587:1 › a folder that is forgotten gets another address the next time (4.1s)
+
+  3 skipped
+  334 passed (21.8m)
+
+== summary-2.txt
+  ✘  230 [dev] › tests/zip_save.spec.ts:472:5 › Convert to Local Folder › a failure half way says what was copied, and the zip project is as it was (1.6s)
+  1 failed
+  8 skipped
+  339 passed (23.2m)
+----
+  1) [dev] › tests/zip_save.spec.ts:472:5 › Convert to Local Folder › a failure half way says what was copied, and the zip project is as it was 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "{\"version\":2,\"id\":\"18728fea-6598-4a5d-81ce-81dbdeb696dd\",\"name\":\"site.zip\",\"source\":{\"kind\":\"zip\",\"name\":\"site.zip\"},\"hasZip\":true,\"hashOpened\":\"729dbb76e7786ec2b7805e91316db3606d0144d2347c69e59e54e996c063a009\",\"hashSaved\":null,\"revision\":0,\"savedRevision\":0,\"opened\":1798760686500,\"changed\":null,\"saved\":null,\"firstOpening\":true}"
+    Received: "{\"version\":2,\"id\":\"18728fea-6598-4a5d-81ce-81dbdeb696dd\",\"name\":\"site.zip\",\"source\":{\"kind\":\"zip\",\"name\":\"site.zip\"},\"hasZip\":true,\"hashOpened\":\"729dbb76e7786ec2b7805e91316db3606d0144d2347c69e59e54e996c063a009\",\"hashSaved\":null,\"revision\":0,\"savedRevision\":0,\"opened\":1798760686500,\"changed\":null,\"saved\":null}"
+
+      493 |         expect(await read(page, "/notes.txt")).toBeNull();
+      494 |         expect(page.url()).toContain("url=browser%3A");
+    > 495 |         expect(await project(page)).toBe(before[0]);
+          |                                     ^
+      496 |         expect((await kept(page)).files.filter((path) => path.startsWith("zip-projects/"))).toEqual(before[1].files.filter((path) => path.startsWith("zip-projects/")));
+      497 |         // A project joins the recent ones half a second after it was opened: until then there is no list
+      498 |         // at all. Wait for the zip project's own entry, so that "no folder" is said of a list that exists
+        at /home/runner/work/jzed/jzed/tests/zip_save.spec.ts:495:37
+
+    Error: console errors and uncaught exceptions
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "Could not copy the browser project: CopyError: notes.txt could not be written (The disk is full).
+    +     at copyInto (http://localhost:4173/js/zip/copy_out.ts:240:10)
+    +     at async WorkDialog.work (http://localhost:4173/js/zip/work_dialog.ts:187:11)
+    +     at async convert (http://localhost:4173/js/zip/convert_dialog.ts:109:3)
+    +     at async Module.convertProject (http://localhost:4173/js/zip/convert_dialog.ts:37:3) (http://localhost:4173/js/log.js)",
+    + ]
+
+       at fixtures.ts:44
+
+      42 |             });
+      43 |             await use(problems);
+    > 44 |             expect(problems.errors, "console errors and uncaught exceptions").toEqual([]);
+         |                                                                               ^
+      45 |             expect(problems.external, "requests that left localhost").toEqual([]);
+      46 |         },
+      47 |         { auto: true }
+        at Object.base.extend.problems.auto (/home/runner/work/jzed/jzed/tests/fixtures.ts:44:79)
+
+    Error Context: test-results/zip_save-Convert-to-Local--4458c-he-zip-project-is-as-it-was-dev/error-context.md
+
+  1 failed
+    [dev] › tests/zip_save.spec.ts:472:5 › Convert to Local Folder › a failure half way says what was copied, and the zip project is as it was 
+  8 skipped
+  339 passed (23.2m)
+---- end of log
+      42 |             });
+      43 |             await use(problems);
+    > 44 |             expect(problems.errors, "console errors and uncaught exceptions").toEqual([]);
+         |                                                                               ^
+      45 |             expect(problems.external, "requests that left localhost").toEqual([]);
+      46 |         },
+      47 |         { auto: true }
+        at Object.base.extend.problems.auto (/home/runner/work/jzed/jzed/tests/fixtures.ts:44:79)
+
+    Error Context: test-results/zip_save-Convert-to-Local--4458c-he-zip-project-is-as-it-was-dev/error-context.md
+
+  1 failed
+    [dev] › tests/zip_save.spec.ts:472:5 › Convert to Local Folder › a failure half way says what was copied, and the zip project is as it was 
+  8 skipped
+  339 passed (23.2m)
+
+== summary-3.txt
+  1 skipped
+  324 passed (15.5m)
+----
+---- end of log
+  ✓  314 [built] › tests/shared_live.spec.ts:78:1 › a colleague's typing marks nothing unsaved, saves nothing and loads nothing; a pause counts as saved (9.2s)
+  ✓  315 [built] › tests/shared_live.spec.ts:105:1 › handlers tidy the text only when this user saves, and two editors do not answer each other (10.9s)
+  ✓  316 [built] › tests/shared_live.spec.ts:149:1 › a text that an extension sets as a whole does not take away what a colleague types (984ms)
+  ✓  317 [built] › tests/shared_live.spec.ts:164:1 › an edit above does not move what the user looks at or types into (3.3s)
+  ✓  318 [built] › tests/shared_live.spec.ts:202:1 › undo takes back one's own typing only, with a colleague typing in the same file and line (5.2s)
+  ✓  319 [built] › tests/shared_live.spec.ts:265:1 › undo goes to the place of the change, and no further than it has to (2.6s)
+  ✓  320 [built] › tests/shared_live.spec.ts:299:1 › what an extension or a save handler changes is one step; undo is told as a change and a save, and answered by no handler (10.0s)
+  ✓  321 [built] › tests/shared_live.spec.ts:349:1 › what was typed in a new file before it was shared can be undone, until others change it (8.1s)
+  ✓  322 [built] › tests/shared_live.spec.ts:376:1 › a new file is shared from its first save (3.9s)
+  ✓  323 [built] › tests/shared_live.spec.ts:393:1 › a removed file stays on the screen, and File:Save brings it back; a renamed one is followed (1.3s)
+  ✓  324 [built] › tests/shared_live.spec.ts:425:1 › text that was typed into a file that somebody replaced is offered again, and never put over theirs (4.3s)
+  ✓  325 [built] › tests/shared_live.spec.ts:445:1 › what is typed offline is kept and sent when the connection is back (4.2s)
+
+  1 skipped
+  324 passed (15.5m)
+
+== summary-4.txt
+  1 skipped
+  331 passed (21.1m)
+----
+---- end of log
+  ✓  321 [partitioned] › tests/serve.spec.ts:201:1 › the site cannot be opened before the worker answers for the host (745ms)
+  ✓  322 [partitioned] › tests/serve.spec.ts:228:1 › pressing Open site right after the worker is gone waits for a new one (531ms)
+  ✓  323 [partitioned] › tests/serve.spec.ts:237:1 › an address that was never served says so, and does not load itself again (1.1s)
+  ✓  324 [partitioned] › tests/serve.spec.ts:259:1 › without the editor there is a page that says so, and Start connects again (11.6s)
+  ✓  325 [partitioned] › tests/serve.spec.ts:293:1 › Stop ends the server from either side, and the project's paths stay in the browser (888ms)
+  ✓  326 [partitioned] › tests/serve.spec.ts:308:1 › two projects at once keep their files and storage apart (916ms)
+  ✓  327 [partitioned] › tests/serve.spec.ts:325:1 › one project open in two editors has two server tabs, and either will do (760ms)
+  ✓  328 [partitioned] › tests/serve.spec.ts:339:1 › a frame on another site is not served, as it has a worker of its own or none (608ms)
+  ✓  329 [partitioned] › tests/serve.spec.ts:356:1 › a served page can neither replace the worker nor reach the editor (553ms)
+  ✓  330 [partitioned] › tests/serve_popup.spec.ts:41:1 › the server tab may open from a key, the menu, the command box and the question (8.2s)
+  ✓  331 [partitioned] › tests/serve_popup.spec.ts:75:1 › where the server tab is blocked, a notice says so and has a button that opens it (6.9s)
+  ✓  332 [partitioned] › tests/serve_popup.spec.ts:85:1 › the server tab opens at once, however long the rest takes to load (7.1s)
+
+  1 skipped
+  331 passed (21.1m)
