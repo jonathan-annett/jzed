@@ -84,7 +84,7 @@ export const AREAS = [
     [/^app\/js\/fs\/local\.ts$/, ["local-folder", "data-safety", "device-faults", "local-folder-performance", "browser_project", "zip_project", "zip_save"]],
     [/^app\/js\/fs\/local_(folders|gate)\.ts$/, ["local-folder", "data-safety", "device-faults", "local-folder-performance", "browser_project", "zip_project", "zip_save"]],
     [/^app\/js\/fs\//, ["local-folder", "data-safety", "device-faults", "local-folder-performance"]],
-    [/^app\/js\/(file|project|history[^/]*)\.js$/, ["local-folder", "data-safety", "first_run", "shared_sessions", "tree_menu", "browser_project", "zip_project", "zip_save"]],
+    [/^app\/js\/(file|project|history[^/]*)\.js$/, ["local-folder", "data-safety", "first_run", "shared_sessions", "recent_entry_race", "tree_menu", "browser_project", "zip_project", "zip_save"]],
     [/^app\/js\/preferences\//, ["preferences", "preferences_key", "shared_join"]],
     [/^app\/js\/(open_ui|fs_picker)\.js$/, ["first_run", "command_box", "local-folder", "shared_sessions", "shared_join", "browser_project", "zip_project", "zip_save"]],
     [/^app\/js\/(first_run|lib\/install)\.ts$/, ["first_run", "install", "manifest"]],
