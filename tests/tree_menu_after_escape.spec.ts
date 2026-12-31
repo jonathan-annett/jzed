@@ -47,7 +47,7 @@ test("after a menu of the menu bar was closed with Escape, a right click in the 
     await expect(bar.locator("> ul > li.open")).toHaveCount(0);
 
     await showTree(page);
-    // The first context menu of the page: its code is fetched now
+    // The first context menu of the page
     await node(page, "note\\.md").click({ button: "right" });
     await expect(menu(page)).toBeVisible();
     await expect(menu(page)).toHaveAttribute("aria-label", "note.md");
@@ -60,10 +60,10 @@ test("a right click opens the menu also when another file appears while the menu
     // nothing to do with the one that was clicked. The tree makes its entries
     // again; the menu that was asked for is still due.
     await project(page);
-    await showTree(page);
 
-    // The order of events is set here, not left to chance: the code of the menu
-    // arrives only after the list has changed
+    // The order of events is set here, not left to chance: the code of the menu,
+    // which is asked for as soon as the tree is shown, arrives only after the
+    // list has changed
     let arrive!: () => void;
     const changed = new Promise<void>((resolve) => (arrive = resolve));
     let asked!: () => void;
@@ -73,8 +73,9 @@ test("a right click opens the menu also when another file appears while the menu
         await changed;
         await route.continue();
     });
-    await node(page, "note\\.md").click({ button: "right" });
+    await showTree(page);
     await fetching;
+    await node(page, "note\\.md").click({ button: "right" });
     await addFile(page, "other.txt");
     const arrived = page.waitForResponse(/menu_context/);
     arrive();

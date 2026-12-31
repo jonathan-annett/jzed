@@ -35,6 +35,12 @@ function plugin(options, imports, register) {
     // What the menu that is open, or being fetched, is for: kind and path, and
     // once it is open the note its entries were made with
     var menuTarget = null;
+    // The code of the menu, as a promise, once it has been asked for: fetched
+    // ahead when the tree is first shown, or with the first menu. A fetch that
+    // failed is forgotten, so that the next one tries again
+    var menuCode = null;
+    // Whether fetching ahead has been arranged
+    var menuAhead = false;
     // Waiting for a finger to have been down long enough
     var longPress = null;
     var LONG_PRESS = 550;
@@ -249,6 +255,54 @@ function plugin(options, imports, register) {
         ignoreActivate = false;
     }
 
+    function fetchMenu() {
+        if (!menuCode) {
+            var fetching = menuCode = import("./lib/menu_context.ts");
+            fetching.catch(function() {
+                if (menuCode === fetching) {
+                    menuCode = null;
+                }
+            });
+        }
+        return menuCode;
+    }
+
+    /**
+     * Fetches the code of the menu before the first menu is asked for, so that
+     * the first right click need not wait for it. Called when the tree is
+     * shown, and done when the browser is idle: with "Always show the file
+     * tree" the tree is filled while the editor starts, and a timer would put
+     * the fetch into the middle of that. A browser without idle callbacks
+     * gets a timer. If the fetch fails the tree says nothing of its own, and
+     * the first menu fetches again
+     */
+    function fetchMenuAhead() {
+        if (menuAhead) {
+            return;
+        }
+        menuAhead = true;
+        function fetchNow() {
+            if (!treeVisible) {
+                // Hidden again before the browser was idle: when it is shown next
+                menuAhead = false;
+                return;
+            }
+            if (menuCode) {
+                return;
+            }
+            fetchMenu().catch(function() {
+                // Nobody has asked for a menu: the tree says nothing of its
+                // own. The menu that is asked for fetches again, and reports
+            });
+        }
+        if (window.requestIdleCallback) {
+            // The limit is for a page that is never idle
+            window.requestIdleCallback(fetchNow, { timeout: 5000 });
+        } else {
+            setTimeout(fetchNow, 0);
+        }
+    }
+
     function closeMenu() {
         menuAsked++;
         menuTarget = null;
@@ -459,7 +513,8 @@ function plugin(options, imports, register) {
             // replaced before the menu opens, or while it is open
             menuTarget = target;
             var asked = menuAsked;
-            import("./lib/menu_context.ts").then(function(lib) {
+            // A fetch ahead that is under way is waited for
+            fetchMenu().then(function(lib) {
                 if (asked !== menuAsked || !treeVisible) {
                     return;
                 }
@@ -628,6 +683,7 @@ function plugin(options, imports, register) {
             refill(treeEl);
             focusTree();
         }
+        fetchMenuAhead();
     }
 
     command.define("Navigate:File Tree", {
