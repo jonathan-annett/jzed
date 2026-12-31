@@ -453,6 +453,44 @@ test("while it is read only: an extension changes neither a document nor a file,
     expect(await record(page)).toMatchObject({ revision: 0 });
 });
 
+test("made read only by another tab while text is not saved: the save is refused and said, the text stays, and it is saved when the switch is off", async ({ page, problems }) => {
+    await openZipProject(page);
+    await gotoFile(page, "/notes.txt");
+    // What the store of another tab writes: the same record, with the field
+    await page.evaluate(async (id) => {
+        const project = await (await (await navigator.storage.getDirectory()).getDirectoryHandle("zip-projects")).getDirectoryHandle(id);
+        const file = await project.getFileHandle("project.json");
+        const stream = await file.createWritable();
+        await stream.write(JSON.stringify({ ...JSON.parse(await (await file.getFile()).text()), readOnly: true }));
+        await stream.close();
+    }, projectId(page));
+    await type(page, "typed here ");
+    await expect(notices(page)).toContainText(`Could not save /notes.txt (FsError: ${SENTENCE}). The changes are still in the editor, not in the file.`);
+    // This tab has heard of it now
+    await expect(indicator(page)).toHaveText("Zip project: not changed, read only");
+    expect(await activeSession(page)).toMatchObject({ value: "typed here one\n", dirty: true });
+    expect(await page.evaluate(() => {
+        const sessions = window.zed!.getService("session_manager");
+        return sessions.hasUnsavedChanges(sessions.getSession("/notes.txt"));
+    })).toBe(true);
+    expect(await stored(page, "notes.txt")).toBe("one\n");
+    // A file that is opened now takes no typing
+    await gotoFile(page, "/js/a.js");
+    await type(page, "typed");
+    expect(await value(page)).toBe("document.title += '!';");
+
+    // Each try to save it was refused and written on the console, and nothing else was
+    const logged = problems.errors.splice(0);
+    expect(logged.length).toBeGreaterThan(0);
+    expect(logged.filter((message) => !message.startsWith(`Failed to save /notes.txt FsError: ${SENTENCE}`))).toEqual([]);
+
+    await switchInSign(page, false);
+    await gotoFile(page, "/notes.txt");
+    await type(page, "and ");
+    await waitForSave(page);
+    expect(await stored(page, "notes.txt")).toBe("typed here and one\n");
+});
+
 test("a second split takes no typing either, and both do again when it is switched off", async ({ page }) => {
     await openZipProject(page);
     await gotoFile(page, "/notes.txt");

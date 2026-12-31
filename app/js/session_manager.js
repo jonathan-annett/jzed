@@ -356,6 +356,12 @@ function plugin(options, imports, register) {
                 return;
             }
             var was = !!session.readOnly;
+            if (!was && session.dirty && projectReadOnly()) {
+                // Unsaved text that nothing saved first: another tab made the
+                // project read only. The document stays as it is, so that the
+                // text still counts as unsaved, and each save says why it fails
+                return;
+            }
             setReadOnly(session, byItself(session));
             if (was !== session.readOnly) {
                 changed.push(session);
