@@ -7,8 +7,8 @@ import { zipMarker } from "../fs/zip_address.ts";
 import { button, element } from "../lib/modal.ts";
 import { describeError, showNotice } from "../lib/notices.js";
 import { keepSentence } from "./keep.ts";
-import { isGone, kindOf, openedProject, originOf, projectTitle, refreshOpened, removeFromRecent } from "./project.ts";
-import { isChanged, type ProjectRecord } from "./store.ts";
+import { isGone, kindOf, openedProject, originOf, projectTitle, refreshOpened, removeFromRecent, setReadOnly } from "./project.ts";
+import { isChanged, isReadOnly, type ProjectRecord } from "./store.ts";
 
 const SEEN = "seen";
 
@@ -36,11 +36,18 @@ function stateOf(record: ProjectRecord): string {
 
 /** The sign, and its colour */
 function signOf(record: ProjectRecord): [string, "good" | "some" | "plain"] {
+    const readOnly = isReadOnly(record);
     if (!record.hasZip) {
-        return ["Browser project", "plain"];
+        return ["Browser project" + (readOnly ? ": read only" : ""), "plain"];
     }
-    return isChanged(record) ? ["Zip project: changed", "some"] : ["Zip project: " + (record.saved === null ? "not changed" : "saved"), "good"];
+    const [state, tone] = isChanged(record) ? ["changed", "some"] as const : [record.saved === null ? "not changed" : "saved", "good"] as const;
+    return [`Zip project: ${state}${readOnly ? ", read only" : ""}`, tone];
 }
+
+/** Said beside the box that makes the project read only */
+const READ_ONLY_ABOUT = "While this is ticked, nothing in the project can be changed: the editors take no typing, and no file is saved, " +
+    "made, renamed or deleted. Reading, searching, checking, the preview, serving the project, a zip of it and a copy into a folder all still work. " +
+    "Untick it at any time to change files again.";
 
 /** Shows the present state in the dialog, if it is open */
 let updateDialog = () => {};
@@ -95,6 +102,7 @@ function showAbout(first: boolean): void {
     const title = `Where the files of this ${kindOf(project.record)} are`;
     const origin = originOf(project.record);
     const modal = openDialog(title, {
+        style: () => "label.check { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; } input[type=checkbox] { width: auto; margin: 0; }",
         onEscape() {
             if (!first) {
                 modal.close();
@@ -106,10 +114,24 @@ function showAbout(first: boolean): void {
         }
     });
     const state = element("p", { class: "name", id: "zip-state", role: "status" });
+    const readOnly = element("input", { id: "zip-read-only", type: "checkbox", "aria-describedby": "zip-read-only-about" });
+    /** A switch that is under way: the box follows the record again when it is over */
+    let switching = false;
+    readOnly.addEventListener("change", () => {
+        const on = readOnly.checked;
+        switching = readOnly.disabled = true;
+        setReadOnly(on).catch(failed("read-only", on ? "This project could not be made read only" : "Read only could not be switched off")).finally(() => {
+            switching = readOnly.disabled = false;
+            updateDialog();
+        });
+    });
     updateDialog = () => {
         const text = stateOf(project.record);
         if (state.textContent !== text) {
             state.textContent = text;
+        }
+        if (!switching) {
+            readOnly.checked = isReadOnly(project.record);
         }
     };
     const close = button(first ? "I understand" : "Close", () => {
@@ -139,7 +161,9 @@ function showAbout(first: boolean): void {
         element("h2", {}, title),
         element("div", { class: "body", id: "about" }, element("p", { class: "name" }, projectTitle(project.record)),
             ...origin === null ? [] : [element("p", { id: "zip-origin" }, origin[0]!.toUpperCase() + origin.slice(1) + ".")],
-            element("ul", {}, ...about(project.record).map((text) => element("li", {}, text))), state),
+            element("ul", {}, ...about(project.record).map((text) => element("li", {}, text))), state,
+            element("label", { class: "check", for: "zip-read-only" }, readOnly, "Read only"),
+            element("p", { class: "muted", id: "zip-read-only-about" }, READ_ONLY_ABOUT)),
         element("div", { class: "footer" }, ...first ? [] : [save, convert, remove], close));
     modal.dialog.setAttribute("aria-describedby", "about");
     updateDialog();

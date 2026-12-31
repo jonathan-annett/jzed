@@ -42,13 +42,20 @@ const fetcher: Fetcher = (url, init) => fetch(url, init);
 /** The same with the token, to api.github.com only: see `github_token.ts` */
 const withToken = tokenFetcher(fetcher);
 
-/** Fetches into the store of this browser, and notes what the rest of the editor needs to know. `isPrivate`: with the token */
-async function fetchProject(address: RepositoryAddress, isPrivate: boolean, progress: ReturnType<typeof newProgress>, cancelled: () => boolean): Promise<MadeProject> {
+/** Said under the box "Open read only" */
+const READ_ONLY_ABOUT = "A read-only project is for reading, searching and checking: nothing in it can be changed. " +
+    "You can switch that off, and on again, at any time in the project's sign.";
+
+/**
+ * Fetches into the store of this browser, and notes what the rest of the editor needs to know. `isPrivate`: with the token.
+ * `readOnly`: the project is read only from the start
+ */
+async function fetchProject(address: RepositoryAddress, isPrivate: boolean, readOnly: boolean, progress: ReturnType<typeof newProgress>, cancelled: () => boolean): Promise<MadeProject> {
     try {
         const store = await projectStore();
         let answered: Promise<void> = Promise.resolve();
         const made = await makeFromGithub(store, address, {
-            ...isPrivate ? { fetcher: withToken, withToken: true } : { fetcher }, progress, cancelled,
+            ...isPrivate ? { fetcher: withToken, withToken: true } : { fetcher }, progress, cancelled, readOnly,
             async beforeFiles(bytes) {
                 await checkRoom(bytes);
                 // Before anything is written, so that the next start tidies up if this is interrupted
@@ -101,17 +108,41 @@ function repositoryProblem(typed: string): string | null {
         addressProblem(typed);
 }
 
-/** Asks for the repository, and whether it is private; then a token is held. Resolves to null for Cancel */
-async function askWhich(dialog: WorkDialog, typed: string, ticked: boolean): Promise<{ text: string; isPrivate: boolean } | null> {
+interface Asked {
+    readonly text: string;
+    readonly isPrivate: boolean;
+    /** Whether the project is to be read only */
+    readonly readOnly: boolean;
+    /** The same, if the user has set the box by hand; null if it is as jZed set it */
+    readonly chosen: boolean | null;
+}
+
+/**
+ * Asks for the repository, whether it is private, and whether to open it read only; then a token is held.
+ * "Open read only" is ticked for a public repository and not for a private one, until the user sets it by hand
+ * (`chosen`: what they set before). Resolves to null for Cancel
+ */
+async function askWhich(dialog: WorkDialog, typed: string, ticked: boolean, chosen: boolean | null): Promise<Asked | null> {
     const input = element("input", { id: "zip-text", type: "text", autocomplete: "off", spellcheck: "false", "aria-describedby": "zip-hint zip-problem" });
     input.value = typed;
     const said = element("p", { id: "zip-problem", class: "bad", role: "alert" }, typed && (repositoryProblem(typed) ?? ""));
     const token = tokenPart(ticked);
+    const readOnly = element("input", { id: "github-read-only", type: "checkbox", "aria-describedby": "github-read-only-about" });
+    readOnly.checked = chosen ?? !ticked;
+    readOnly.addEventListener("change", () => chosen = readOnly.checked);
+    // The box of the part above: a public repository is mainly for reading, a private one for work
+    token.parts[0]?.addEventListener("change", () => {
+        if (chosen === null) {
+            readOnly.checked = !token.wanted();
+        }
+    });
     try {
         const sent = await dialog.askForm(TITLE, [
             element("label", { for: "zip-text" }, "Repository"), input, said,
             element("div", { id: "zip-hint" }, ...ABOUT.map((text) => element("p", { class: "muted" }, text))),
-            ...token.parts
+            ...token.parts,
+            element("label", { class: "check", for: "github-read-only" }, readOnly, "Open read only"),
+            element("p", { class: "muted", id: "github-read-only-about" }, READ_ONLY_ABOUT)
         ], "Open", () => {
             const text = input.value.trim();
             const wrong = repositoryProblem(text);
@@ -128,7 +159,7 @@ async function askWhich(dialog: WorkDialog, typed: string, ticked: boolean): Pro
             refused?.focus.focus();
             return refused === null;
         }, typed && ticked ? token.focus() ?? input : input);
-        return sent ? { text: input.value.trim(), isPrivate: token.wanted() } : null;
+        return sent ? { text: input.value.trim(), isPrivate: token.wanted(), readOnly: readOnly.checked, chosen } : null;
     } finally {
         token.empty();
     }
@@ -137,14 +168,16 @@ async function askWhich(dialog: WorkDialog, typed: string, ticked: boolean): Pro
 async function open(dialog: WorkDialog): Promise<void> {
     let typed = "";
     let ticked = false;
+    let chosen: boolean | null = null;
     for (;;) {
-        const which = await askWhich(dialog, typed, ticked);
+        const which = await askWhich(dialog, typed, ticked, chosen);
         if (which === null) {
             return;
         }
         typed = which.text;
         ticked = which.isPrivate;
-        const { isPrivate } = which;
+        chosen = which.chosen;
+        const { isPrivate, readOnly } = which;
         const parsed = parseAddress(typed);
         if ("problem" in parsed) {
             continue;
@@ -154,7 +187,7 @@ async function open(dialog: WorkDialog): Promise<void> {
             const progress = newProgress("list");
             const { record, leftOut } = await dialog.work("Opening " + name,
                 "The files are fetched from GitHub and go into the browser's private storage on this computer.",
-                progress, (cancelled) => fetchProject(parsed.address, isPrivate, progress, cancelled));
+                progress, (cancelled) => fetchProject(parsed.address, isPrivate, readOnly, progress, cancelled));
             const here = zed.getService("fs").isEmpty;
             if (here && !leftOut.length) {
                 await goTo(record);
