@@ -7,7 +7,7 @@
  */
 import type { ZedPlugin } from "../types/services";
 import { browserProjectId, openedHasZip, zipsKept } from "./fs/zip_address.ts";
-import { chooseAndOpenZip, makeBrowserProject, openGithubRepository } from "./fs/zip_choose.ts";
+import { chooseAndOpenZip, forgetGithubToken, makeBrowserProject, openGithubRepository, setGithubToken } from "./fs/zip_choose.ts";
 import { describeError, showNotice } from "./lib/notices.js";
 import options from "./lib/options.js";
 
@@ -30,8 +30,20 @@ const plugin: ZedPlugin<"command" | "eventbus" | "editor"> = (_, { command, even
         userOnly: true
     });
     command.define("Project:Open GitHub Repository", {
-        doc: "Fetch the files of a public repository on GitHub and make a browser project of them. Asks which one. Nothing is saved back to GitHub.",
+        doc: "Fetch the files of a repository on GitHub and make a browser project of them. Asks which one; a private one needs a token. Nothing is saved back to GitHub.",
         exec: () => openGithubRepository(),
+        readOnly: true,
+        userOnly: true
+    });
+    command.define("GitHub:Set Token", {
+        doc: "Give jZed a fine-grained token of GitHub, for opening a private repository. It is kept in the memory of this tab only, and replaces one given before.",
+        exec: () => setGithubToken(),
+        readOnly: true,
+        userOnly: true
+    });
+    command.define("GitHub:Forget Token", {
+        doc: "Forget the token of GitHub that this tab holds. To make it useless, revoke it at GitHub.",
+        exec: () => forgetGithubToken(),
         readOnly: true,
         userOnly: true
     });

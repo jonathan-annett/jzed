@@ -1,5 +1,6 @@
 /** Everything that can go wrong when a repository is fetched from GitHub, each with a sentence to show. */
 import { ZipError, type ZipErrorCode } from "./errors.ts";
+import { scrub } from "./github_token.ts";
 
 const SENTENCES = {
     "address": "This is not the address of a repository on GitHub.",
@@ -18,7 +19,13 @@ const SENTENCES = {
     "special-file": "The repository's list of files has something that is neither a file, a folder, a link nor a submodule.",
     "file-missing": "A file of the repository could not be fetched.",
     "wrong-size": "A file does not have the size that GitHub's list states.",
-    "wrong-content": "A file is not what GitHub's list says it is."
+    "wrong-content": "A file is not what GitHub's list says it is.",
+    "bad-token": "GitHub did not take the token: it is wrong, it has expired, or it was revoked. jZed has forgotten it.",
+    "no-token": "No token is held in this tab, and this needs one.",
+    "no-access": "GitHub does not show this repository to the token. The token may not be for this repository, it may lack the repository permission " +
+        "\u201cContents: Read-only\u201d, an organisation that owns the repository may not have approved it yet, or the name may be spelled another way.",
+    "sso": "The organisation that owns this repository wants the token to be authorised for single sign-on. That is done at GitHub, " +
+        "where the token is listed (Settings, Developer settings, Personal access tokens)."
 } as const;
 
 export type GithubErrorCode = keyof typeof SENTENCES;
@@ -48,12 +55,13 @@ export class GithubError extends Error {
     /** The path concerned, exactly as GitHub sent it: hostile text */
     readonly path: string | null;
 
-    /** `detail`: replaces the general sentence */
+    /** `detail`: replaces the general sentence. A token that is held is never part of the text, whatever GitHub sent */
     constructor(code: GithubErrorCode, path: string | null = null, options: ErrorOptions & { detail?: string } = {}) {
-        super((options.detail ?? SENTENCES[code]) + (path === null ? "" : ` (${shown(path)})`), options);
+        // Before the path is cut short: half a token would not be found
+        super(scrub(options.detail ?? SENTENCES[code]) + (path === null ? "" : ` (${shown(scrub(path))})`), options);
         this.name = "GithubError";
         this.code = code;
-        this.path = path;
+        this.path = path === null ? null : scrub(path);
     }
 }
 

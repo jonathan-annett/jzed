@@ -38,8 +38,12 @@ export type ProjectSource =
     | { readonly kind: "new" }
     /** `name`: of the zip, such as `site.zip` */
     | { readonly kind: "zip"; readonly name: string }
-    /** `ref`: the branch, tag or commit that was asked for, or "" for none. `fetched`: when, in milliseconds since 1970 */
-    | { readonly kind: "github"; readonly owner: string; readonly repo: string; readonly ref: string; readonly commit: string; readonly fetched?: number };
+    /**
+     * `ref`: the branch, tag or commit that was asked for, or "" for none. `fetched`: when, in milliseconds since 1970.
+     * `private`: only of a private repository, and then true; with it `canPush`, whether GitHub said then that it may be written to
+     */
+    | { readonly kind: "github"; readonly owner: string; readonly repo: string; readonly ref: string; readonly commit: string; readonly fetched?: number;
+        readonly private?: true; readonly canPush?: boolean };
 
 /** What is kept about a project. Dates are in milliseconds since 1970. */
 export interface ProjectRecord {

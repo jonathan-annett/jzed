@@ -21,6 +21,8 @@ export interface MakeOptions {
     readonly progress: Progress;
     readonly cancelled: () => boolean;
     readonly limits?: ZipLimits;
+    /** True if `fetcher` adds a token: see `FetchOptions` */
+    readonly withToken?: boolean;
     /** Called when the list of files is known, with the bytes that it states, before a file is fetched. May throw */
     readonly beforeFiles?: (bytes: number) => Promise<void>;
 }
@@ -30,7 +32,7 @@ export interface MakeOptions {
  * Rejects with `Cancelled` soon after `cancelled()` is true, and then, as
  * after any other failure, nothing of it is in the store.
  */
-export async function makeFromGithub(store: ProjectStore, address: RepositoryAddress, { fetcher, progress, cancelled, limits, beforeFiles }: MakeOptions): Promise<MadeProject> {
+export async function makeFromGithub(store: ProjectStore, address: RepositoryAddress, { fetcher, progress, cancelled, limits, withToken, beforeFiles }: MakeOptions): Promise<MadeProject> {
     const stop = new AbortController();
     const look = setInterval(() => {
         if (cancelled()) {
@@ -41,7 +43,7 @@ export async function makeFromGithub(store: ProjectStore, address: RepositoryAdd
     let failure: unknown;
     try {
         startPhase(progress, "list", 0);
-        const { commit, listing, files } = await readRepository(address, { fetcher, signal: stop.signal, ...limits ? { limits } : {} });
+        const { commit, listing, access, files } = await readRepository(address, { fetcher, signal: stop.signal, ...limits ? { limits } : {}, ...withToken ? { withToken } : {} });
         check();
         await beforeFiles?.(listing.bytes);
         check();
@@ -55,7 +57,7 @@ export async function makeFromGithub(store: ProjectStore, address: RepositoryAdd
             })
         }));
         const record = await store.create(counted(watched, progress, "fetch", check), address.repo,
-            sourceOf(address, commit, fetched), originOf(address, commit, fetched, listing), true);
+            sourceOf(address, commit, fetched, access), originOf(address, commit, fetched, listing, access), true);
         if (cancelled()) {
             await store.delete(record.id);
             throw new Cancelled();

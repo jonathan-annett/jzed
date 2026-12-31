@@ -80,7 +80,17 @@ export function makeBrowserProject(): Promise<void> {
     return alone("The browser project could not be made", async () => (await import("../zip/new_dialog.ts")).newProject());
 }
 
-/** Asks which public repository on GitHub, fetches its files and makes a browser project of them. Resolves as `chooseAndOpenZip` */
+/** Asks for a token for GitHub and holds it in the memory of this tab: for private repositories. Resolves when the dialog is closed */
+export function setGithubToken(): Promise<void> {
+    return alone("The token could not be set", async () => (await import("../zip/github_token_dialog.ts")).setGithubToken());
+}
+
+/** Forgets the token for GitHub, if one is held, and says which it was */
+export function forgetGithubToken(): Promise<void> {
+    return alone("The token could not be forgotten", async () => (await import("../zip/github_token_dialog.ts")).forgetGithubToken());
+}
+
+/** Asks which repository on GitHub, fetches its files and makes a browser project of them. Resolves as `chooseAndOpenZip` */
 export function openGithubRepository(): Promise<void> {
     if (!canOpenZips()) {
         showNotice("zip:open", CANNOT_OPEN_ZIPS + ".");

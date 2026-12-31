@@ -32,7 +32,8 @@ export class WorkDialog {
 
     constructor(label: string) {
         this.modal = openDialog(label, {
-            style: () => "progress { width: 100%; } label { display: block; margin-bottom: 4px; font-weight: 600; } #zip-problem:empty { display: none; }",
+            style: () => "progress { width: 100%; } label { display: block; margin-bottom: 4px; font-weight: 600; } #zip-problem:empty { display: none; } " +
+                "label.check { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 400; } input[type=checkbox] { width: auto; margin: 0; } [hidden] { display: none; }",
             onEscape: () => this.onEscape(),
             onClose: () => {
                 this.closed = true;
@@ -109,6 +110,44 @@ export class WorkDialog {
                     element("div", { id: "zip-hint" }, ...about.map((text) => element("p", { class: "muted" }, text))));
             this.footer.replaceChildren(button(confirm, send, { id: "zip-confirm" }), button("Cancel", () => done(null), { id: "zip-cancel" }));
             input.focus();
+        });
+    }
+
+    /**
+     * Shows a form that the caller has made: `parts`, then `confirm` and Cancel.
+     * `send` is called for `confirm`, and for Enter in a field: it says what is
+     * wrong and returns false, or returns true, and the form is done. `first`
+     * has the keyboard. Resolves to false for Cancel and Escape.
+     */
+    askForm(heading: string, parts: readonly Node[], confirm: string, send: () => boolean, first: HTMLElement): Promise<boolean> {
+        return new Promise((resolve) => {
+            if (this.closed) {
+                resolve(false);
+                return;
+            }
+            const done = (sent: boolean) => {
+                this.onEscape = () => {};
+                resolve(sent);
+            };
+            const trySend = () => {
+                if (send()) {
+                    done(true);
+                }
+            };
+            this.onEscape = () => done(false);
+            const form = element("div", {}, ...parts);
+            form.addEventListener("keydown", (event) => {
+                const { target } = event;
+                if (event.key === "Enter" && event.isTrusted && !event.repeat && !event.isComposing &&
+                    target instanceof HTMLInputElement && target.type !== "checkbox") {
+                    event.preventDefault();
+                    trySend();
+                }
+            });
+            this.title.textContent = heading;
+            this.body.replaceChildren(form);
+            this.footer.replaceChildren(button(confirm, trySend, { id: "zip-confirm" }), button("Cancel", () => done(false), { id: "zip-cancel" }));
+            first.focus();
         });
     }
 

@@ -1,22 +1,35 @@
 /**
- * Fetching a public repository from GitHub, with nothing that says who asks:
- * no cookie, no `Authorization` header, no token, no referrer. Three kinds of
- * request are made, to two hosts and no other:
+ * Fetching a repository from GitHub.
+ *
+ * A public one, with nothing that says who asks: no cookie, no `Authorization`
+ * header, no token, no referrer. Three kinds of request are made, to two hosts
+ * and no other:
  *
  *     api.github.com/repos/<owner>/<repo>/commits/<ref or HEAD>     the commit's id
  *     api.github.com/repos/<owner>/<repo>/git/trees/<commit>        its list of files
  *     raw.githubusercontent.com/<owner>/<repo>/<commit>/<path>      each file
  *
- * so every file is of that one commit. A redirect is never followed: it could
- * lead to another host. Every answer is read as if a stranger had sent it
- * (`github_listing.ts`), and no more bytes of it are taken than were announced.
+ * A private one (`withToken`), with a token that the fetcher adds
+ * (`github_token.ts`). Then every request goes to api.github.com, and that
+ * fetcher makes none to any other host:
+ *
+ *     api.github.com/repos/<owner>/<repo>                           whether the token is taken for it
+ *     api.github.com/repos/<owner>/<repo>/commits/<ref or HEAD>     the commit's id
+ *     api.github.com/repos/<owner>/<repo>/git/trees/<commit>        its list of files
+ *     api.github.com/repos/<owner>/<repo>/git/blobs/<id>            each file, by the id of its content
+ *
+ * Either way every file is of that one commit. A redirect is never followed:
+ * it could lead to another host. Every answer is read as if a stranger had
+ * sent it (`github_listing.ts`), and no more bytes of it are taken than were
+ * announced.
  */
 import type { ProjectFile } from "./paths.ts";
 import type { ZipLimits } from "./read.ts";
 import { Cancelled } from "./progress.ts";
 import type { RepositoryAddress } from "./github_address.ts";
 import { GithubError, shown } from "./github_errors.ts";
-import { GITHUB_LIMITS, vetCommit, vetListing, type ListedFile, type Listing } from "./github_listing.ts";
+import { GITHUB_LIMITS, vetAccess, vetCommit, vetListing, type Access, type ListedFile, type Listing } from "./github_listing.ts";
+import { scrub, tokenIsIn, TokenRefusal } from "./github_token.ts";
 
 export const API_HOST = "https://api.github.com";
 export const RAW_HOST = "https://raw.githubusercontent.com";
@@ -25,6 +38,8 @@ export const RAW_HOST = "https://raw.githubusercontent.com";
 export const AT_A_TIME = 6;
 /** Longest list of files that is read: far more than 5,000 files need */
 const MAX_LIST_BYTES = 64_000_000;
+/** Longest answer that is read about the repository itself: GitHub sends a few thousand bytes */
+const MAX_ABOUT_BYTES = 1_000_000;
 /** Longest answer that can be the id of a commit */
 const MAX_ID_BYTES = 200;
 const DAY = 24 * 60 * 60 * 1000;
@@ -39,6 +54,13 @@ export interface FetchOptions {
     readonly limits?: ZipLimits;
     /** The time, for tests */
     readonly now?: () => number;
+    /**
+     * True if `fetcher` adds a token (`tokenFetcher`). Then nothing is asked of
+     * raw.githubusercontent.com, and what GitHub says of the token is understood.
+     */
+    readonly withToken?: boolean;
+    /** Of one fetch of a repository: what its requests have to tell each other */
+    readonly state?: { badToken: GithubError | null };
 }
 
 const encodePath = (path: string) => path.split("/").map(encodeURIComponent).join("/");
@@ -47,6 +69,9 @@ const encodePath = (path: string) => path.split("/").map(encodeURIComponent).joi
 export const commitUrl = ({ owner, repo, ref }: RepositoryAddress) => `${API_HOST}/repos/${owner}/${repo}/commits/${ref === null ? "HEAD" : encodePath(ref)}`;
 export const listingUrl = ({ owner, repo }: RepositoryAddress, commit: string) => `${API_HOST}/repos/${owner}/${repo}/git/trees/${commit}?recursive=1`;
 export const fileUrl = ({ owner, repo }: RepositoryAddress, commit: string, path: string) => `${RAW_HOST}/${owner}/${repo}/${commit}/${encodePath(path)}`;
+/** With a token only */
+export const aboutUrl = ({ owner, repo }: RepositoryAddress) => `${API_HOST}/repos/${owner}/${repo}`;
+export const blobUrl = ({ owner, repo }: RepositoryAddress, sha: string) => `${API_HOST}/repos/${owner}/${repo}/git/blobs/${sha}`;
 
 /** When GitHub says that requests are taken again, as the user's clock shows it; null if it does not say */
 export function retryTime(headers: Headers, now: number): string | null {
@@ -65,16 +90,18 @@ export function retryTime(headers: Headers, now: number): string | null {
         `${clock} on ${time.toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
 }
 
-function limitReached(headers: Headers, now: number): GithubError {
+function limitReached(headers: Headers, now: number, withToken: boolean): GithubError {
     const time = retryTime(headers, now);
     return new GithubError("limit", null, {
-        detail: "GitHub's limit on requests has been reached. For people who are not signed in it is 60 requests an hour, counted for " +
-            "the network address that they share with others. " + (time === null ? "Try again later." : `It can be tried again after ${time}.`)
+        detail: "GitHub's limit on requests has been reached. " + (withToken ?
+            "With a token it is 5,000 requests an hour, counted for the account that the token belongs to, and every file is one request. " :
+            "For people who are not signed in it is 60 requests an hour, counted for the network address that they share with others. ") +
+            (time === null ? "Try again later." : `It can be tried again after ${time}.`)
     });
 }
 
-/** Asks for one address. Returns the answer if it is one to read; `Accept` is the only header sent */
-async function ask(url: string, accept: string | null, { fetcher, signal, now = Date.now }: FetchOptions): Promise<Response> {
+/** Asks for one address. Returns the answer if it is one to read; `Accept` is the only header sent, but for what a fetcher with a token adds */
+async function ask(url: string, accept: string | null, { fetcher, signal, now = Date.now, withToken = false, state }: FetchOptions): Promise<Response> {
     if (signal.aborted) {
         throw new Cancelled();
     }
@@ -95,6 +122,10 @@ async function ask(url: string, accept: string | null, { fetcher, signal, now = 
         if (signal.aborted) {
             throw new Cancelled();
         }
+        if (cause instanceof TokenRefusal) {
+            // Not made at all. After GitHub has refused the token, that is the thing to say
+            throw state?.badToken ?? new GithubError("no-token", null, { detail: cause.message });
+        }
         throw new GithubError("offline", null, { cause });
     }
     const { status, headers } = response;
@@ -102,9 +133,21 @@ async function ask(url: string, accept: string | null, { fetcher, signal, now = 
         void response.body?.cancel().catch(() => {});
         throw new GithubError("redirect");
     }
+    if (withToken && status === 401) {
+        void response.body?.cancel().catch(() => {});
+        const error = new GithubError("bad-token");
+        if (state) {
+            state.badToken ??= error;
+        }
+        throw error;
+    }
     if (status === 429 || status === 403 && (headers.get("x-ratelimit-remaining") === "0" || headers.has("retry-after"))) {
         void response.body?.cancel().catch(() => {});
-        throw limitReached(headers, now());
+        throw limitReached(headers, now(), withToken);
+    }
+    if (withToken && status === 403 && headers.has("x-github-sso")) {
+        void response.body?.cancel().catch(() => {});
+        throw new GithubError("sso");
     }
     return response;
 }
@@ -198,15 +241,51 @@ async function readText(response: Response, max: number, signal: AbortSignal, to
     }
 }
 
+/** Parses an answer that is to be JSON. With a token, an answer that has the token in it is not read: nothing of it may be kept or shown */
+function parsed(text: string, withToken: boolean): unknown {
+    if (withToken && tokenIsIn(text)) {
+        throw new GithubError("bad-answer");
+    }
+    try {
+        return JSON.parse(text);
+    } catch (cause) {
+        throw new GithubError("bad-answer", null, { cause });
+    }
+}
+
+/**
+ * With a token, first: asks GitHub about the repository itself, which shows
+ * that the token is taken for it. Resolves to whether it is private and
+ * whether GitHub says that it may be written to.
+ */
+export async function fetchAccess(address: RepositoryAddress, options: FetchOptions): Promise<Access> {
+    const response = await ask(aboutUrl(address), "application/vnd.github+json", options);
+    const { status } = response;
+    if (status === 403 || status === 404) {
+        refuse(response, new GithubError("no-access"));
+    }
+    if (status !== 200) {
+        refuse(response, answered(status));
+    }
+    return vetAccess(parsed(await readText(response, MAX_ABOUT_BYTES, options.signal, () => new GithubError("bad-answer")), true));
+}
+
 /** Finds the commit that a branch, tag or commit id stands for, or the one that the repository shows first */
 export async function resolveCommit(address: RepositoryAddress, options: FetchOptions): Promise<string> {
     // GitHub then sends the id alone, as text
     const response = await ask(commitUrl(address), "application/vnd.github.sha", options);
     const { status } = response;
+    if (options.withToken && (status === 403 || status === 404)) {
+        // The repository itself was shown to the token a moment ago
+        refuse(response, new GithubError("no-access", null, {
+            detail: (address.ref === null || status === 403 ? "GitHub does not show the files of this repository to the token. " :
+                `The repository has no branch, tag or commit called ${shown(scrub(address.ref))}, or GitHub does not show its files to the token. `) +
+                "To read them, the token needs the repository permission \u201cContents: Read-only\u201d."
+        }));
+    }
     if (status === 404) {
         refuse(response, new GithubError("not-found", null, address.ref === null ? {} : {
-            detail: `GitHub has no public repository with this name, or the repository has no branch, tag or commit called ${shown(address.ref)}. ` +
-                "A private repository cannot be opened."
+            detail: `GitHub has no public repository with this name, or the repository has no branch, tag or commit called ${shown(scrub(address.ref))}.`
         }));
     }
     if (status === 422) {
@@ -225,6 +304,9 @@ export async function resolveCommit(address: RepositoryAddress, options: FetchOp
 export async function fetchListing(address: RepositoryAddress, commit: string, options: FetchOptions): Promise<Listing> {
     const response = await ask(listingUrl(address, commit), "application/vnd.github+json", options);
     const { status } = response;
+    if (options.withToken && (status === 403 || status === 404)) {
+        refuse(response, new GithubError("no-access"));
+    }
     if (status === 404) {
         refuse(response, new GithubError("not-found"));
     }
@@ -235,13 +317,7 @@ export async function fetchListing(address: RepositoryAddress, commit: string, o
         refuse(response, answered(status));
     }
     const text = await readText(response, MAX_LIST_BYTES, options.signal, () => new GithubError("too-many-files"));
-    let answer: unknown;
-    try {
-        answer = JSON.parse(text);
-    } catch (cause) {
-        throw new GithubError("bad-answer", null, { cause });
-    }
-    return vetListing(answer, commit.length, options.limits ?? GITHUB_LIMITS);
+    return vetListing(parsed(text, options.withToken === true), commit.length, options.limits ?? GITHUB_LIMITS);
 }
 
 /** The id that git gives to these bytes as the content of a file */
@@ -259,7 +335,9 @@ async function blobId(bytes: Uint8Array, idLength: number): Promise<string> {
  * exactly, and be the content that the list names by its id.
  */
 async function fetchFile(address: RepositoryAddress, commit: string, file: ListedFile, options: FetchOptions, count: (bytes: number) => void): Promise<Uint8Array<ArrayBuffer>> {
-    const response = await ask(fileUrl(address, commit, file.path), null, options);
+    // With a token: by the id of the content, as bytes, from the host that the token goes to
+    const response = options.withToken ? await ask(blobUrl(address, file.sha), "application/vnd.github.raw+json", options) :
+        await ask(fileUrl(address, commit, file.path), null, options);
     if (response.status !== 200) {
         refuse(response, new GithubError("file-missing", file.path, { detail: `A file of the repository could not be fetched: GitHub answered with the error ${response.status}.` }));
     }
@@ -277,6 +355,8 @@ async function fetchFile(address: RepositoryAddress, commit: string, file: Liste
 export interface FetchedRepository {
     readonly commit: string;
     readonly listing: Listing;
+    /** With a token: what GitHub said of the repository. Null without one */
+    readonly access: Access | null;
     /**
      * The files, in the order of the list. Each is fetched when it is read, and
      * a few of those after it are asked for at the same time. Read them in
@@ -290,8 +370,10 @@ export interface FetchedRepository {
  * `GithubError`, or with `Cancelled` once `signal` is aborted. No file has
  * been fetched when this resolves.
  */
-export async function readRepository(address: RepositoryAddress, options: FetchOptions): Promise<FetchedRepository> {
+export async function readRepository(address: RepositoryAddress, given: FetchOptions): Promise<FetchedRepository> {
+    const options: FetchOptions = { ...given, state: { badToken: null } };
     const limits = options.limits ?? GITHUB_LIMITS;
+    const access = options.withToken ? await fetchAccess(address, options) : null;
     const commit = await resolveCommit(address, options);
     const listing = await fetchListing(address, commit, options);
     let total = 0;
@@ -332,5 +414,5 @@ export async function readRepository(address: RepositoryAddress, options: FetchO
             }
         }
     }));
-    return { commit, listing, files };
+    return { commit, listing, access, files };
 }
