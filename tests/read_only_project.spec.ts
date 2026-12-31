@@ -455,6 +455,7 @@ test("while it is read only: an extension changes neither a document nor a file,
 
 test("made read only by another tab while text is not saved: the save is refused and said, the text stays, and it is saved when the switch is off", async ({ page, problems }) => {
     await openZipProject(page);
+    await gotoFile(page, "/index.html");
     await gotoFile(page, "/notes.txt");
     // What the store of another tab writes: the same record, with the field
     await page.evaluate(async (id) => {
@@ -474,6 +475,8 @@ test("made read only by another tab while text is not saved: the save is refused
         return sessions.hasUnsavedChanges(sessions.getSession("/notes.txt"));
     })).toBe(true);
     expect(await stored(page, "notes.txt")).toBe("one\n");
+    // A file that was open already, and has nothing unsaved, takes no typing from now on; the one with unsaved text still does
+    expect(await page.evaluate(() => ["/index.html", "/notes.txt"].map((path) => !!window.zed!.getService("session_manager").getSession(path).readOnly))).toEqual([true, false]);
     // A file that is opened now takes no typing
     await gotoFile(page, "/js/a.js");
     await type(page, "typed");
