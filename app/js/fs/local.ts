@@ -137,6 +137,8 @@ export class LocalFs implements FileSystemBackend {
     readonly recovery?: RecoveryStore;
     /** Set by whoever knows what this folder does not do now: sharing it, and a browser project that is read only */
     declare refuses?: NonNullable<FileSystemBackend["refuses"]>;
+    /** Set by a browser project that was fetched or unpacked and not opened yet */
+    declare firstOpening?: NonNullable<FileSystemBackend["firstOpening"]>;
     private readonly root: FileSystemDirectoryHandle;
     private readonly environment: LocalFsEnvironment;
     private readonly bases = new Map<FsPath, BaseRecord>();

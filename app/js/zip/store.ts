@@ -72,6 +72,11 @@ export interface ProjectRecord {
      * Ask `isReadOnly`: a record without it, or with anything else there, is of a project that can be changed
      */
     readonly readOnly?: true;
+    /**
+     * Only of a project that was made of a zip or of a repository and has not been opened yet, and then true:
+     * its readme is shown at the first opening (`readme.ts`). Taken away by `endFirstOpening`
+     */
+    readonly firstOpening?: true;
 }
 
 const NO_COPY = -1;
@@ -217,7 +222,8 @@ export class ProjectStore {
                         version: 2, id, name, source, hasZip: source.kind === "zip",
                         hashOpened: hash.digest(), hashSaved: null,
                         revision: 0, savedRevision: source.kind === "zip" ? 0 : NO_COPY,
-                        opened: Date.now(), changed: null, saved: null, ...readOnly ? { readOnly: true as const } : {}
+                        opened: Date.now(), changed: null, saved: null, ...readOnly ? { readOnly: true as const } : {},
+                        ...source.kind !== "new" ? { firstOpening: true as const } : {}
                     };
                     await this.writeRecord(record);
                     return record;
@@ -373,6 +379,22 @@ export class ProjectStore {
             const next: ProjectRecord = on ? { ...rest, readOnly: true } : rest;
             await this.writeRecord(next);
             return next;
+        });
+    }
+
+    /**
+     * Notes that the project has been opened. Resolves to the record without the note if this call took it away,
+     * which happens once for a project, whatever the number of tabs; to null if it was not there. Like `setReadOnly`
+     * it writes the record of a read-only project too: nothing of its files is changed.
+     */
+    endFirstOpening(id: string): Promise<ProjectRecord | null> {
+        return this.locked(id, async () => {
+            const { firstOpening, ...rest } = await this.get(id);
+            if (firstOpening !== true) {
+                return null;
+            }
+            await this.writeRecord(rest);
+            return rest;
         });
     }
 

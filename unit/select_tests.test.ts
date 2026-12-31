@@ -83,6 +83,15 @@ describe("the browser tests of a quick run", () => {
         expect(select(["tests/read_only_project.spec.ts"])).toEqual(expect.arrayContaining([spec("read_only_project")]));
     });
 
+    it("runs the spec of the readme at a first opening for the record, the session manager, the preview, and what fetches or unpacks", () => {
+        for (const file of ["app/js/zip/readme.ts", "app/js/zip/store.ts", "app/js/zip/project.ts", "app/js/zip/open_dialog.ts", "app/js/zip/github_make.ts", "app/js/fs/local.ts",
+            "app/js/session_manager.js", "app/js/handlers.js", "app/js/preview.js", "app/js/zip_commands.ts", "tests/zip_files.ts", "unit/support/github_repo.ts"]) {
+            expect(select([file]), file).toEqual(expect.arrayContaining([spec("first_readme")]));
+        }
+        expect(select(["tests/first_readme.spec.ts"])).toEqual(expect.arrayContaining([spec("first_readme")]));
+        expect(select(["unit/readme.test.ts"])).toEqual(select(["unit/zip_store.test.ts"]));
+    });
+
     it("runs the specs of the path labels and of the dialogs' focus ring for their code", () => {
         expect(select(["app/js/title_bar.js"])).toEqual(expect.arrayContaining([spec("title_bar_labels"), spec("checking"), spec("shared_live")]));
         for (const file of ["app/js/lib/modal.ts", "app/js/lib/menu_context.ts"]) {

@@ -1196,8 +1196,70 @@ function plugin(options, imports, register) {
             eventbus.emit("allsessionsloaded");
             // Not before: a state written now would be missing documents
             setInterval(updateState, 2500);
+            if (fs.firstOpening) {
+                var current = state.get("session.current") || [];
+                showFirstFile(Object.keys(sessionStates).length > 0 || current.some(function(path) {
+                    return path !== "zed::start";
+                }));
+            }
         });
     });
+
+    /**
+     * A project that was fetched or unpacked shows its readme when it is opened
+     * for the first time, the way "Open as Preview" in the menu of the file tree
+     * does: the file, and beside it its preview if the command for that is
+     * there and the file's mode has one. The preview is the user's own or the
+     * shipped command, as for any project that is not trusted, and the same
+     * frame shows it. Nothing is written but the note that the project has
+     * been opened.
+     *
+     * `remembered`: the project has open files from before, which then stay.
+     * If the user has been faster and has opened a file or the bar for it,
+     * that counts and the readme is not shown. Whatever fails, the start
+     * page stays and nothing is said.
+     */
+    function showFirstFile(remembered) {
+        Promise.resolve().then(function() {
+            return fs.firstOpening();
+        }).then(function(first) {
+            if (!first || remembered || !untouched("")) {
+                return;
+            }
+            // Not `go`, which asks the user what to do about a file that it cannot read
+            return loadFile(first.path, true).then(function(session) {
+                var edit = editor.getActiveEditor();
+                // The user may have opened something in the meantime
+                if (!untouched(first.path) || sessions[first.path] !== session) {
+                    return;
+                }
+                eventbus.emit("newsession", session);
+                return go(first.path, edit).then(function() {
+                    if (first.preview && command.lookup("Split:Preview") &&
+                        zed.getService("handlers").handlesFile("preview", first.path) &&
+                        ("" + state.get("split")).indexOf("preview-") !== 0) {
+                        command.exec("Split:Preview", edit, edit.getSession());
+                    }
+                });
+            });
+        }).catch(function(err) {
+            debug("The readme was not shown:", err);
+        });
+    }
+
+    /**
+     * True while the user has done nothing yet: no file but `except` has been
+     * opened, the start page is shown in every split, and the bar that goes to
+     * files and runs commands (`ui.filterBox`) is not open. Showing a file
+     * beside its preview would close that bar under the user's hands.
+     */
+    function untouched(except) {
+        return !document.getElementById("goto") && Object.keys(sessions).every(function(path) {
+            return path === except || path.indexOf("zed::") === 0;
+        }) && editor.getEditors().every(function(edit) {
+            return edit.getSession().filename === "zed::start";
+        });
+    }
 
     ui.blockUI("Loading. One moment please...");
 

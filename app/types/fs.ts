@@ -288,6 +288,13 @@ export interface FileSystemBackend {
      */
     refuses?: Readonly<Partial<Record<"delete" | "rename" | "write" | "edit", string>>>;
     /**
+     * Only a project that was just made of files from elsewhere (a zip, a repository) and has never been opened
+     * has this. The session manager calls it once, when the editor has started. It notes that the project has
+     * been opened, and resolves to the file to show in place of the start page, with whether its preview is wanted;
+     * to null if there is none, or if the project was opened before after all (in another tab). It only reads files.
+     */
+    firstOpening?: () => Promise<{ path: FsPath; preview: boolean } | null>;
+    /**
      * For files that several people edit at once: the document is bound to the
      * shared text. It is then neither watched nor written through this contract,
      * except to create the file. Null: this file is not shared, so it stays an

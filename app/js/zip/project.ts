@@ -14,7 +14,9 @@ import { plainLine } from "../lib/command_failure.ts";
 import { showNotice } from "../lib/notices.js";
 import { describeSource } from "./github_origin.ts";
 import { READ_ONLY, ZipError } from "./errors.ts";
+import { chooseReadme } from "./readme.ts";
 import { forgetZipHandle } from "./handles.ts";
+import { isLeftOut } from "./paths.ts";
 import { isChanged, isReadOnly, ProjectStore, projectAddress, type ProjectRecord } from "./store.ts";
 
 let store: Promise<ProjectStore> | null = null;
@@ -194,6 +196,27 @@ export async function openStoredProject(id: string): Promise<{ fs: LocalFs; name
     });
     current.fs = fs;
     followReadOnly(current);
+    if (record.firstOpening === true) {
+        fs.firstOpening = async () => {
+            delete fs.firstOpening;
+            // Noted before anything is looked for: whatever happens next, it is not tried a second time
+            const taken = await zips.endFirstOpening(id);
+            if (!taken) {
+                return null;
+            }
+            if (taken.revision >= current.record.revision) {
+                show(current, taken);
+            }
+            const names: string[] = [];
+            for await (const entry of folder.values()) {
+                if (entry.kind === "file" && !isLeftOut(entry.name)) {
+                    names.push(entry.name);
+                }
+            }
+            const readme = chooseReadme(names);
+            return readme && { path: "/" + readme.name, preview: readme.preview };
+        };
+    }
     return { fs, name: projectTitle(record) };
 }
 
