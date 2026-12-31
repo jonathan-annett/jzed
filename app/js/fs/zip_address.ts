@@ -15,6 +15,9 @@ export const BROWSER_SCHEME = "browser:";
 /** The same of a project of the first version; alone it is the picker's entry for a zip */
 export const ZIP_SCHEME = "zip:";
 
+/** The picker's entry for a repository on GitHub. No project has this address: what is fetched is a browser project */
+export const GITHUB_ENTRY = "github:";
+
 /** The project's id, or null if this is not the address of a browser project */
 export function browserProjectId(url: string): string | null {
     const found = /^(?:browser|zip):([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/.exec(url);

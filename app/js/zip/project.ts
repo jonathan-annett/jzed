@@ -11,6 +11,7 @@ import { projectDatabaseName } from "../fs/session_address.ts";
 import { browserProjectGone, markZipsKept, projectAddresses, setOpenedHasZip, zipMarker } from "../fs/zip_address.ts";
 import { plainLine } from "../lib/command_failure.ts";
 import { showNotice } from "../lib/notices.js";
+import { describeSource } from "./github_origin.ts";
 import { ZipError } from "./errors.ts";
 import { forgetZipHandle } from "./handles.ts";
 import { isChanged, ProjectStore, projectAddress, type ProjectRecord } from "./store.ts";
@@ -33,7 +34,10 @@ export const kindOf = ({ hasZip }: ProjectRecord) => hasZip ? "zip project" : "b
 
 /** With a time that tells two projects of one name apart */
 export const describeOpened = (record: ProjectRecord) => `${projectTitle(record)}, ${openedAt(record)}`;
-const openedAt = ({ source, opened }: ProjectRecord) => (source.kind === "zip" ? "opened " : "made ") + new Date(opened).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "medium" });
+const openedAt = ({ source, opened }: ProjectRecord) => (source.kind === "zip" ? "opened " : source.kind === "github" ? "fetched " : "made ") + new Date(opened).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "medium" });
+
+/** Of a project that was fetched from GitHub: from where, which commit and when. Null for any other */
+export const originOf = ({ source, opened }: ProjectRecord) => source.kind === "github" ? describeSource(source, opened) : null;
 
 export const isGone = (error: unknown) => error instanceof ZipError && error.code === "unknown-project";
 
@@ -146,7 +150,7 @@ export async function listProjects(): Promise<{ name: string; url: string; note:
     return records.map((record) => ({
         name: projectTitle(record), url: projectAddress(record),
         note: [
-            record.source.kind === "zip" ? "from a zip" : "browser project",
+            record.source.kind === "zip" ? "from a zip" : record.source.kind === "github" ? describeSource(record.source, record.opened) : "browser project",
             ...record.hasZip && isChanged(record) ? ["changed, not saved to a zip"] : [],
             // What tells it from another one of the same name
             ...records.some((other) => other !== record && projectTitle(other) === projectTitle(record)) ? [openedAt(record)] : []

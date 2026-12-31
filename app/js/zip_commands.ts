@@ -7,7 +7,7 @@
  */
 import type { ZedPlugin } from "../types/services";
 import { browserProjectId, openedHasZip, zipsKept } from "./fs/zip_address.ts";
-import { chooseAndOpenZip, makeBrowserProject } from "./fs/zip_choose.ts";
+import { chooseAndOpenZip, makeBrowserProject, openGithubRepository } from "./fs/zip_choose.ts";
 import { describeError, showNotice } from "./lib/notices.js";
 import options from "./lib/options.js";
 
@@ -26,6 +26,12 @@ const plugin: ZedPlugin<"command" | "eventbus" | "editor"> = (_, { command, even
     command.define("Project:New Browser Project", {
         doc: "Make a new project whose files are kept inside this browser, for this site. Asks for a name.",
         exec: () => makeBrowserProject(),
+        readOnly: true,
+        userOnly: true
+    });
+    command.define("Project:Open GitHub Repository", {
+        doc: "Fetch the files of a public repository on GitHub and make a browser project of them. Asks which one. Nothing is saved back to GitHub.",
+        exec: () => openGithubRepository(),
         readOnly: true,
         userOnly: true
     });
