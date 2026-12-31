@@ -1,10 +1,216 @@
-commit 09d6e2224ab6bea3566c26cde97c9f090289439a
-run https://github.com/jonathan-annett/jzed/actions/runs/53027618923 attempt 1
-finished 2026-12-31T19:45:35Z
-mode: none (the whole suite has already passed for this commit)
+commit 7ca7036250ed46070f1a4417807b0d3367ca18c7
+run https://github.com/jonathan-annett/jzed/actions/runs/53038674687 attempt 1
+finished 2026-12-31T21:32:57Z
+mode: full (the whole suite was asked for)
 specs: 
-checks: skipped
-browser: skipped
+checks: success
+browser: failure
 quick: skipped
-publish: success
-published: release: pushed main (b6fde9e) built from 09d6e22
+publish: skipped
+published: 
+
+== summary-0-checks.txt
+ ✓ unit/session_random.test.ts (2 tests) 8345ms
+   ✓ 300 rounds with LF 5239ms
+   ✓ 300 rounds with CRLF 3104ms
+
+ Test Files  71 passed (71)
+      Tests  1216 passed (1216)
+   Start at  21:09:31
+   Duration  31.91s (tests 90%, import 6%, transform 3%)
+
+    Isolate  71 workers spawned · ~135ms startup each (spawn + environment, per file)
+             at least ~3.07s faster with isolate: false — reuses workers across files instead of one per file
+
+
+== summary-1.txt
+  ✘  284 [dev] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off (1.6s)
+  1 failed
+  3 skipped
+  324 passed (17.7m)
+----
+  1) [dev] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off 
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'focus')
+        at Object.setActiveEditor (http://localhost:4173/js/editor.js:175:30)
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at Object.setActiveEditor (http://localhost:4173/js/editor.js:175:30)
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at /home/runner/work/jzed/jzed/tests/read_only_project.spec.ts:501:16
+
+    Error Context: test-results/read_only_project-a-second-e01f6-ain-when-it-is-switched-off-dev/error-context.md
+
+  1 failed
+    [dev] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off 
+  3 skipped
+  324 passed (17.7m)
+---- end of log
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at Object.setActiveEditor (http://localhost:4173/js/editor.js:175:30)
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at /home/runner/work/jzed/jzed/tests/read_only_project.spec.ts:501:16
+
+    Error Context: test-results/read_only_project-a-second-e01f6-ain-when-it-is-switched-off-dev/error-context.md
+
+  1 failed
+    [dev] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off 
+  3 skipped
+  324 passed (17.7m)
+
+== summary-2.txt
+  ✘   43 [dev] › tests/shared_folder.spec.ts:163:1 › a search reads only what is shared, says so, and asks for nothing (6.8s)
+  1 failed
+  8 skipped
+  331 passed (23.0m)
+----
+  1) [dev] › tests/shared_folder.spec.ts:163:1 › a search reads only what is shared, says so, and asks for nothing 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#results')
+    Expected substring: "Project search: needle"
+    Received string:    "123456/a.js /b.js /c.js /a.txt zed::log zed::start   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('#results') with timeout 5000ms
+      - waiting for locator('#results')
+        - locator resolved to <div id="results">…</div>
+        - unexpected value "  XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+        4 × locator resolved to <div id="results">…</div>
+          - unexpected value "/a.js /b.js /c.js /a.txt zed::log zed::start   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+        9 × locator resolved to <div id="results">…</div>
+          - unexpected value "123456/a.js /b.js /c.js /a.txt zed::log zed::start   XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+
+
+      167 |     await page.keyboard.press("Control+e");
+      168 |     await page.locator("#gotoinput").pressSequentially("#needle");
+    > 169 |     await expect(page.locator("#results")).toContainText("Project search: needle");
+          |                                            ^
+      170 |     await page.keyboard.press("Enter");
+      171 |     await expect(notices(page)).toContainText("Only the files whose text is in the session are searched. 3 more of this folder are not.");
+      172 |     await expect.poll(() => activeSession(page).then(({ value }) => value)).toMatch(/Found 1 results/);
+        at /home/runner/work/jzed/jzed/tests/shared_folder.spec.ts:169:44
+
+    Error Context: test-results/shared_folder-a-search-rea-296ec-ays-so-and-asks-for-nothing-dev/error-context.md
+
+  1 failed
+    [dev] › tests/shared_folder.spec.ts:163:1 › a search reads only what is shared, says so, and asks for nothing 
+  8 skipped
+  331 passed (23.0m)
+---- end of log
+      167 |     await page.keyboard.press("Control+e");
+      168 |     await page.locator("#gotoinput").pressSequentially("#needle");
+    > 169 |     await expect(page.locator("#results")).toContainText("Project search: needle");
+          |                                            ^
+      170 |     await page.keyboard.press("Enter");
+      171 |     await expect(notices(page)).toContainText("Only the files whose text is in the session are searched. 3 more of this folder are not.");
+      172 |     await expect.poll(() => activeSession(page).then(({ value }) => value)).toMatch(/Found 1 results/);
+        at /home/runner/work/jzed/jzed/tests/shared_folder.spec.ts:169:44
+
+    Error Context: test-results/shared_folder-a-search-rea-296ec-ays-so-and-asks-for-nothing-dev/error-context.md
+
+  1 failed
+    [dev] › tests/shared_folder.spec.ts:163:1 › a search reads only what is shared, says so, and asks for nothing 
+  8 skipped
+  331 passed (23.0m)
+
+== summary-3.txt
+  ✘  177 [built] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off (1.0s)
+  1 failed
+  1 skipped
+  327 passed (16.2m)
+----
+  1) [built] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off 
+
+    Error: page.evaluate: TypeError: Cannot read properties of undefined (reading 'focus')
+        at Object.setActiveEditor (http://localhost:4174/assets/editor-BZU_EXnJ.js:26:7739)
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at Object.setActiveEditor (http://localhost:4174/assets/editor-BZU_EXnJ.js:26:7739)
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at /home/runner/work/jzed/jzed/tests/read_only_project.spec.ts:501:16
+
+    Error Context: test-results/read_only_project-a-second-e01f6-ain-when-it-is-switched-off-built/error-context.md
+
+  1 failed
+    [built] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off 
+  1 skipped
+  327 passed (16.2m)
+---- end of log
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at Object.setActiveEditor (http://localhost:4174/assets/editor-BZU_EXnJ.js:26:7739)
+        at eval (eval at evaluate (:377:30), <anonymous>:3:12)
+        at UtilityScript.evaluate (<anonymous>:379:16)
+        at UtilityScript.<anonymous> (<anonymous>:1:47)
+        at /home/runner/work/jzed/jzed/tests/read_only_project.spec.ts:501:16
+
+    Error Context: test-results/read_only_project-a-second-e01f6-ain-when-it-is-switched-off-built/error-context.md
+
+  1 failed
+    [built] › tests/read_only_project.spec.ts:497:1 › a second split takes no typing either, and both do again when it is switched off 
+  1 skipped
+  327 passed (16.2m)
+
+== summary-4.txt
+  ✘  134 [static] › tests/checking.spec.ts:297:1 › a large file is not checked, and says so (2.1s)
+  1 failed
+  1 skipped
+  311 passed (20.5m)
+----
+  1) [static] › tests/checking.spec.ts:297:1 › a large file is not checked, and says so ────────────
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "/checkers/javascript_worker.js",
+    + ]
+
+      303 |     await open(page, "/large.js", "export default missingThing;\n" + "// 0123456789012345678901234567890123456789\n".repeat(25_000));
+      304 |     await expect(note).toHaveText("not checked: large file");
+    > 305 |     expect(checkers(page)).toEqual([]);
+          |                            ^
+      306 |     expect(await findings(page)).toEqual([]);
+      307 |
+      308 |     // Half of it: small enough again, and then too large again
+        at /home/runner/work/jzed/jzed/tests/checking.spec.ts:305:28
+
+    Error Context: test-results/checking-a-large-file-is-not-checked-and-says-so-static/error-context.md
+
+  1 failed
+    [static] › tests/checking.spec.ts:297:1 › a large file is not checked, and says so ─────────────
+  1 skipped
+  311 passed (20.5m)
+---- end of log
+      303 |     await open(page, "/large.js", "export default missingThing;\n" + "// 0123456789012345678901234567890123456789\n".repeat(25_000));
+      304 |     await expect(note).toHaveText("not checked: large file");
+    > 305 |     expect(checkers(page)).toEqual([]);
+          |                            ^
+      306 |     expect(await findings(page)).toEqual([]);
+      307 |
+      308 |     // Half of it: small enough again, and then too large again
+        at /home/runner/work/jzed/jzed/tests/checking.spec.ts:305:28
+
+    Error Context: test-results/checking-a-large-file-is-not-checked-and-says-so-static/error-context.md
+
+  1 failed
+    [static] › tests/checking.spec.ts:297:1 › a large file is not checked, and says so ─────────────
+  1 skipped
+  311 passed (20.5m)
