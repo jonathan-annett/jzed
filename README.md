@@ -15,7 +15,8 @@ What it does today
 
 * The project picker offers **Scratch** (kept in the browser), **Local Folder** (a folder on
   your disk), **Browser Project** (files kept inside the browser, for this site), **Zip File**
-  (edit what is in a zip, unpacked in the browser), **Configuration** and **Manual**.
+  (edit what is in a zip, unpacked in the browser), **GitHub Repository** (a public repository,
+  fetched without signing in and kept in the browser), **Configuration** and **Manual**.
 * Two layouts, chosen in the welcome dialog: **Chromeless** (only the text; files and
   commands are a key press away) and **Traditional** (a menu bar and a file tree).
 * Multiple cursors, split views, code completion, a preview split, and syntax checking
@@ -40,7 +41,7 @@ Browser support
 
 * **Local Folder** needs the File System Access API: Chrome and Edge. Firefox and Safari
   do not offer it, and the picker says so.
-* **Browser Project** and **Zip File** need a browser that lets a page write to private
+* **Browser Project**, **Zip File** and **GitHub Repository** need a browser that lets a page write to private
   storage. The picker says so where it cannot. Which browsers pass: not tested.
 * Serving a project has been tried with Chrome only.
 * The browser tests run in Chrome. Everything else in Firefox and Safari: not tested.
