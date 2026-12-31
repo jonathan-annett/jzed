@@ -32,6 +32,9 @@ function plugin(options, imports, register) {
     // The context menu that is open, and the count of those asked for
     var menu = null;
     var menuAsked = 0;
+    // What the menu that is open, or being fetched, is for: kind and path, and
+    // once it is open the note its entries were made with
+    var menuTarget = null;
     // Waiting for a finger to have been down long enough
     var longPress = null;
     var LONG_PRESS = 550;
@@ -168,8 +171,11 @@ function plugin(options, imports, register) {
             return;
         }
         shownList = key;
-        // Its entry may be another now. The keyboard goes back to the tree
-        closeMenu();
+        // A menu stays while what it is for is still there and its entries
+        // still hold. Otherwise the keyboard goes back to the tree
+        if (!menuStillHolds(list)) {
+            closeMenu();
+        }
         var tree = treeEl.dynatree("getTree");
         var expanded = {};
         tree.getRoot().visit(function(node) {
@@ -204,6 +210,30 @@ function plugin(options, imports, register) {
         treeEl.find("ul.dynatree-container").scrollTop(scroll);
     }
 
+    /**
+     * Whether the menu that is open, or being fetched, is still right for a new
+     * list of files. It knows its entry by the path, not by the node, which is
+     * made again with every list
+     */
+    function menuStillHolds(list) {
+        var target = menuTarget;
+        if (!target || target.kind === "root") {
+            return true;
+        }
+        var inside = target.path + "/";
+        var hasInside = list.some(function(path) {
+            return path.lastIndexOf(inside, 0) === 0;
+        });
+        if (target.kind === "folder") {
+            // A folder is there as long as a file is in it
+            return hasInside;
+        }
+        // A file: still listed, not a folder now, and with the note that its
+        // entries were made with (a pending menu reads the note when it opens)
+        return list.indexOf(target.path) !== -1 && !hasInside &&
+            (target.note === undefined || target.note === noteFor(target.path));
+    }
+
     function treeHasFocus() {
         var tree = document.getElementById("file-tree");
         return !!tree && tree.contains(document.activeElement);
@@ -221,6 +251,7 @@ function plugin(options, imports, register) {
 
     function closeMenu() {
         menuAsked++;
+        menuTarget = null;
         cancelLongPress();
         if (menu) {
             menu.close();
@@ -424,6 +455,9 @@ function plugin(options, imports, register) {
             } else {
                 treeEl.focus();
             }
+            // From here on the path stands for the entry: the node may be
+            // replaced before the menu opens, or while it is open
+            menuTarget = target;
             var asked = menuAsked;
             import("./lib/menu_context.ts").then(function(lib) {
                 if (asked !== menuAsked || !treeVisible) {
@@ -440,8 +474,11 @@ function plugin(options, imports, register) {
                 if (scroller) {
                     scroller.addEventListener("scroll", onScroll);
                 }
+                if (target.kind === "file") {
+                    target.note = noteFor(target.path);
+                }
                 menu = lib.openContextMenu({
-                    title: node ? target.path.slice(target.path.lastIndexOf("/") + 1) : "Project",
+                    title: target.kind !== "root" ? target.path.slice(target.path.lastIndexOf("/") + 1) : "Project",
                     items: lib.treeMenuItems(target, {
                         fs: fs,
                         hasCommand: function(name) {
@@ -464,6 +501,9 @@ function plugin(options, imports, register) {
                     dark: theme ? theme.dark : true,
                     onClose: function(action) {
                         menu = null;
+                        if (menuTarget === target) {
+                            menuTarget = null;
+                        }
                         if (scroller) {
                             scroller.removeEventListener("scroll", onScroll);
                         }
@@ -476,6 +516,9 @@ function plugin(options, imports, register) {
                     }
                 });
             }).catch(function(error) {
+                if (menuTarget === target) {
+                    menuTarget = null;
+                }
                 // For example, a new version of the editor has replaced the file
                 console.error("Could not load the context menu:", error);
             });

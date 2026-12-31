@@ -1,6 +1,7 @@
 /**
- * A right click in the file tree that opens no menu: after a menu of the menu
- * bar was closed with Escape, and while the list of files changes.
+ * A right click in the file tree opens its menu, and the menu stays and acts on
+ * its file: after a menu of the menu bar was closed with Escape, and while the
+ * list of files changes.
  */
 import type { Page } from "@playwright/test";
 import { test, expect, openProject, gotoFile, runCommand, waitForSave } from "./fixtures";
@@ -54,15 +55,10 @@ test("after a menu of the menu bar was closed with Escape, a right click in the 
 });
 
 test("a right click opens the menu also when another file appears while the menu is being fetched", async ({ page }) => {
-    // What is wrong: the user right-clicks a file, and before the code of the menu
-    // has arrived (the first menu of a page) the list of files changes, by a file
-    // that has nothing to do with the one that was clicked. The tree makes its
-    // entries again and drops the menu that was asked for (refill() in
-    // app/js/tree.js calls closeMenu() for every change of the list). No menu
-    // opens and nothing says why; a second right click works.
-    // The fix is a later stage. Until then this test is expected to fail; when the
-    // fault is fixed it turns red, and this mark is to be removed.
-    test.fail();
+    // The user right-clicks a file, and before the code of the menu has arrived
+    // (the first menu of a page) the list of files changes, by a file that has
+    // nothing to do with the one that was clicked. The tree makes its entries
+    // again; the menu that was asked for is still due.
     await project(page);
     await showTree(page);
 
@@ -91,12 +87,9 @@ test("a right click opens the menu also when another file appears while the menu
 });
 
 test("a menu that is open stays when another file appears", async ({ page }) => {
-    // What is wrong: the same cause as above, seen a moment later. The menu of a
-    // file is open, the list of files changes by another file, and the menu is
-    // closed under the pointer although its file is still there. (A menu whose
-    // file went is closed on purpose: tree_menu.spec.ts has that.)
-    // The fix is a later stage; this mark is to be removed with it.
-    test.fail();
+    // The menu of a file is open, and the list of files changes by another file:
+    // its own file is still there. (A menu whose file went is closed on purpose:
+    // tree_menu.spec.ts has that.)
     await project(page);
     await showTree(page);
     await node(page, "note\\.md").click({ button: "right" });
@@ -104,4 +97,47 @@ test("a menu that is open stays when another file appears", async ({ page }) => 
     await addFile(page, "other.txt");
     await expect(menu(page)).toBeVisible();
     await expect(menu(page)).toHaveAttribute("aria-label", "note.md");
+});
+
+test("an entry chosen after another file appeared acts on the file of the menu", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await project(page);
+    await showTree(page);
+    // The new files sort before the one of the menu: its entry in the tree is
+    // made again, at another place
+    await node(page, "note\\.md").click({ button: "right" });
+    await expect(menu(page)).toBeVisible();
+    await addFile(page, "b.txt");
+    await menu(page).getByRole("menuitem", { name: "Copy Path", exact: true }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("note.md");
+    // The keyboard is on the entry that stands for the file now
+    await expect(node(page, "note\\.md")).toBeFocused();
+
+    await node(page, "note\\.md").click({ button: "right" });
+    await expect(menu(page)).toBeVisible();
+    await addFile(page, "c.txt");
+    await menu(page).getByRole("menuitem", { name: "Rename…", exact: true }).click();
+    await expect(page.locator("#dialog input")).toHaveValue("/note.md");
+});
+
+test("the menu of a folder stays while a file is in it, and closes with its last file", async ({ page }) => {
+    await project(page);
+    await gotoFile(page, "/src/one.js");
+    await page.keyboard.type("// one");
+    await waitForSave(page);
+    await gotoFile(page, "/a.js");
+    await showTree(page);
+    await node(page, "src").click({ button: "right" });
+    await expect(menu(page)).toBeVisible();
+    await addFile(page, "other.txt");
+    await expect(menu(page)).toBeVisible();
+    await expect(menu(page)).toHaveAttribute("aria-label", "src");
+
+    await page.evaluate(async () => {
+        await window.zed!.getService("fs").deleteFile("/src/one.js");
+        await window.zed!.getService("goto").fetchFileList();
+    });
+    await expect(node(page, "src")).toHaveCount(0);
+    await expect(menu(page)).toHaveCount(0);
+    expect(await page.evaluate(() => !!document.activeElement?.closest("#file-tree"))).toBe(true);
 });
