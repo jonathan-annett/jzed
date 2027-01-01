@@ -572,7 +572,7 @@ test("removing a folder from the recent projects forgets its handle", async ({ p
     await expect.poll(() => page.evaluate(() => localStorage.recentProjects ?? "")).toContain("local:");
     await openPicker2(page);
     await expect(pickerEntry(page, "project")).toHaveCount(1);
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
     await expect(pickerEntry(page, "project")).toHaveCount(0);
     await page.goto(address);
     await expect(gate(page)).toContainText("not remembered");

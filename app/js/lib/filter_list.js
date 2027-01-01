@@ -98,6 +98,17 @@ export default function(options) {
         }
     }
 
+    // Command (on a Mac, which may have no Delete key) or Ctrl, with Backspace or Delete
+    function isRemoveKey(event) {
+        if (event.altKey || event.shiftKey) {
+            return false;
+        }
+        if (ace.require("ace/lib/useragent").isMac) {
+            return event.ctrlKey !== event.metaKey;
+        }
+        return event.ctrlKey && !event.metaKey;
+    }
+
     function keyHandler(event) {
         // The command prompt, open over the picker, has these keys
         if (event.target.closest("#goto")) {
@@ -150,14 +161,12 @@ export default function(options) {
                 cleanup();
                 break;
             case keyCode('Backspace'):
-                // A Mac laptop has no Delete key. Command-Backspace (as in the Finder), or
-                // Ctrl-Backspace, removes the entry. Backspace alone edits the filter text.
-                if (!event.metaKey && !event.ctrlKey) {
+            case keyCode('Delete'):
+                // Alone these keys edit the filter's text, and remove nothing
+                if (!onDelete || !isRemoveKey(event)) {
                     break;
                 }
                 event.preventDefault();
-                // falls through
-            case keyCode('Delete'):
                 selectedEl = resultsEl.find("a").eq(selectIdx);
                 onDelete && onDelete(selectedEl.data("info"));
                 update();

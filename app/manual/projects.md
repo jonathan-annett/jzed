@@ -91,4 +91,6 @@ By default Zed will use a project's path, or part thereof as a project name. The
 
 Deleting a Project
 ------------------
-If you like you can manually delete projects from the list of recent projects simply by having the project highlighted and pressing the `Delete` key. On a keyboard without one, such as a Mac laptop's, press `Command-Backspace` (or `Ctrl-Backspace`).
+In the project picker you can remove a recently opened project or a browser project. Select it with the arrow keys (or point at it) and press `Command-Backspace` or `Command-Delete` on a Mac, or `Ctrl-Delete` or `Ctrl-Backspace` on any system. `Delete` and `Backspace` alone only edit what you typed to filter the list.
+
+Scratch and a folder on your disk leave the list at once, and their files are not touched. A browser project has its files nowhere else, so removing it deletes them: jZed asks first. It also asks before it forgets a shared session.

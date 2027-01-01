@@ -338,7 +338,7 @@ async function toPickerEntry(page: Page) {
 }
 
 async function confirmForget(page: Page) {
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
     await question(page).getByRole("button", { name: "Forget session" }).click();
     await expect(question(page)).toHaveCount(0);
 }
@@ -351,10 +351,10 @@ test("removing a session from the recent projects asks once, and Cancel changes 
     const entries = await recent(page);
 
     // Twice at once, before the question is there, and once more
-    await page.keyboard.press("Delete");
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
+    await page.keyboard.press("Control+Delete");
     await expect(question(page)).toBeVisible();
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
     await page.waitForTimeout(500);
     await expect(page.locator("[data-editor-modal]")).toHaveCount(1);
     for (const said of ["Session: Talks", "Shared by: Mac of somebody", "the key of the session", "offline copy of its files, including changes that have not been sent",
@@ -367,13 +367,13 @@ test("removing a session from the recent projects asks once, and Cancel changes 
     await expect(question(page)).toHaveCount(0);
 
     for (const cancel of [() => page.keyboard.press("Escape"), () => page.mouse.click(5, 700), () => question(page).getByRole("button", { name: "Cancel" }).click()]) {
-        await page.keyboard.press("Delete");
+        await page.keyboard.press("Control+Delete");
         await expect(question(page)).toBeVisible();
         await cancel();
         await expect(question(page)).toHaveCount(0);
     }
     // A script cannot answer it
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
     await expect(question(page).locator("#forget-confirm")).toBeEnabled();
     await question(page).locator("#forget-confirm").evaluate((button: HTMLButtonElement) => button.click());
     await expect(question(page)).toBeVisible();
@@ -500,7 +500,7 @@ test("with the preference off a session is still forgotten, and the names in the
     await gotoFile(page, "/a.txt");
     expect(await page.evaluate(() => window.zed!.getService("config").setPreference("joinSessions", false))).toBe(true);
     await toPickerEntry(page);
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
     await expect(question(page)).toContainText("Shared by: <img src=x onerror='window.hacked=1'>");
     await expect(question(page).locator("img")).toHaveCount(0);
     expect((await question(page).locator(".name").allTextContents()).every((line) => line.length < 100)).toBe(true);
@@ -516,7 +516,7 @@ test("other projects are removed without a question, and a session does not drop
     await expect.poll(() => recent(page)).toEqual(["scratch:", project.url]);
     await page.goto("/editor.html");
     await expect(page.locator("#item-list a").first()).toContainText("Scratch");
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
     await expect.poll(() => recent(page)).toEqual([project.url]);
     await expect(page.locator("[data-editor-modal]")).toHaveCount(0);
     expect((await kept(page)).count["jzed-sessions"]!.records).toBe(1);

@@ -251,7 +251,7 @@ test("removing asks first, and then nothing of the project is left", async ({ pa
     const remove = async () => {
         await page.keyboard.type("site.zip");
         await expect(page.locator("#item-list a")).toHaveCount(1);
-        await page.keyboard.press("Delete");
+        await page.keyboard.press("Control+Delete");
         await expect(dialog(page)).toContainText("Remove this zip project?");
         await expect(dialog(page)).toContainText("It has changes that are not saved to a zip. They will be lost.");
         await expect(dialog(page).getByRole("button", { name: "Cancel" })).toBeFocused();
