@@ -80,9 +80,20 @@ function plugin(options, imports, register) {
             gotoEl.css("left", (editorEl.offset().left - editorWrapperEl.offset().left + 40) + "px");
             gotoEl.css("width", (editorEl.width() - 80) + "px");
             var popup = new AcePopup($("#results")[0]);
+            // A click that a script makes, with no mouse. The others are seen
+            // to by `press` and `release`
             popup.on("click", function(e) {
-                select();
+                if (!e.domEvent.detail) {
+                    select();
+                }
                 e.stop();
+            });
+            // ACE draws a new list a moment after it was given one. This is the
+            // one that can be seen: its entries and the text it is for
+            var shown = null;
+            var drawn = null;
+            popup.renderer.on("afterRender", function() {
+                drawn = shown;
             });
             // Initialize with some dummy data (works around an ACE bug)
             popup.setData([{
@@ -99,36 +110,63 @@ function plugin(options, imports, register) {
                 if (!handleSelect) {
                     return;
                 }
+                // The list stays as it is for this text. One that was asked for
+                // before belongs to text that is gone
+                answered = ++asked;
+                chooseWhenListed = false;
                 input.val(getCurrentHighlightedItem());
+                listedFor = input.val();
                 triggerOnChange();
                 updateHint();
             });
 
-            var lastPhrase = null;
             var results = [];
+            // The text that the list is for, or the one that was asked for
+            var listedFor = null;
+            // The text when Enter went down, until Enter is let go
+            var enterText = null;
+            // Enter was pressed for a list that has not arrived
+            var chooseWhenListed = false;
+            // The entry under the pointer when the button went down
+            var pressedEntry = null;
 
             if (options.text) {
                 input.val(options.text);
             }
 
-            var ignoreKeyup = false;
+            // However the text came: typed, pasted, dropped, or from an input
+            // method, also while that is still composing it
+            input.on("input compositionend", textChanged);
 
+            // Enter chooses when it is let go, so that the release does not
+            // reach what it opens, but for the text that was there when it was
+            // pressed. Which other keys are still down does not matter. The
+            // Enter that ends a composition has another key code when it goes
+            // down, and chooses nothing
             input.keyup(function(event) {
-                if (ignoreKeyup) {
-                    ignoreKeyup = false;
-                    event.preventDefault();
-                    event.stopPropagation();
+                if (event.keyCode !== keyCode('Return')) {
                     return;
                 }
-                if (event.keyCode === keyCode('Return')) {
+                var text = enterText;
+                enterText = null;
+                if (text === null || text !== input.val()) {
+                    return;
+                }
+                if (asked === answered) {
                     select();
-                } else if (lastPhrase != input.val()) {
-                    updateResults().then(triggerOnChange);
+                } else {
+                    chooseWhenListed = true;
                 }
             });
 
             input.keydown(function(event) {
                 switch (event.keyCode) {
+                    case keyCode('Return'):
+                        if (!event.originalEvent.repeat) {
+                            textChanged();
+                            enterText = input.val();
+                        }
+                        break;
                     case keyCode('Space'):
                         var phrase = input.val();
                         if (phrase) {
@@ -136,6 +174,7 @@ function plugin(options, imports, register) {
                         }
                         if (currentPath) {
                             input.val(path.dirname(currentPath) + "/");
+                            textChanged();
                             event.preventDefault();
                         }
                         break;
@@ -148,34 +187,25 @@ function plugin(options, imports, register) {
                         }
                         event.preventDefault();
                         event.stopPropagation();
-                        ignoreKeyup = true;
                         break;
                     case keyCode('Esc'):
                         cancel();
                         break;
                     case keyCode('Up'):
                         go('up');
-                        ignoreKeyup = true;
                         break;
                     case keyCode('Down'):
                         go('down');
-                        ignoreKeyup = true;
                         break;
                     case keyCode('PgUp'):
                         for (var i = 0; i < 10; i++) {
                             go('up');
                         }
-                        ignoreKeyup = true;
                         break;
                     case keyCode('PgDown'):
                         for (var i = 0; i < 10; i++) {
                             go('down');
                         }
-                        ignoreKeyup = true;
-                        break;
-                    case keyCode('Home'):
-                    case keyCode('End'):
-                        ignoreKeyup = true;
                         break;
                     case keyCode('Backspace'):
                         // backspace
@@ -183,8 +213,10 @@ function plugin(options, imports, register) {
                         var caret = input.caret();
                         if (val === '/') {
                             input.val('');
+                            textChanged();
                         } else if (val[caret.start - 1] === '/') {
                             input.val(path.dirname(input.val()) + "/");
+                            textChanged();
                             event.preventDefault();
                         }
                         break;
@@ -192,7 +224,18 @@ function plugin(options, imports, register) {
             });
             var closed = false;
             input.focus();
-            updateResults().then(triggerOnChange);
+            // Counts the lists that were asked for. An answer may come later
+            // than that of a list asked for after it (the files and symbols for
+            // an empty bar are looked up; "#text" is answered at once): only the
+            // answer for what was asked last is shown
+            var asked = 0;
+            // The last one that there is an answer for
+            var answered = 0;
+            updateResults();
+            // Before ACE, which would take what its newest list has at that place
+            $("#results")[0].addEventListener("mousedown", press, true);
+            window.addEventListener("mouseup", release, true);
+            window.addEventListener("contextmenu", forgetPress, true);
             // An editor that is clicked takes the keyboard, and says so
             eventbus.on("splitswitched", cancel);
             // A press anywhere else. Looked at a moment later, when an editor
@@ -275,8 +318,14 @@ function plugin(options, imports, register) {
                 popup.setRow(row);
             }
 
-            function select(event) {
+            /** Chooses what was clicked, or otherwise what the text and the highlighted entry say */
+            function select(entry) {
                 var inputVal = input.val();
+                if (entry) {
+                    close();
+                    onSelect(nameOf(entry, inputVal), inputVal);
+                    return;
+                }
                 var selection = inputVal;
                 var selectedPath = getCurrentHighlightedItem();
                 close();
@@ -293,7 +342,6 @@ function plugin(options, imports, register) {
                         onCancel();
                     }
                 }
-                event && event.preventDefault();
             }
 
             openBox = { command: options.command || null, cancel: cancel, dismiss: dismiss };
@@ -304,6 +352,8 @@ function plugin(options, imports, register) {
                 eventbus.removeListener("splitswitched", cancel);
                 document.removeEventListener("mousedown", pressed, true);
                 box[0].removeEventListener("focusout", focusLeft);
+                window.removeEventListener("mouseup", release, true);
+                window.removeEventListener("contextmenu", forgetPress, true);
                 popup.hide();
                 box.remove();
                 if (!leaveKeyboard) {
@@ -332,44 +382,162 @@ function plugin(options, imports, register) {
                 close();
             }
 
-            // Counts the lists that were asked for. An answer may come later
-            // than that of a list asked for after it (the files and symbols for
-            // an empty bar are looked up; "#text" is answered at once): only the
-            // answer for what was asked last is shown
-            var asked = 0;
+            /** Asks for the list again if the text is not the one it is for */
+            function textChanged() {
+                if (!closed && listedFor !== input.val()) {
+                    updateResults();
+                }
+            }
 
-            function updateResults() {
+            /** Asks for the list for the text in the bar. Of a completion `onChange` is not told */
+            function updateResults(completed) {
                 var phrase = input.val();
                 var mine = ++asked;
-                return filter(phrase).then(function(results_) {
-                    if (mine !== asked) {
+                listedFor = phrase;
+                chooseWhenListed = false;
+                filter(phrase).then(function(results_) {
+                    if (closed || mine !== asked) {
                         return;
                     }
-                    results = results_.slice(0, 500);
-                    if (results.length > 0) {
-                        _.each(results, function(result) {
-                            result.caption = result.name;
-                        });
-                        handleSelect = false;
-                        if (!popup.isOpen) {
-                            popup.show({
-                                left: 0,
-                                top: 0
-                            }, 14);
-                            // ACE places it for the window; this one belongs
-                            // in the box
-                            $(popup.container).css({ top: 0, left: 0 });
-                        }
-                        window.results = results;
-                        popup.setData(results);
-                        handleSelect = true;
-                    } else {
-                        popup.hide();
+                    showResults(results_, phrase);
+                    answered = mine;
+                    if (!completed) {
+                        triggerOnChange();
                     }
-                    updateHint();
-                    lastPhrase = phrase;
+                    if (chooseWhenListed) {
+                        select();
+                    }
+                }, function(err) {
+                    if (mine === asked) {
+                        // The next key may ask again
+                        listedFor = null;
+                        chooseWhenListed = false;
+                    }
+                    throw err;
                 });
             }
+
+            function showResults(results_, phrase) {
+                results = results_.slice(0, 500);
+                if (results.length > 0) {
+                    _.each(results, function(result) {
+                        result.caption = result.name;
+                    });
+                    handleSelect = false;
+                    if (!popup.isOpen) {
+                        popup.show({
+                            left: 0,
+                            top: 0
+                        }, 14);
+                        // ACE places it for the window; this one belongs
+                        // in the box
+                        $(popup.container).css({ top: 0, left: 0 });
+                    }
+                    window.results = results;
+                    shown = { results: results, phrase: phrase };
+                    popup.setData(results);
+                    handleSelect = true;
+                } else {
+                    popup.hide();
+                }
+                updateHint();
+            }
+
+            /** The entry that is drawn at the height of an event, whatever the newest list has there */
+            function entryAt(event) {
+                var layer = popup.renderer.$textLayer;
+                var lines = layer.element.childNodes;
+                if (!drawn || !lines.length) {
+                    return null;
+                }
+                var i = 0;
+                while (i < lines.length - 1 && event.clientY >= lines[i].getBoundingClientRect().bottom) {
+                    i++;
+                }
+                var entry = drawn.results[layer.config.firstRow + i];
+                return entry ? { entry: entry, phrase: drawn.phrase } : null;
+            }
+
+            /** Where the newest list has an entry, or -1 */
+            function rowOf(entry) {
+                for (var i = 0; i < results.length; i++) {
+                    if (results[i].path === entry.path && results[i].name === entry.name) {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+
+            function press(event) {
+                // Not its scroll bar
+                if (!popup.renderer.scroller.contains(event.target)) {
+                    return;
+                }
+                // The keyboard stays in the field
+                event.preventDefault();
+                event.stopPropagation();
+                chooseWhenListed = false;
+                forgetPress();
+                var at = entryAt(event);
+                if (!at) {
+                    return;
+                }
+                var row = rowOf(at.entry);
+                if (row !== -1) {
+                    popup.setRow(row);
+                }
+                if (event.button === 0) {
+                    at.area = popup.container.getBoundingClientRect();
+                    pressedEntry = at;
+                }
+            }
+
+            function forgetPress() {
+                pressedEntry = null;
+            }
+
+            function release(event) {
+                var at = pressedEntry;
+                forgetPress();
+                if (!at || event.button !== 0) {
+                    return;
+                }
+                // The list may have become shorter under the pointer
+                var onList = popup.container.contains(event.target) ||
+                    event.clientX >= at.area.left && event.clientX < at.area.right &&
+                    event.clientY >= at.area.top && event.clientY < at.area.bottom;
+                if (onList) {
+                    // When the click that belongs to it is over, which would
+                    // otherwise go to what is under the bar
+                    setTimeout(function() {
+                        if (!closed) {
+                            choosePressed(at);
+                        }
+                    });
+                }
+            }
+
+            /**
+             * Runs the entry that was pressed, and no other. Where the list for
+             * the text no longer has it, or that list is still awaited, the
+             * entry is put into the bar in place of the text, as highlighting
+             * one does
+             */
+            function choosePressed(at) {
+                var row = rowOf(at.entry);
+                if (row !== -1 && asked === answered) {
+                    popup.setRow(row);
+                } else {
+                    input.val(nameOf(at.entry, at.phrase));
+                }
+                select(at.entry);
+            }
+
+            /** The name of a file to create is as it was typed; the entry's path is in small letters */
+            function nameOf(entry, phrase) {
+                return phrase[0] === "/" && entry.icon === "action" ? phrase : entry.path;
+            }
+
             window.popup = popup;
 
             function doTab() {
@@ -388,7 +556,7 @@ function plugin(options, imports, register) {
                         // If the path has 1+ more path components
                         if (phraseParts.length < parts.length) {
                             input.val(phraseParts.slice(0, -1).join("/") + "/" + parts[phraseParts.length - 1] + "/");
-                            updateResults();
+                            updateResults(true);
                             return;
                         }
                     }
