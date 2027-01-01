@@ -3,8 +3,9 @@
  * in the editor's own interface, not only in an editor.
  */
 import type { Page } from "@playwright/test";
-import { test, expect, openPicker, openProject, gotoFile, activeSession, runCommand } from "./fixtures";
+import { test, expect, openPicker, openProject, pickerEntry, gotoFile, activeSession, runCommand } from "./fixtures";
 import { writeUserConfig } from "./extension";
+import { dialog } from "./zip_files";
 
 const prompt = (page: Page) => page.locator("#gotoinput");
 const inTree = (page: Page) => page.evaluate(() => !!document.activeElement?.closest("#file-tree"));
@@ -170,13 +171,17 @@ async function watchKeys(page: Page) {
     });
 }
 
-async function pressAndCheck(page: Page, key: string) {
+/** Presses a key, and says whether the browser was kept from doing its own thing with it */
+async function prevented(page: Page, key: string) {
     const count = () => page.evaluate(() => (window as unknown as { keysPressed: KeyboardEvent[] }).keysPressed.length);
     const before = await count();
     await page.keyboard.press(key);
     await expect.poll(count).toBeGreaterThan(before);
-    expect(await page.evaluate(() => (window as unknown as { keysPressed: KeyboardEvent[] }).keysPressed.at(-1)!.defaultPrevented),
-        `${key} kept from the browser`).toBe(true);
+    return page.evaluate(() => (window as unknown as { keysPressed: KeyboardEvent[] }).keysPressed.at(-1)!.defaultPrevented);
+}
+
+async function pressAndCheck(page: Page, key: string) {
+    expect(await prevented(page, key), `${key} kept from the browser`).toBe(true);
 }
 
 const dialogs = (page: Page) => page.locator("dialog");
@@ -330,4 +335,152 @@ test("an editor leaves no command's key to the browser either", async ({ page })
     for (const key of ["Control+d", "Control+/", "Control+u"]) {
         await pressAndCheck(page, key);
     }
+});
+
+/*
+ * A text field keeps the keys that edit and move in it: in the goto bar, and in
+ * the dialogs of lib/modal.ts, which are in a shadow tree.
+ */
+const FIELDS = [
+    ["the field for a GitHub repository", async (page: Page) => {
+        await openPicker(page);
+        await pickerEntry(page, "GitHub Repository").click();
+        const field = dialog(page).getByLabel("Repository");
+        await expect(field).toBeFocused();
+        return field;
+    }],
+    ["the filter of the preferences", async (page: Page) => {
+        await openProject(page, "scratch:");
+        await page.keyboard.press(await page.evaluate(() => /mac/i.test(navigator.platform)) ? "Meta+," : "Control+,");
+        const field = dialogs(page).getByRole("combobox");
+        await expect(field).toBeFocused();
+        return field;
+    }],
+    ["the goto bar", async (page: Page) => {
+        await openProject(page, "scratch:");
+        await page.keyboard.press(await page.evaluate(() => /mac/i.test(navigator.platform)) ? "Meta+e" : "Control+e");
+        await expect(prompt(page)).toBeFocused();
+        return prompt(page);
+    }]
+] as const;
+
+for (const [name, open] of FIELDS) {
+    test(`${name} is edited with the keys of a text field`, async ({ page }) => {
+        await watchKeys(page);
+        const field = await open(page);
+        const selection = () => field.evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd]);
+        /** The key is the field's own, and this is what it does there */
+        const press = async (key: string, value: string, start: number, end = start) => {
+            expect(await prevented(page, key), `${key} kept from the browser`).toBe(false);
+            await expect(field, key).toHaveValue(value);
+            expect(await selection(), key).toEqual([start, end]);
+        };
+        const all = "alpha beta gamma";
+        await field.pressSequentially(all);
+        await press("Control+ArrowLeft", all, 11);
+        await press("Control+ArrowLeft", all, 6);
+        await press("Control+ArrowRight", all, 10);
+        await press("Control+Shift+ArrowLeft", all, 6, 10);
+        await press("Control+Shift+ArrowRight", all, 10);
+        await press("Control+Home", all, 0);
+        await press("Control+Shift+End", all, 0, 16);
+        await press("Control+End", all, 16);
+        await press("Control+Shift+Home", all, 0, 16);
+        await press("Control+End", all, 16);
+        await press("Control+a", all, 0, 16);
+        await page.keyboard.type("x");
+        await expect(field).toHaveValue("x");
+        // Undo and redo give back what was there, by either key for redo
+        for (const redo of ["Control+Shift+z", "Control+y"]) {
+            expect(await prevented(page, "Control+z")).toBe(false);
+            await expect(field).toHaveValue(all);
+            expect(await prevented(page, redo), `${redo} kept from the browser`).toBe(false);
+            await expect(field).toHaveValue("x");
+        }
+        await field.fill(all);
+        await press("Control+Backspace", "alpha beta ", 11);
+        await press("Control+Home", "alpha beta ", 0);
+        await press("Control+Delete", " beta ", 0);
+        // These do nothing in a field of one line, and are the field's all the same
+        for (const key of ["Control+ArrowUp", "Control+ArrowDown", "Control+Shift+ArrowUp", "Control+Shift+ArrowDown"]) {
+            expect(await prevented(page, key), `${key} kept from the browser`).toBe(false);
+        }
+        // A command's key is still not the browser's
+        for (const key of ["Control+d", "Control+j", "Alt+ArrowLeft"]) {
+            if (name === "the goto bar" && key === "Control+j") {
+                continue; // There the command runs, and the bar changes
+            }
+            await pressAndCheck(page, key);
+        }
+        await expect(field).toBeFocused();
+        await expect(field).toHaveValue(" beta ");
+    });
+
+    test(`on a Mac the keys of a text field are left to ${name}`, async ({ page }) => {
+        await page.addInitScript(() => Object.defineProperty(navigator, "platform", { get: () => "MacIntel" }));
+        await watchKeys(page);
+        const field = await open(page);
+        await field.pressSequentially("alpha beta");
+        // Only whether the browser gets them: what it does with them is up to a Mac
+        const keys = ["Meta+a", "Meta+z", "Meta+Shift+z",
+            ...["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].flatMap((key) => [`Meta+${key}`, `Meta+Shift+${key}`]),
+            "Alt+ArrowLeft", "Alt+Shift+ArrowLeft", "Alt+ArrowRight", "Alt+Shift+ArrowRight", "Alt+ArrowUp", "Alt+ArrowDown",
+            "Meta+Backspace", "Alt+Backspace", "Alt+Delete"];
+        const kept: string[] = [];
+        for (const key of keys) {
+            if (await prevented(page, key)) {
+                kept.push(key);
+            }
+        }
+        expect(kept, "kept from the browser").toEqual([]);
+        // With Control a Mac's key is not one of these
+        await pressAndCheck(page, "Control+d");
+    });
+}
+
+test("in a dialog a key that edits a text field is swallowed where there is no text field", async ({ page }) => {
+    await watchKeys(page);
+    await openPicker(page);
+    await pickerEntry(page, "GitHub Repository").click();
+    await expect(dialog(page).getByLabel("Repository")).toBeFocused();
+    const box = dialog(page).getByLabel("Open read only");
+    const cancel = dialog(page).getByRole("button", { name: "Cancel" });
+    for (const control of [box, cancel]) {
+        await control.focus();
+        for (const key of ["Control+a", "Control+z", "Control+ArrowLeft"]) {
+            await pressAndCheck(page, key);
+        }
+    }
+    await expect(dialogs(page)).toHaveCount(1);
+});
+
+test("in an editor the keys that edit a text field run the editor's commands", async ({ page }) => {
+    await watchKeys(page);
+    await openProject(page, "scratch:");
+    await gotoFile(page, "/a.txt");
+    await settled(page);
+    const all = "alpha beta gamma";
+    await page.keyboard.type(all);
+    const selected = () => page.evaluate(() => window.zed!.getService("editor").getActiveEditor().getSelectedText());
+    const column = () => page.evaluate(() => window.zed!.getService("editor").getActiveEditor().getCursorPosition().column);
+    const text = async () => (await activeSession(page)).value;
+    await pressAndCheck(page, "Control+ArrowLeft");
+    expect(await column()).toBe(11);
+    await pressAndCheck(page, "Control+Shift+ArrowLeft");
+    expect(await selected()).toBe(" ");
+    await pressAndCheck(page, "Control+Home");
+    expect(await column()).toBe(0);
+    await pressAndCheck(page, "Control+Shift+End");
+    expect(await selected()).toBe(all);
+    await pressAndCheck(page, "Control+End");
+    await pressAndCheck(page, "Control+a");
+    expect(await selected()).toBe(all);
+    await page.keyboard.type("x");
+    expect(await text()).toBe("x");
+    await pressAndCheck(page, "Control+z");
+    expect(await text()).toBe(all);
+    await pressAndCheck(page, "Control+y");
+    expect(await text()).toBe("x");
+    await pressAndCheck(page, "Control+Backspace");
+    expect(await text()).toBe("");
 });

@@ -37,6 +37,7 @@ After 2.0.0 (30 December 2026, no new version number)
 
 ### Fixed
 
+* In a text field of a dialog (the repository in “GitHub Repository”, the filter of the preferences and others), keys that edit and move in a field did nothing: select all, undo and redo, moving and selecting by word or to an end, and deleting a word (on Windows and Linux `Ctrl-A`, `Ctrl-Z`, `Ctrl-Left`; on a Mac `Command-A`, `Command-Z`, `Option-Left` and their like). They now work there as in any text field.
 * Typing quickly into the bar that goes to files (`Ctrl-E`) could leave the list of an earlier moment under what was typed: after `#text`, the files of the project in place of "Project search: text", so that Enter opened a file. The list now always belongs to what the bar says.
 * Zips saved by jZed no longer make the command-line `zip` warn ("Local Entry CRC does not match CD") when it changes them. A zip saved before stays as it is until it is saved again.
 * A page that was open while jZed was updated failed with a technical message ("TypeError: Failed to fetch dynamically imported module") when it needed a part that it had not loaded yet. It now says: "jZed has been updated. Load the page again."
