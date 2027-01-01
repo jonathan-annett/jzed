@@ -17,6 +17,8 @@ GitHub Repository
 
 Your browser fetches the files from GitHub, as they are in one commit, and jZed makes a browser project of them: the files are kept inside this browser, for this site. They are not in a folder on your disk, and they are not sent anywhere else. The project is named after the repository. Its sign at the top right of the editor ("Browser project") and its entry in the project picker say where it came from: the repository, the branch or tag, the commit, and the day it was fetched. To take your work out, use `Project:Download As Zip` or `Project:Convert To Local Folder`.
 
+**The readme first.** The first time such a project is opened, jZed shows its readme in place of the start page, if there is one at the top of the project: `README.md` (or `.markdown`, `.mdown`) with its preview beside it, otherwise `README.txt`, `README.rst` or `README` as text. Capital or small letters do not matter. A project that was unpacked from a zip file does the same. This happens once: after that the project opens with the files that were open last, like any project. Nothing in the project is changed by it.
+
 What it does not do:
 
 * **No signing in.** jZed does not sign in to GitHub. Without a token, a private repository looks like one that does not exist.
@@ -27,6 +29,8 @@ What it does not do:
 * **GitHub's own limit:** for people who are not signed in, GitHub answers 60 requests an hour, counted for the network address, which you may share with others. Opening a repository takes two of them; the files themselves come from another address of GitHub and are not counted in it. When the limit is reached, jZed says when it can be tried again.
 
 A fetch that fails or that you cancel leaves nothing behind.
+
+**Open read only.** The dialog has a box "Open read only". It is ticked for a public repository, which is mostly opened to be read, and not ticked once you tick "It is private (needs a token)", as a private repository is mostly opened to work on. Set it either way before you press "Open"; a box that you have set yourself stays as you set it. A project that is opened read only can be changed as soon as you switch that off in its sign: see "Read-only browser projects" below.
 
 ### A private repository
 
@@ -42,7 +46,9 @@ A private repository needs a token: a long text that GitHub makes for you, and t
 
 jZed takes fine-grained tokens only. A classic token (it begins with `ghp_`) is refused before anything is sent, because it reaches every repository that you can reach.
 
-**Where jZed keeps the token, and for how long.** In the memory of the tab, and nowhere else. It is not written to the browser's storage, not to the project, not into an address, and it is never shown. It is gone when you close the tab or load the page again. Opening the fetched project from the project picker loads the page, so the token is gone then, too. Another tab does not have it.
+A fine-grained token for "All repositories" works too, but if it leaks, every repository of the account is at risk: make the token for the one repository.
+
+**Where jZed keeps the token, and for how long.** In the memory of the tab, and nowhere else. It is not written to the browser's storage, not to the project, not into an address, and it is never shown. It is gone when you close the tab or load the page again. Opening the fetched project from the project picker loads the page, so the token is gone then, too. Another tab does not have it. The field for the token hides what you type, but it is not a password field, so that your browser does not take the dialog for a login and offer to save the token as a password. If a browser or a password manager offers to save it all the same, say no.
 
 **Where the token is sent.** To `https://api.github.com`, and to no other address. With a token, jZed asks that one address for everything: first for the repository itself, then for the commit, the list of files, and each file. Every file is checked against the size and the content id of the list, as for a public repository.
 
@@ -57,6 +63,27 @@ What else to know:
 * The project is a browser project like any other: its files are in this browser, and `Project:Download As Zip` and `Project:Convert To Local Folder` take them out. Its sign and the project picker say that it came from a private repository. Nothing of the token is kept with it.
 * **GitHub's limit with a token** is 5,000 requests an hour, counted for your account. Every file is one request, so a large repository uses a large part of it.
 * If GitHub does not show the repository to the token, jZed says what it may be: the token is not for this repository, it lacks "Contents: Read-only", an organisation has not approved it, or the organisation wants it authorised for single sign-on.
+
+Read-only browser projects
+--------------------------
+A browser project (one from GitHub, one from a zip file, or one made new in the browser) can be made read only. It is then for reading: syntax highlighting, checking, searching, going to files and symbols, and the preview all work, and nothing in it can be changed by accident.
+
+**Where the switch is.** Click the project's sign at the top right of the editor ("Browser project" or "Zip project"), and tick or untick "Read only" in the dialog. The command `Project:Toggle Read Only` does the same. The switch works at once, in both directions, without loading the page again, and the project remembers it. While it is on, the sign says "read only", the name over each editor ends in "[Read Only]", and the project's entry in the project picker says "read only" as well.
+
+A repository from GitHub is read only from the start if "Open read only" was ticked when it was opened. A project from a zip file and a new browser project are not read only at first.
+
+**While it is on:**
+
+* The editors take no typing, in every split, for files that are open and for files opened later. Paste, cut, undo, redo, replace and the commands that change text do nothing; run from the command box or a menu, such a command says why.
+* No file of the project is written: nothing is saved, no file or folder is made, renamed or deleted, and files dropped on the editor are not added. In the menu of the file tree, "Rename", "Delete" and "New File Here" are shown but cannot be chosen.
+* This is refused by the project's file system itself, not only by the menus. An extension, a tool or a script of the project's configuration that tries to change a file or a document is told: "This project is read only. Switch it off in the project's sign to change files."
+* What only reads goes on: `Tools:Static Server:Start` serves the project, `Project:Download As Zip` (or `Project:Save Zip`) makes a zip of it, `Project:Convert To Local Folder` copies it into a folder, and "Remove this project" removes it, after its usual question.
+
+**What jZed still writes.** Its own notes about the project, none of which is a file of yours: the project's record, which holds this switch, whether you have downloaded a zip, and whether the project has been opened before; which files are open and where the cursor is; the list of names that "go to symbol" uses; and the list of recent projects. All of these are kept in the browser beside the project, not among its files.
+
+**Changes that are not saved yet.** When you switch read only on, typing stops first, and every open file with changes that are not saved yet is saved. If one of them cannot be saved, the project is not made read only, typing works again, and jZed says so: nothing that you typed is left where it would never be written. When you switch it off, editing simply works again.
+
+If the same project is open in a second tab, that tab follows when you come back to it, or when it next tries to save. A file with text that was typed there and not saved yet keeps that text on the screen, and still takes typing, but nothing of it is written: the tab says that the file could not be saved, and why. Switch read only off to save it.
 
 Renaming a Project
 ------------------
