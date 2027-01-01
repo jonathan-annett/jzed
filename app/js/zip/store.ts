@@ -67,12 +67,25 @@ export interface ProjectRecord {
     readonly opened: number;
     readonly changed: number | null;
     readonly saved: number | null;
+    /**
+     * Only while the user has made the project read only, and then true: nothing of its files is changed.
+     * Ask `isReadOnly`: a record without it, or with anything else there, is of a project that can be changed
+     */
+    readonly readOnly?: true;
+    /**
+     * Only of a project that was made of a zip or of a repository and has not been opened yet, and then true:
+     * its readme is shown at the first opening (`readme.ts`). Taken away by `endFirstOpening`
+     */
+    readonly firstOpening?: true;
 }
 
 const NO_COPY = -1;
 
 /** The project's own address: see `../fs/zip_address.ts` */
 export const projectAddress = ({ version, id }: ProjectRecord) => (version === 1 ? ZIP_SCHEME : BROWSER_SCHEME) + id;
+
+/** True while the user has made the project read only. It is not, unless its record says so in exactly this way */
+export const isReadOnly = (record: ProjectRecord) => record.readOnly === true;
 
 /** True if no zip on the user's side has the latest changes */
 export function isChanged(record: ProjectRecord): boolean {
@@ -173,8 +186,9 @@ export class ProjectStore {
      * Makes a project of files from anywhere: all of them, or nothing. Limits are up to the files' source.
      * `origin`: what is kept beside the record about where the files came from, as JSON.
      * `unique`: the name gets a number behind it if another project has it already.
+     * `readOnly`: the project is read only from the start: see `setReadOnly`.
      */
-    async create(files: Iterable<ProjectFile>, name: string, source: ProjectSource, origin: object | null = null, unique = false): Promise<ProjectRecord> {
+    async create(files: Iterable<ProjectFile>, name: string, source: ProjectSource, origin: object | null = null, unique = false, readOnly = false): Promise<ProjectRecord> {
         const sorted = sortFiles(files).filter((file) => !isLeftOut(file.path));
         const paths = new PathCheck();
         sorted.forEach((file) => paths.addFile(file.path));
@@ -208,7 +222,8 @@ export class ProjectStore {
                         version: 2, id, name, source, hasZip: source.kind === "zip",
                         hashOpened: hash.digest(), hashSaved: null,
                         revision: 0, savedRevision: source.kind === "zip" ? 0 : NO_COPY,
-                        opened: Date.now(), changed: null, saved: null
+                        opened: Date.now(), changed: null, saved: null, ...readOnly ? { readOnly: true as const } : {},
+                        ...source.kind !== "new" ? { firstOpening: true as const } : {}
                     };
                     await this.writeRecord(record);
                     return record;
@@ -344,7 +359,43 @@ export class ProjectStore {
      * does not count as having it.
      */
     markChanged(id: string): Promise<ProjectRecord> {
-        return this.update(id, (record) => ({ revision: record.revision + 1, changed: Date.now() }));
+        return this.update(id, (record) => {
+            // Asked of the record as it is now: another tab may have made the project read only
+            if (isReadOnly(record)) {
+                throw new ZipError("read-only");
+            }
+            return { revision: record.revision + 1, changed: Date.now() };
+        });
+    }
+
+    /**
+     * Makes the project read only, or lets it be changed again. While it is read only `markChanged` rejects with a
+     * `ZipError` "read-only", so that nobody who keeps to the rule there changes a file. The record itself is still
+     * written: by this, and by `recordSaved`.
+     */
+    setReadOnly(id: string, on: boolean): Promise<ProjectRecord> {
+        return this.locked(id, async () => {
+            const { readOnly, ...rest } = await this.get(id);
+            const next: ProjectRecord = on ? { ...rest, readOnly: true } : rest;
+            await this.writeRecord(next);
+            return next;
+        });
+    }
+
+    /**
+     * Notes that the project has been opened. Resolves to the record without the note if this call took it away,
+     * which happens once for a project, whatever the number of tabs; to null if it was not there. Like `setReadOnly`
+     * it writes the record of a read-only project too: nothing of its files is changed.
+     */
+    endFirstOpening(id: string): Promise<ProjectRecord | null> {
+        return this.locked(id, async () => {
+            const { firstOpening, ...rest } = await this.get(id);
+            if (firstOpening !== true) {
+                return null;
+            }
+            await this.writeRecord(rest);
+            return rest;
+        });
     }
 
     /** `toFile`: jZed has written the zip to a file, which is the project's zip from now on */

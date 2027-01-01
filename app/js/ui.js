@@ -332,9 +332,19 @@ function plugin(options, imports, register) {
                 close();
             }
 
+            // Counts the lists that were asked for. An answer may come later
+            // than that of a list asked for after it (the files and symbols for
+            // an empty bar are looked up; "#text" is answered at once): only the
+            // answer for what was asked last is shown
+            var asked = 0;
+
             function updateResults() {
                 var phrase = input.val();
+                var mine = ++asked;
                 return filter(phrase).then(function(results_) {
+                    if (mine !== asked) {
+                        return;
+                    }
                     results = results_.slice(0, 500);
                     if (results.length > 0) {
                         _.each(results, function(result) {

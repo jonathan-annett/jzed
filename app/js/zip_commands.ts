@@ -68,6 +68,21 @@ const plugin: ZedPlugin<"command" | "eventbus" | "editor"> = (_, { command, even
     define("Project:Convert To Local Folder", ...CONVERT);
     // Its first name, which a user may have given a key
     define("Project:Convert Zip To Local Folder", ...CONVERT, { internal: true });
+    command.define("Project:Toggle Read Only", {
+        doc: "Make this browser project read only, or let it be changed again. While it is read only nothing in it is typed, saved, made, renamed or deleted.",
+        available: isOpen, readOnly: true, userOnly: true,
+        // A key of the user's may run it anywhere
+        exec: () => isOpen() ? import("./zip/project.ts").then(async ({ toggleReadOnly, openedIsReadOnly }) => {
+            if (await toggleReadOnly() === "done") {
+                showNotice("zip:read-only", openedIsReadOnly() ? "This project is read only now. Run the command again, or use the project's sign, to change files." :
+                    "This project can be changed again.", undefined, "info");
+            }
+        }).catch((error: unknown) => {
+            console.error("Read only could not be switched:", error);
+            showNotice("zip:read-only", `Read only could not be switched (${describeError(error)}).`);
+        }) : showNotice("zip:read-only", "Only a browser project can be made read only, and this is not one. " +
+            "It is switched in the sign of a project from a zip, from GitHub or made in the browser.")
+    });
     eventbus.once("editorloaded", () => {
         if (browserProjectId(project)) {
             import("./zip/indicator.ts").then(({ showZipIndicator }) => showZipIndicator())

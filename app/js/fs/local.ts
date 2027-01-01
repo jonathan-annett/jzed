@@ -63,6 +63,11 @@ export interface LocalFsEnvironment {
      * if it rejects the first time
      */
     changing?(): Promise<void>;
+    /**
+     * The sentence for the user while nothing in the folder may be changed, or null. Asked before every write,
+     * delete and rename, which then rejects with `FsError` "read-only". The editor's state is not in the folder
+     */
+    readOnly?(): string | null;
     /** How often open files are looked at, in milliseconds */
     pollInterval?: number;
     /** Limits of the file listing */
@@ -130,6 +135,10 @@ function bytesOfBinaryString(text: string): Uint8Array<ArrayBuffer> {
 /** The backend for one folder */
 export class LocalFs implements FileSystemBackend {
     readonly recovery?: RecoveryStore;
+    /** Set by whoever knows what this folder does not do now: sharing it, and a browser project that is read only */
+    declare refuses?: NonNullable<FileSystemBackend["refuses"]>;
+    /** Set by a browser project that was fetched or unpacked and not opened yet */
+    declare firstOpening?: NonNullable<FileSystemBackend["firstOpening"]>;
     private readonly root: FileSystemDirectoryHandle;
     private readonly environment: LocalFsEnvironment;
     private readonly bases = new Map<FsPath, BaseRecord>();
@@ -349,6 +358,14 @@ export class LocalFs implements FileSystemBackend {
 
     // ---- writing ------------------------------------------------------------
 
+    /** Throws if the folder is read only now: before anything is looked at, so that this is what is said */
+    private mayChange(path: FsPath): void {
+        const reason = this.environment.readOnly?.();
+        if (reason) {
+            throw new FsError("read-only", path, reason);
+        }
+    }
+
     /**
      * The one way anything is written. `allowed` is asked about the content
      * that is there (null if there is none); the same content is required to be
@@ -366,6 +383,7 @@ export class LocalFs implements FileSystemBackend {
         }
     ): Promise<void> {
         return this.inTurn(path, async () => {
+            this.mayChange(path);
             const before = await this.disk(path);
             if (!(await options.allowed(before))) {
                 throw new FsError("conflict", path, "The file has changed on disk");
@@ -375,7 +393,11 @@ export class LocalFs implements FileSystemBackend {
                     ? new Uint8Array([0xef, 0xbb, 0xbf, ...data])
                     : new Uint8Array(data);
             if (!before || !equalBytes(before.bytes, bytes)) {
-                await this.changing(path, () => this.replace(path, bytes, before));
+                await this.changing(path, () => {
+                    // It may have become so while the file was read
+                    this.mayChange(path);
+                    return this.replace(path, bytes, before);
+                });
             }
             const after = await this.disk(path);
             if (!after) {
@@ -497,6 +519,7 @@ export class LocalFs implements FileSystemBackend {
      */
     deleteFile(path: FsPath): Promise<void> {
         return this.inTurn(path, async () => {
+            this.mayChange(path);
             const disk = await this.disk(path);
             if (disk) {
                 if (this.bases.has(path) && !(await this.unchanged(path, disk))) {
@@ -560,6 +583,7 @@ export class LocalFs implements FileSystemBackend {
         if (from === to) {
             return;
         }
+        this.mayChange(from);
         if (await this.isSameFile(from, to)) {
             throw new FsError("unsupported", to, "The disk does not tell these two names apart");
         }

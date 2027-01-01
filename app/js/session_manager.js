@@ -109,6 +109,8 @@ function plugin(options, imports, register) {
         replaceFile: replaceFile,
         bind: bind,
         unbind: unbind,
+        holdAndSave: holdAndSave,
+        refusalsChanged: refusalsChanged,
         backup: backup,
         getSession: function(path) {
             return sessions[path] || api.specialDocs[path];
@@ -181,7 +183,7 @@ function plugin(options, imports, register) {
             return;
         }
         var path = session.filename;
-        var alwaysReadOnly = !!session.readOnly;
+        var alwaysReadOnly = byItself(session);
         // Null: this file is not shared, though others of the project are
         var live = fs.openLive(path, session, {
             view: function() {
@@ -298,8 +300,89 @@ function plugin(options, imports, register) {
         }
     }
 
+    /**
+     * True while the user has made the whole project read only, which its file
+     * system says (`refuses.edit`): no document of it takes typing then
+     */
+    function projectReadOnly() {
+        return !!(fs.refuses && fs.refuses.edit);
+    }
+
+    /** Whether the document would be read only in a project that is not */
+    function byItself(session) {
+        return "ownReadOnly" in session ? !!session.ownReadOnly : !!session.readOnly;
+    }
+
+    /** `readOnly`: by itself. In a read-only project it is so in any case */
+    function setReadOnly(session, readOnly) {
+        session.ownReadOnly = !!readOnly;
+        session.readOnly = !!readOnly || projectReadOnly();
+    }
+
+    /**
+     * For a project that is about to be made read only: stops the typing in
+     * every editor, and saves what is unsaved. Resolves to true if nothing is
+     * left to write. The caller then calls `refusalsChanged`, whatever came of
+     * it: that gives the editors back what their documents allow.
+     */
+    function holdAndSave() {
+        editor.getEditors(true).forEach(function(edit) {
+            edit.setReadOnly(true);
+        });
+        return saveAll().then(function(saved) {
+            // A write that was under way for another reason is over by now, too
+            return saved && Object.keys(sessions).every(function(path) {
+                return !hasUnsavedChanges(sessions[path]);
+            });
+        });
+    }
+
+    /**
+     * The file system refuses something else than before (`refuses` in the
+     * contract): the open documents and the editors follow.
+     */
+    function refusalsChanged() {
+        var changed = [];
+        Object.keys(sessions).forEach(function(path) {
+            var session = sessions[path];
+            if (session.dontPersist) {
+                return;
+            }
+            if (session.moving) {
+                // What it goes back to when the rename or delete is over
+                var before = "ownReadOnly" in session ? !!session.ownReadOnly : !!session.wasReadOnly;
+                session.ownReadOnly = before;
+                session.wasReadOnly = before || projectReadOnly();
+                return;
+            }
+            var was = !!session.readOnly;
+            if (!was && session.dirty && projectReadOnly()) {
+                // Unsaved text that nothing saved first: another tab made the
+                // project read only. The document stays as it is, so that the
+                // text still counts as unsaved, and each save says why it fails
+                return;
+            }
+            setReadOnly(session, byItself(session));
+            if (was !== session.readOnly) {
+                changed.push(session);
+            }
+            if (was && !session.readOnly) {
+                // Not watched while nothing could be written
+                watch(session);
+            }
+        });
+        editor.getEditors(true).forEach(function(edit) {
+            var session = edit.getSession();
+            // `holdAndSave` may have stopped an editor whose document is as it was
+            if (changed.indexOf(session) !== -1 || edit.getReadOnly() !== !!session.readOnly) {
+                // Also tells the title bar
+                editor.switchSession(session, edit);
+            }
+        });
+    }
+
     function showReadOnly(session, readOnly) {
-        session.readOnly = readOnly;
+        setReadOnly(session, readOnly);
         editor.getEditors(true).forEach(function(edit) {
             if (edit.getSession() === session) {
                 // Also tells the title bar
@@ -902,7 +985,7 @@ function plugin(options, imports, register) {
                 }
                 var session = createFileSession(path, text);
                 session.savedValue = text;
-                session.readOnly = window.readOnlyFiles && !!window.readOnlyFiles[path];
+                setReadOnly(session, window.readOnlyFiles && !!window.readOnlyFiles[path]);
                 goLive(session, text);
                 if (unrestored[path]) {
                     editor.setSessionState(session, unrestored[path]);
@@ -933,6 +1016,7 @@ function plugin(options, imports, register) {
             debug("Creating new, empty file", path);
             var session = createFileSession(path, "");
             session.newFile = true;
+            setReadOnly(session, false);
             return session;
         });
     }
@@ -1112,8 +1196,70 @@ function plugin(options, imports, register) {
             eventbus.emit("allsessionsloaded");
             // Not before: a state written now would be missing documents
             setInterval(updateState, 2500);
+            if (fs.firstOpening) {
+                var current = state.get("session.current") || [];
+                showFirstFile(Object.keys(sessionStates).length > 0 || current.some(function(path) {
+                    return path !== "zed::start";
+                }));
+            }
         });
     });
+
+    /**
+     * A project that was fetched or unpacked shows its readme when it is opened
+     * for the first time, the way "Open as Preview" in the menu of the file tree
+     * does: the file, and beside it its preview if the command for that is
+     * there and the file's mode has one. The preview is the user's own or the
+     * shipped command, as for any project that is not trusted, and the same
+     * frame shows it. Nothing is written but the note that the project has
+     * been opened.
+     *
+     * `remembered`: the project has open files from before, which then stay.
+     * If the user has been faster and has opened a file or the bar for it,
+     * that counts and the readme is not shown. Whatever fails, the start
+     * page stays and nothing is said.
+     */
+    function showFirstFile(remembered) {
+        Promise.resolve().then(function() {
+            return fs.firstOpening();
+        }).then(function(first) {
+            if (!first || remembered || !untouched("")) {
+                return;
+            }
+            // Not `go`, which asks the user what to do about a file that it cannot read
+            return loadFile(first.path, true).then(function(session) {
+                var edit = editor.getActiveEditor();
+                // The user may have opened something in the meantime
+                if (!untouched(first.path) || sessions[first.path] !== session) {
+                    return;
+                }
+                eventbus.emit("newsession", session);
+                return go(first.path, edit).then(function() {
+                    if (first.preview && command.lookup("Split:Preview") &&
+                        zed.getService("handlers").handlesFile("preview", first.path) &&
+                        ("" + state.get("split")).indexOf("preview-") !== 0) {
+                        command.exec("Split:Preview", edit, edit.getSession());
+                    }
+                });
+            });
+        }).catch(function(err) {
+            debug("The readme was not shown:", err);
+        });
+    }
+
+    /**
+     * True while the user has done nothing yet: no file but `except` has been
+     * opened, the start page is shown in every split, and the bar that goes to
+     * files and runs commands (`ui.filterBox`) is not open. Showing a file
+     * beside its preview would close that bar under the user's hands.
+     */
+    function untouched(except) {
+        return !document.getElementById("goto") && Object.keys(sessions).every(function(path) {
+            return path === except || path.indexOf("zed::") === 0;
+        }) && editor.getEditors().every(function(edit) {
+            return edit.getSession().filename === "zed::start";
+        });
+    }
 
     ui.blockUI("Loading. One moment please...");
 

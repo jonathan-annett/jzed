@@ -192,6 +192,12 @@ export interface CommandService {
      * platform that a browser tab lets the page have (`lib/reserved_keys.ts`).
      */
     identifyCurrentKey(name: string): string | undefined;
+    /**
+     * Why a built-in command that changes text does not run in this editor now, or null: the project is read only
+     * (`fs.refuses.edit`), the editor takes no typing, and the command is not marked `readOnly`. The rule that a key
+     * follows for every read-only document, here for the menus, the command box and extensions as well.
+     */
+    readOnlyRefusal(definition: CommandDefinition | undefined, edit: AceEditor | undefined): string | null;
     /** Configuration commands first; names can appear twice. */
     allCommands(): string[];
 }
@@ -387,6 +393,13 @@ export interface SessionManagerService {
      * brought that up to date with the file. The document is not saved in between. Rejects if `prepare` does.
      */
     bind(path: FsPath, prepare: () => Promise<void>): Promise<void>;
+    /**
+     * For a project that is about to be made read only: no editor takes typing from now on, and what is unsaved is
+     * saved. Resolves to true if nothing is left to write. Call `refusalsChanged` afterwards in any case.
+     */
+    holdAndSave(): Promise<boolean>;
+    /** `fs.refuses` is another than before: the open documents and the editors follow what it says of "edit". */
+    refusalsChanged(): void;
     /** The opposite: an ordinary document again. `base`: the text that the file is known to have. */
     unbind(path: FsPath, base: string | undefined): Promise<unknown>;
     /** Writes `text` beside `path`, as `path.bak` or the next free name, which it resolves to. */

@@ -1,5 +1,8 @@
 /** Everything that can go wrong with a zip or a browser project, each with a sentence to show. */
 
+/** Said to whoever tries to change a file of a project that the user has made read only */
+export const READ_ONLY = "This project is read only. Switch it off in the project's sign to change files.";
+
 const SENTENCES = {
     "not-a-zip": "This file is not a zip.",
     "truncated": "The zip is not complete: its end is missing.",
@@ -26,7 +29,8 @@ const SENTENCES = {
     "storage-full": "The browser's private storage has no room for this project.",
     "storage": "The browser's private storage could not be used.",
     "unknown-project": "This browser project is no longer in the browser's private storage.",
-    "name": "The project cannot have this name."
+    "name": "The project cannot have this name.",
+    "read-only": READ_ONLY
 } as const;
 
 export type ZipErrorCode = keyof typeof SENTENCES;

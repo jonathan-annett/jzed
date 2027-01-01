@@ -199,6 +199,14 @@ function plugin(options, imports, register) {
     }
 
     function upload(entries) {
+        // Before the user is asked where the files are to go
+        if (fs.refuses && fs.refuses.write) {
+            ui.prompt({
+                message: "Nothing was added. " + fs.refuses.write,
+                height: 130
+            });
+            return;
+        }
         ui.prompt({
             message: "Uploading files. Desired path prefix:",
             input: "/"

@@ -314,7 +314,7 @@ test("a private repository opens with a token: every request goes to api.github.
     await box(page).check();
     await expect(tokenField(page)).toBeVisible();
     expect(await tokenField(page).evaluate((input: HTMLInputElement) => [input.type, input.autocomplete, input.getAttribute("spellcheck"), input.name, input.form]))
-        .toEqual(["password", "off", "false", "", null]);
+        .toEqual(["text", "off", "false", "", null]);
     for (const text of ["Paste a fine-grained personal access token of GitHub (it begins with github_pat_).", "for this one repository only (\u201cOnly select repositories\u201d)",
         "with the repository permission \u201cContents\u201d", "let it expire in a day to 30 days",
         "jZed keeps the token in the memory of this tab only, and sends it to api.github.com only.", "It is never stored, and it is gone when the tab is closed or loaded again."]) {
@@ -402,6 +402,73 @@ test("a private repository opens with a token: every request goes to api.github.
     await press(page, "Cancel");
     expect(github.asked.length).toBe(before);
     expect(said.join("\n")).not.toContain(CANARY);
+});
+
+/** What the page says about the field for the token, with `typed` in it */
+const lookAtField = (page: Page, typed: string) => tokenField(page).evaluate((input: HTMLInputElement, typed) => {
+    const root = input.getRootNode() as ShadowRoot;
+    const dialog = root.querySelector("dialog")!;
+    const others = [...dialog.querySelectorAll("*")].filter((el) => el !== input);
+    const everywhere = (start: ParentNode): Element[] => [...start.querySelectorAll("*")].flatMap((el) => [el, ...el.shadowRoot ? everywhere(el.shadowRoot) : []]);
+    const all = everywhere(document);
+    const hidden = () => getComputedStyle(input).getPropertyValue("-webkit-text-security");
+    const withSheets = hidden();
+    // Also with every style sheet switched off, as while a security question is shown
+    const sheets = [...document.styleSheets, ...root.adoptedStyleSheets];
+    const before = sheets.map((sheet) => sheet.disabled);
+    sheets.forEach((sheet) => sheet.disabled = true);
+    const withoutSheets = hidden();
+    sheets.forEach((sheet, index) => sheet.disabled = before[index]!);
+    return {
+        supported: CSS.supports("-webkit-text-security", "disc"),
+        type: input.type,
+        typeAttribute: input.getAttribute("type"),
+        withSheets, withoutSheets,
+        value: input.value,
+        // What a browser or a password manager goes by to see a login
+        telling: [...input.attributes].filter(({ name, value }) => /pass|token|user|login/i.test(name + " " + value)).map(({ name }) => name),
+        name: input.getAttribute("name"),
+        inForm: input.form !== null || input.closest("form") !== null,
+        forms: all.filter((el) => el.localName === "form").length,
+        passwordFields: all.filter((el) => el instanceof HTMLInputElement && el.type === "password").length,
+        completion: [...dialog.querySelectorAll("input:not([type=checkbox])")].map((el) => el.getAttribute("autocomplete")),
+        hints: ["spellcheck", "autocapitalize", "autocorrect", "data-1p-ignore", "data-lpignore", "data-bwignore", "data-form-type"].map((name) => input.getAttribute(name)),
+        // Nothing but the field has what was typed: no text, no attribute, no other field
+        inText: all.filter((el) => (el.textContent ?? "").includes(typed)).length + ((document.body.innerText + dialog.innerText).includes(typed) ? 1 : 0),
+        inAttributes: all.filter((el) => [...el.attributes].some(({ value }) => value.includes(typed))).length,
+        inOtherFields: others.filter((el) => "value" in el && String((el as HTMLInputElement).value).includes(typed)).length,
+        title: document.title.includes(typed), address: location.href.includes(typed)
+    };
+}, typed);
+
+test("the field for the token hides what is typed by style, and is nothing that a browser takes for the password of a login", async ({ page }) => {
+    const expected = {
+        supported: true, type: "text", typeAttribute: "text", withSheets: "disc", withoutSheets: "disc", value: CANARY,
+        telling: [], name: null, inForm: false, forms: 0, passwordFields: 0,
+        hints: ["false", "off", "off", "", "true", "", "other"],
+        inText: 0, inAttributes: 0, inOtherFields: 0, title: false, address: false
+    };
+    // In the dialog that opens a repository: the field for its name is beside it
+    await openPicker(page);
+    await pickerEntry(page, "GitHub Repository").click();
+    await field(page).fill(`${OWNER}/${REPO}`);
+    await box(page).check();
+    await tokenField(page).pressSequentially(CANARY.slice(0, 12));
+    await tokenField(page).fill(CANARY);
+    expect(await lookAtField(page, CANARY)).toEqual({ ...expected, completion: ["off", "off"] });
+    // The field for the repository is not to be completed either, and is an ordinary text field
+    expect(await field(page).evaluate((input: HTMLInputElement) => [input.type, input.autocomplete, input.name, input.form])).toEqual(["text", "off", "", null]);
+    await press(page, "Cancel");
+    await expect(dialog(page)).toHaveCount(0);
+
+    // And in the dialog of GitHub:Set Token
+    await openProject(page, "scratch:");
+    await runCommand(page, SET);
+    await expect(tokenField(page)).toBeFocused();
+    await page.keyboard.insertText(CANARY);
+    expect(await lookAtField(page, CANARY)).toEqual({ ...expected, completion: ["off"] });
+    await press(page, "Cancel");
+    await expect(dialog(page)).toHaveCount(0);
 });
 
 test("a public repository that is opened while a token is held is asked for without the token", async ({ page, context, github }) => {
@@ -633,7 +700,7 @@ test("GitHub:Set Token and GitHub:Forget Token from the command box, and only th
     await runCommand(page, SET);
     await expect(heading(page)).toHaveText("Set the GitHub token");
     await expect(tokenField(page)).toBeFocused();
-    expect(await tokenField(page).evaluate((input: HTMLInputElement) => [input.type, input.autocomplete])).toEqual(["password", "off"]);
+    expect(await tokenField(page).evaluate((input: HTMLInputElement) => [input.type, input.autocomplete])).toEqual(["text", "off"]);
     await expect(dialog(page)).toContainText("jZed keeps the token in the memory of this tab only, and sends it to api.github.com only.");
     await expect(dialog(page)).toContainText("Nothing is sent until then.");
     await expect(dialog(page)).not.toContainText("A token is held in this tab.");

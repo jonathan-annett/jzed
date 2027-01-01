@@ -48,6 +48,8 @@ export type FsErrorCode =
     | "permission"
     /** The project itself cannot be reached (folder moved, drive removed) */
     | "disconnected"
+    /** The user has made the project read only: nothing was written. The message is the sentence for the user */
+    | "read-only"
     | "unsupported"
     | "too-large"
     | "io";
@@ -278,9 +280,20 @@ export interface FileSystemBackend {
      * What this backend never does, with the sentence that tells the user so.
      * Asked before anything is changed: renaming is writing the new file and
      * deleting the old one, which must not stop half-way. "write": no file can
-     * be made or changed; only the file tree asks that.
+     * be made or changed; only the file tree asks that. "edit": the user has
+     * made the whole project read only, so its documents take no typing and no
+     * command that changes text either; a backend that says this refuses every
+     * write itself, with `FsError` "read-only". It can come and go while the
+     * project is open: who sets it tells the session manager (`refusalsChanged`).
      */
-    refuses?: Readonly<Partial<Record<"delete" | "rename" | "write", string>>>;
+    refuses?: Readonly<Partial<Record<"delete" | "rename" | "write" | "edit", string>>>;
+    /**
+     * Only a project that was just made of files from elsewhere (a zip, a repository) and has never been opened
+     * has this. The session manager calls it once, when the editor has started. It resolves to the file to show
+     * in place of the start page, with whether its preview is wanted; to null if there is none. It only reads, and
+     * writes nothing: that the project has been opened was noted before this file system was made.
+     */
+    firstOpening?: () => Promise<{ path: FsPath; preview: boolean } | null>;
     /**
      * For files that several people edit at once: the document is bound to the
      * shared text. It is then neither watched nor written through this contract,

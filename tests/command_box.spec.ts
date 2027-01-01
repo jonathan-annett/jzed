@@ -200,3 +200,42 @@ test("an open menu closes at a click on the file tree or in the preview", async 
     await page.mouse.click(pane.x + pane.width / 2, pane.y + pane.height / 2);
     await expect(open).toHaveCount(0);
 });
+
+test("the list is for what was typed last, also when the answer for something typed before comes later", async ({ page }) => {
+    await openProject(page, "scratch:");
+    await page.evaluate(async () => {
+        const fs = window.zed!.getService("fs");
+        await fs.writeFile("/a.txt", "needle");
+        await fs.writeFile("/b.txt", "b");
+    });
+    await runCommand(page, "Navigate:Reload Filelist");
+    await settled(page);
+    // The names in the files are looked up in a database, which can be slow. Here the first
+    // lookup, the one for the empty bar, is: it answers only when the test lets it
+    await page.evaluate(() => {
+        const symbol = window.zed!.getService("symbol");
+        const real = symbol.getSymbols;
+        const state = (window as any).slowLookup = { calls: 0, answered: false, release() {} };
+        symbol.getSymbols = function (...args: unknown[]) {
+            if (++state.calls > 1) {
+                return real.apply(symbol, args);
+            }
+            return new Promise<void>((resolve) => state.release = resolve).then(() => real.apply(symbol, args)).finally(() => state.answered = true);
+        };
+    });
+    await page.keyboard.press("Control+e");
+    await expect(input(page)).toBeFocused();
+    await page.keyboard.type("#needle");
+    const results = page.locator("#results");
+    await expect(results).toContainText("Project search: needle");
+    // Now the answer for the empty bar arrives: the list of files, which is not what the bar says
+    await page.evaluate(() => (window as any).slowLookup.release());
+    await expect.poll(() => page.evaluate(() => (window as any).slowLookup.answered)).toBe(true);
+    await settled(page);
+    await expect(input(page)).toHaveValue("#needle");
+    await expect(results).toContainText("Project search: needle");
+    await expect(results).not.toContainText("/a.txt");
+    // Enter then does what the list says, and opens no file
+    await page.keyboard.press("Enter");
+    await expect.poll(() => activeSession(page).then(({ value }) => value)).toMatch(/Found 1 results/);
+});

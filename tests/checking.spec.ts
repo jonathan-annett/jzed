@@ -19,6 +19,17 @@ const findings = (page: Page) => page.evaluate(() =>
 const checkers = (page: Page) => page.workers().map((worker) => new URL(worker.url()))
     .filter((url) => !url.hostname.startsWith("sandbox.") && url.protocol !== "blob:").map((url) => url.pathname);
 
+/**
+ * No checker runs on the editor's origin. The browser tells Playwright that a worker has gone a moment after the page
+ * has ended it, so one that was ended just now may still be listed: this waits for it to go, and then looks once more,
+ * for one that should not have been started.
+ */
+async function expectNoCheckers(page: Page) {
+    await expect.poll(() => checkers(page)).toEqual([]);
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    expect(checkers(page)).toEqual([]);
+}
+
 /** Records which of their scripts are loaded. */
 function loadedCheckers(page: Page): string[] {
     const loaded: string[] = [];
@@ -253,7 +264,7 @@ test("options for the old checkers and comments about names keep their meaning",
     // What ACE's checker does not have, JSHint goes on doing, alone
     await options({ eqeqeq: true });
     await expect.poll(() => findings(page).then((found) => found.join("\n")), { timeout: 15_000 }).toContain("Expected '==='");
-    expect(checkers(page)).toEqual([]);
+    await expectNoCheckers(page);
     const all = await findings(page);
     expect(all.filter((text) => /'three' is not defined/.test(text))).toHaveLength(1);
     expect(all.join("\n")).not.toContain("ES5 option");
@@ -264,7 +275,7 @@ test("options for the old checkers and comments about names keep their meaning",
     };`);
     await options({}, { scriptUrl: "/mine.js" });
     await expect.poll(() => findings(page), { timeout: 15_000 }).toEqual(["1 info: Mine"]);
-    expect(checkers(page)).toEqual([]);
+    await expectNoCheckers(page);
 
     await writeFile(page, "configfs", "/user.json", "{}");
     await reloadConfig(page);
@@ -302,7 +313,7 @@ test("a large file is not checked, and says so", async ({ page }) => {
     await expect(note).toHaveCount(0);
     await open(page, "/large.js", "export default missingThing;\n" + "// 0123456789012345678901234567890123456789\n".repeat(25_000));
     await expect(note).toHaveText("not checked: large file");
-    expect(checkers(page)).toEqual([]);
+    await expectNoCheckers(page);
     expect(await findings(page)).toEqual([]);
 
     // Half of it: small enough again, and then too large again

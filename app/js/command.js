@@ -158,10 +158,29 @@ function plugin(options, imports, register) {
             return true;
         },
 
+        /**
+         * Why a command that changes text does not run now, or null. A key
+         * never runs one in a document that takes no typing (keys.js). In a
+         * project that the user has made read only the menus, the command box
+         * and extensions keep to that too, and say why. Commands implemented by
+         * a script are not marked reliably: what they try to change is refused
+         * where they try it (zed/session, zed/fs).
+         */
+        readOnlyRefusal: function(def, edit) {
+            var refuses = zed.getService("fs").refuses;
+            return refuses && refuses.edit && def && !def.readOnly && !def.sandboxed &&
+                edit && edit.getReadOnly && edit.getReadOnly() ? refuses.edit : null;
+        },
+
         exec: function(path, edit, session) {
             var def = api.lookup(path);
             if (!session.getTokenAt) { // Check if this is a session object
                 console.error("Did not pass in session to exec", arguments);
+            }
+            var refused = api.readOnlyRefusal(def, edit);
+            if (refused) {
+                showCommandFailure(path, refused);
+                return Promise.resolve();
             }
             var args = _.toArray(arguments).slice(1);
             // From the menu or the command box this is the whole command
@@ -179,6 +198,10 @@ function plugin(options, imports, register) {
          */
         execWith: function(context, path, edit, session) {
             var def = api.lookup(path);
+            var refused = api.readOnlyRefusal(def, edit);
+            if (refused) {
+                return Promise.reject(new Error(refused));
+            }
             return Promise.resolve(def.sandboxed ? def.sandboxed(session, context) : def.exec(edit, session));
         },
 
