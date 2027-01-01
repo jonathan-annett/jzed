@@ -1,0 +1,10 @@
+commit d1785b83fe35d22fbbad39e880f8cfb4e685034f
+run https://github.com/jonathan-annett/jzed/actions/runs/53145978635 attempt 1
+finished 2027-01-01T13:36:49Z
+mode: none (the whole suite has already passed for this commit)
+specs: 
+checks: skipped
+browser: skipped
+quick: skipped
+publish: success
+published: release: pushed main (e0aa448) built from d1785b8
