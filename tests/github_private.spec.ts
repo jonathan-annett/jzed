@@ -920,6 +920,9 @@ test("GitHub:Set Token and GitHub:Forget Token from the command box, and only th
     await tokenField(page).fill(CANARY);
     await press(page, "Cancel");
     await expect(dialog(page)).toHaveCount(0);
+    // The notice from before says the same: without it, the next one is the answer to this command
+    await notices(page).getByRole("button", { name: "Dismiss" }).click();
+    await expect(notices(page)).not.toContainText("No GitHub token is held in this tab.");
     await runCommand(page, FORGET);
     await expect(notices(page)).toContainText("No GitHub token is held in this tab.");
 
