@@ -121,14 +121,6 @@ export function dottedField<Result>(input: HTMLInputElement, receive: (typed: st
         }
     });
     input.addEventListener("compositionend", () => composed = null);
-    input.addEventListener("keydown", (event) => {
-        // The editor's own "Select all" has this key in a dialog, and the browser then does nothing with it
-        const control = /mac/i.test(navigator.platform) ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-        if (control && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "a") {
-            event.preventDefault();
-            input.select();
-        }
-    });
     // There are only dots to copy or to drag: what is on the clipboard stays
     for (const type of ["copy", "cut", "dragstart"]) {
         input.addEventListener(type, (event) => event.preventDefault());
