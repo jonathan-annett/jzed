@@ -1,10 +1,134 @@
-commit 4b79ed7f10d15417ffc69d3e21bc928021979e90
-run https://github.com/jonathan-annett/jzed/actions/runs/53091626887 attempt 1
-finished 2027-01-01T05:00:36Z
-mode: none (the whole suite has already passed for this commit)
+commit e6bdae95bcee3676ec83dc74b5d2e470c6db950d
+run https://github.com/jonathan-annett/jzed/actions/runs/53098336239 attempt 1
+finished 2027-01-01T06:33:35Z
+mode: full (the whole suite was asked for)
 specs: 
-checks: skipped
-browser: skipped
+checks: success
+browser: failure
 quick: skipped
-publish: success
-published: release: pushed main (feb7620) built from 4b79ed7
+publish: skipped
+published: 
+
+== summary-0-checks.txt
+ ✓ unit/session_random.test.ts (2 tests) 4344ms
+   ✓ 300 rounds with LF 2327ms
+   ✓ 300 rounds with CRLF 2015ms
+
+ Test Files  73 passed (73)
+      Tests  1236 passed (1236)
+   Start at  06:06:29
+   Duration  18.23s (tests 90%, import 6%, transform 4%)
+
+    Isolate  73 workers spawned · ~79ms startup each (spawn + environment, per file)
+             at least ~1.84s faster with isolate: false — reuses workers across files instead of one per file
+
+
+== summary-1.txt
+  ✘  158 [dev] › tests/github_private.spec.ts:903:1 › GitHub:Set Token and GitHub:Forget Token from the command box, and only the user can run them (1.0m)
+  1 failed
+  3 skipped
+  347 passed (20.9m)
+----
+  1) [dev] › tests/github_private.spec.ts:903:1 › GitHub:Set Token and GitHub:Forget Token from the command box, and only the user can run them 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.fill: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for locator('dialog').getByLabel('Token', { exact: true })
+
+
+      925 |
+      926 |     await runCommand(page, SET);
+    > 927 |     await tokenField(page).fill(CANARY);
+          |                            ^
+      928 |     await page.keyboard.press("Enter");
+      929 |     await expect(dialog(page)).toHaveCount(0);
+      930 |     await expect(notices(page)).toContainText("A GitHub token is held in this tab, until the tab is closed or loaded again.");
+        at /home/runner/work/jzed/jzed/tests/github_private.spec.ts:927:28
+
+    Error Context: test-results/github_private-GitHub-Set--eb9b8--only-the-user-can-run-them-dev/error-context.md
+
+  1 failed
+    [dev] › tests/github_private.spec.ts:903:1 › GitHub:Set Token and GitHub:Forget Token from the command box, and only the user can run them 
+  3 skipped
+  347 passed (20.9m)
+---- end of log
+      925 |
+      926 |     await runCommand(page, SET);
+    > 927 |     await tokenField(page).fill(CANARY);
+          |                            ^
+      928 |     await page.keyboard.press("Enter");
+      929 |     await expect(dialog(page)).toHaveCount(0);
+      930 |     await expect(notices(page)).toContainText("A GitHub token is held in this tab, until the tab is closed or loaded again.");
+        at /home/runner/work/jzed/jzed/tests/github_private.spec.ts:927:28
+
+    Error Context: test-results/github_private-GitHub-Set--eb9b8--only-the-user-can-run-them-dev/error-context.md
+
+  1 failed
+    [dev] › tests/github_private.spec.ts:903:1 › GitHub:Set Token and GitHub:Forget Token from the command box, and only the user can run them 
+  3 skipped
+  347 passed (20.9m)
+
+== summary-2.txt
+  8 skipped
+  340 passed (27.0m)
+----
+---- end of log
+  ✓  337 [built] › tests/data-safety.spec.ts:297:1 › rename does not overwrite a target it cannot read (1.0s)
+  ✓  338 [built] › tests/data-safety.spec.ts:310:1 › copy asks before it replaces a file (1.5s)
+  ✓  339 [built] › tests/data-safety.spec.ts:321:1 › Delete Tree deletes the directory, not every path that starts like it (1.4s)
+  ✓  340 [built] › tests/data-safety.spec.ts:332:1 › going over the storage quota fails the save and keeps the edits (1.6s)
+  ✓  341 [built] › tests/data-safety.spec.ts:358:1 › changing a preference keeps what else is in user.json (1.5s)
+  ✓  342 [built] › tests/data-safety.spec.ts:375:1 › a user.json that cannot be read is not written over (1.5s)
+  ✓  343 [built] › tests/data-safety.spec.ts:410:1 › zed/config.reload() settles (603ms)
+  ✓  344 [built] › tests/data-safety.spec.ts:419:1 › zed/db.delete deletes (2.6s)
+  ✓  345 [built] › tests/data-safety.spec.ts:449:1 › an answer that cannot cross to the sandbox is an error, not silence (734ms)
+  ✓  346 [built] › tests/data-safety.spec.ts:467:1 › rename asks before it replaces a document that is not saved yet (1.5s)
+  ✓  347 [built] › tests/data-safety.spec.ts:488:1 › a split showing a file that gets replaced shows the replacement's file no more (1.5s)
+  ✓  348 [built] › tests/data-safety.spec.ts:519:1 › a delete that fails leaves a read-only document read-only (819ms)
+
+  8 skipped
+  340 passed (27.0m)
+
+== summary-3.txt
+  1 skipped
+  338 passed (15.6m)
+----
+---- end of log
+  ✓  328 [built] › tests/shared_live.spec.ts:78:1 › a colleague's typing marks nothing unsaved, saves nothing and loads nothing; a pause counts as saved (9.2s)
+  ✓  329 [built] › tests/shared_live.spec.ts:105:1 › handlers tidy the text only when this user saves, and two editors do not answer each other (10.8s)
+  ✓  330 [built] › tests/shared_live.spec.ts:149:1 › a text that an extension sets as a whole does not take away what a colleague types (1.0s)
+  ✓  331 [built] › tests/shared_live.spec.ts:164:1 › an edit above does not move what the user looks at or types into (3.3s)
+  ✓  332 [built] › tests/shared_live.spec.ts:202:1 › undo takes back one's own typing only, with a colleague typing in the same file and line (5.1s)
+  ✓  333 [built] › tests/shared_live.spec.ts:265:1 › undo goes to the place of the change, and no further than it has to (2.5s)
+  ✓  334 [built] › tests/shared_live.spec.ts:299:1 › what an extension or a save handler changes is one step; undo is told as a change and a save, and answered by no handler (10.0s)
+  ✓  335 [built] › tests/shared_live.spec.ts:349:1 › what was typed in a new file before it was shared can be undone, until others change it (8.0s)
+  ✓  336 [built] › tests/shared_live.spec.ts:376:1 › a new file is shared from its first save (3.8s)
+  ✓  337 [built] › tests/shared_live.spec.ts:393:1 › a removed file stays on the screen, and File:Save brings it back; a renamed one is followed (1.2s)
+  ✓  338 [built] › tests/shared_live.spec.ts:425:1 › text that was typed into a file that somebody replaced is offered again, and never put over theirs (4.2s)
+  ✓  339 [built] › tests/shared_live.spec.ts:445:1 › what is typed offline is kept and sent when the connection is back (4.2s)
+
+  1 skipped
+  338 passed (15.6m)
+
+== summary-4.txt
+  1 skipped
+  331 passed (19.8m)
+----
+---- end of log
+  ✓  321 [partitioned] › tests/serve.spec.ts:201:1 › the site cannot be opened before the worker answers for the host (590ms)
+  ✓  322 [partitioned] › tests/serve.spec.ts:228:1 › pressing Open site right after the worker is gone waits for a new one (453ms)
+  ✓  323 [partitioned] › tests/serve.spec.ts:237:1 › an address that was never served says so, and does not load itself again (980ms)
+  ✓  324 [partitioned] › tests/serve.spec.ts:259:1 › without the editor there is a page that says so, and Start connects again (11.5s)
+  ✓  325 [partitioned] › tests/serve.spec.ts:293:1 › Stop ends the server from either side, and the project's paths stay in the browser (751ms)
+  ✓  326 [partitioned] › tests/serve.spec.ts:308:1 › two projects at once keep their files and storage apart (727ms)
+  ✓  327 [partitioned] › tests/serve.spec.ts:325:1 › one project open in two editors has two server tabs, and either will do (580ms)
+  ✓  328 [partitioned] › tests/serve.spec.ts:339:1 › a frame on another site is not served, as it has a worker of its own or none (478ms)
+  ✓  329 [partitioned] › tests/serve.spec.ts:356:1 › a served page can neither replace the worker nor reach the editor (452ms)
+  ✓  330 [partitioned] › tests/serve_popup.spec.ts:41:1 › the server tab may open from a key, the menu, the command box and the question (7.8s)
+  ✓  331 [partitioned] › tests/serve_popup.spec.ts:75:1 › where the server tab is blocked, a notice says so and has a button that opens it (6.8s)
+  ✓  332 [partitioned] › tests/serve_popup.spec.ts:85:1 › the server tab opens at once, however long the rest takes to load (7.0s)
+
+  1 skipped
+  331 passed (19.8m)
