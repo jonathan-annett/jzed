@@ -29,6 +29,7 @@ After 2.0.0 (30 December 2026, no new version number)
 ### Changed
 
 * The field for a GitHub token is no longer a password field, so that a browser does not take the dialog for a login, offer to save the token as a password, and fill it in later for another repository. What is typed is hidden as before. In a browser that cannot hide the text of an ordinary field, it is still a password field.
+* The field for a GitHub token no longer has the token in it. It shows a dot for each character, and the dots are all that the field holds: jZed takes what is typed or pasted as it arrives and never puts it into the field, so a browser has no token there to save. It is a password field in no browser any more. `Ctrl-A` (or `Command-A`) selects all of it.
 
 ### Removed
 
