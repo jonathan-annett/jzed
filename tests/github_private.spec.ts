@@ -959,6 +959,35 @@ test("GitHub:Set Token and GitHub:Forget Token from the command box, and only th
     await expectNoToken(page, context, "after the token was forgotten");
 });
 
+test("GitHub:Set Token is not lost when GitHub:Forget Token has not ended yet", async ({ page }) => {
+    await openProject(page, "scratch:");
+    // What both commands need does not arrive until the test lets it
+    let release = () => {};
+    const waiting = new Promise<void>((resolve) => (release = resolve));
+    let asked = 0;
+    await page.route(/\/github_token_dialog\b/, async (route) => {
+        asked++;
+        await waiting;
+        await route.continue();
+    });
+    await page.evaluate(() => {
+        const ran: string[] = (window as any).ranCommands = [];
+        window.zed!.getService("eventbus").on("executedcommand", (name: string) => ran.push(name));
+    });
+    const ran = () => page.evaluate(() => (window as any).ranCommands as string[]);
+    await runCommand(page, FORGET);
+    await expect.poll(() => asked).toBeGreaterThan(0);
+    await runCommand(page, SET);
+    await expect.poll(ran).toEqual([FORGET, SET]);
+    await expect(dialog(page)).toHaveCount(0);
+    release();
+    await expect(heading(page)).toHaveText("Set the GitHub token");
+    await expect(tokenField(page)).toBeFocused();
+    await expect(notices(page)).toContainText("No GitHub token is held in this tab.");
+    await press(page, "Cancel");
+    await expect(dialog(page)).toHaveCount(0);
+});
+
 test("the token is held by the tab that got it, and by no other", async ({ page, context, github }) => {
     github.servePrivate(SITE);
     await openProject(page, "scratch:");
