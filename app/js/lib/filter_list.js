@@ -9,6 +9,7 @@ import { debug } from "./debug_log.ts";
  * - onUpdate
  * - onCancel
  * - onDelete
+ * - canDelete // which entries onDelete takes: each of them gets an "x" to click
  */
 export default function(options) {
     var inputEl = options.inputEl;
@@ -18,6 +19,7 @@ export default function(options) {
     var onUpdate = options.onUpdate;
     var onCancel = options.onCancel;
     var onDelete = options.onDelete;
+    var canDelete = options.canDelete;
 
     var lastFilterPhrase = inputEl.val();
 
@@ -47,6 +49,18 @@ export default function(options) {
         return count;
     }
 
+    // The "x" at the right of an entry that can be removed. Not a Tab stop: the
+    // keyboard has the remove keys
+    function removeButton(item) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "remove";
+        button.tabIndex = -1;
+        button.textContent = "\u00d7";
+        button.setAttribute("aria-label", "Remove " + item.name + " from this list");
+        return button;
+    }
+
     function update() {
         var filtered = getFilteredList();
 
@@ -70,7 +84,12 @@ export default function(options) {
                 if (idx === selectIdx) {
                     el.addClass("active");
                 }
-                resultsEl.append(el);
+                if (onDelete && canDelete && canDelete(item)) {
+                    // Beside the link, not in it: a click on it is no click on the entry
+                    resultsEl.append($("<div class='removable'>").append(el, removeButton(item)));
+                } else {
+                    resultsEl.append(el);
+                }
                 idx++;
             }
         });
@@ -98,6 +117,17 @@ export default function(options) {
         }
     }
 
+    // Command (on a Mac, which may have no Delete key) or Ctrl, with Backspace or Delete
+    function isRemoveKey(event) {
+        if (event.altKey || event.shiftKey) {
+            return false;
+        }
+        if (ace.require("ace/lib/useragent").isMac) {
+            return event.ctrlKey !== event.metaKey;
+        }
+        return event.ctrlKey && !event.metaKey;
+    }
+
     function keyHandler(event) {
         // The command prompt, open over the picker, has these keys
         if (event.target.closest("#goto")) {
@@ -106,6 +136,10 @@ export default function(options) {
         var selectedEl;
         switch (event.keyCode) {
             case keyCode('Return'):
+                // A screen reader can give an "x" the keyboard: Return then presses that
+                if (event.target.closest("button.remove")) {
+                    return;
+                }
                 selectedEl = resultsEl.find("a").eq(selectIdx);
                 if (selectedEl.length > 0) {
                     selectedEl.click();
@@ -150,14 +184,12 @@ export default function(options) {
                 cleanup();
                 break;
             case keyCode('Backspace'):
-                // A Mac laptop has no Delete key. Command-Backspace (as in the Finder), or
-                // Ctrl-Backspace, removes the entry. Backspace alone edits the filter text.
-                if (!event.metaKey && !event.ctrlKey) {
+            case keyCode('Delete'):
+                // Alone these keys edit the filter's text, and remove nothing
+                if (!onDelete || !isRemoveKey(event)) {
                     break;
                 }
                 event.preventDefault();
-                // falls through
-            case keyCode('Delete'):
                 selectedEl = resultsEl.find("a").eq(selectIdx);
                 onDelete && onDelete(selectedEl.data("info"));
                 update();
@@ -186,10 +218,25 @@ export default function(options) {
         onSelect(info);
     }
 
+    // As the remove keys on that entry
+    function removeClickHandler(event) {
+        inputEl.focus();
+        // The second click of a double click would take the entry that has moved up
+        // under the pointer
+        if (event.originalEvent.detail > 1) {
+            return;
+        }
+        var entry = $(event.currentTarget).prev("a");
+        selectIdx = entry.data("idx");
+        onDelete(entry.data("info"));
+        update();
+    }
+
     function cleanup() {
         $("body").off("keydown", keyHandler);
         resultsEl.off("click", "a", clickHandler);
-        resultsEl.off("mouseover", "a", mouseOverHandler);
+        resultsEl.off("click", "button.remove", removeClickHandler);
+        resultsEl.off("mouseover", "a, button.remove", mouseOverHandler);
         inputEl.off("keyup", keyUpHandler);
         window.removeEventListener("mousemove", mouseMoveHandler, true);
     }
@@ -208,14 +255,16 @@ export default function(options) {
         if (mouse && at && at.clientX === mouse.clientX && at.clientY === mouse.clientY) {
             return;
         }
-        var idx = $(event.target).data("idx");
-        selectIdx = idx;
+        // The pointer may be on the entry's picture, its key or its "x"
+        var entry = $(event.currentTarget);
+        selectIdx = (entry.is("button") ? entry.prev("a") : entry).data("idx");
         updateSelection(true);
     }
 
     inputEl.keyup(keyUpHandler);
     resultsEl.on("click", "a", clickHandler);
-    resultsEl.on("mouseover", "a", mouseOverHandler);
+    resultsEl.on("click", "button.remove", removeClickHandler);
+    resultsEl.on("mouseover", "a, button.remove", mouseOverHandler);
     $("body").keydown(keyHandler);
     window.addEventListener("mousemove", mouseMoveHandler, true);
 

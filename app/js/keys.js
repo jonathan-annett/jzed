@@ -241,6 +241,15 @@ function plugin(options, imports, register) {
                 (moves || letters.test(event.code) || event.code === "KeyY");
         }
 
+        /**
+         * The element that the key was pressed in. The `target` of an event from
+         * inside a shadow tree is, for a listener on the window, the element that
+         * holds the tree: for the dialogs of lib/modal.ts, not the field in one
+         */
+        function pressedIn(event) {
+            return event.composedPath()[0] || event.target;
+        }
+
         /** Where the key was pressed, if not in an editor */
         function placeOf(target) {
             var picker = document.querySelector("#item-list");
@@ -266,7 +275,7 @@ function plugin(options, imports, register) {
         // Before anything that could stop the event, or act on it as well
         window.addEventListener("keydown", function(event) {
             var cmd = boundCommand(event);
-            var target = event.target;
+            var target = cmd && pressedIn(event);
             if (!cmd || target.closest(TEXT_FIELD) && editsTheField(event)) {
                 return;
             }
@@ -300,8 +309,11 @@ function plugin(options, imports, register) {
 
         // What ACE did not take from the browser
         window.addEventListener("keydown", function(event) {
-            if (!event.defaultPrevented && boundCommand(event) &&
-                    !(event.target.closest(TEXT_FIELD) && !event.target.closest(".ace_editor") && editsTheField(event))) {
+            if (event.defaultPrevented || !boundCommand(event)) {
+                return;
+            }
+            var target = pressedIn(event);
+            if (!(target.closest(TEXT_FIELD) && !target.closest(".ace_editor") && editsTheField(event))) {
                 event.preventDefault();
             }
         });

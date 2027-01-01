@@ -55,12 +55,19 @@ async function alone(sentence: string, action: () => Promise<void>): Promise<voi
     }
     busy = true;
     try {
+        await reported(sentence, action);
+    } finally {
+        busy = false;
+    }
+}
+
+/** Says so if it fails */
+async function reported(sentence: string, action: () => Promise<void>): Promise<void> {
+    try {
         await action();
     } catch (error) {
         console.error(sentence + ":", error);
         showNotice("zip:open", `${sentence} (${describeError(error)}). Loading the page again may help.`);
-    } finally {
-        busy = false;
     }
 }
 
@@ -85,9 +92,12 @@ export function setGithubToken(): Promise<void> {
     return alone("The token could not be set", async () => (await import("../zip/github_token_dialog.ts")).setGithubToken());
 }
 
-/** Forgets the token for GitHub, if one is held, and says which it was */
+/**
+ * Forgets the token for GitHub, if one is held, and says which it was. Not `alone`: it opens no dialog, is never
+ * left out because of another command, and no command that follows it at once is left out because of it
+ */
 export function forgetGithubToken(): Promise<void> {
-    return alone("The token could not be forgotten", async () => (await import("../zip/github_token_dialog.ts")).forgetGithubToken());
+    return reported("The token could not be forgotten", async () => (await import("../zip/github_token_dialog.ts")).forgetGithubToken());
 }
 
 /** Asks which repository on GitHub, fetches its files and makes a browser project of them. Resolves as `chooseAndOpenZip` */

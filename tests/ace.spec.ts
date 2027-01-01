@@ -530,6 +530,9 @@ test("the goto and command lists show icon, name and what is at the right", asyn
     const list = page.locator("#results .ace_autocomplete");
     const line = list.locator(".ace_line").filter({ hasText: "Select:All" }).first();
     await expect(line).toBeVisible();
+    // ACE draws the list a frame or more after the key, and the line of a list for
+    // less of the text goes when the next is drawn: only one command has all of it
+    await expect(list.locator(".ace_line")).toHaveCount(1);
     // Drawn again with every key typed
     await expect(async () => {
         const seen = await line.evaluate((line) => {

@@ -185,21 +185,20 @@ test("removing says that there is no copy, and then nothing of the project is le
     await expect(pickerEntry(page, "Notes")).toHaveText("Notes (browser project)");
     await page.keyboard.type("Notes");
     await expect(page.locator("#item-list a")).toHaveCount(1);
-    // Backspace alone only edits the filter text. With Command or Ctrl it removes the
-    // entry, as Delete does: a Mac laptop has no Delete key.
+    // Backspace alone only edits the filter text. With Ctrl it removes the entry
     await page.keyboard.press("Backspace");
     await expect(page.locator(":focus")).toHaveValue("Note");
     await expect(dialog(page)).toHaveCount(0);
     await page.keyboard.type("s");
     await expect(page.locator("#item-list a")).toHaveCount(1);
-    await page.keyboard.press("Meta+Backspace");
+    await page.keyboard.press("Control+Backspace");
     await expect(dialog(page)).toContainText("They will be lost.");
     await press(page, "Cancel");
     await expect(dialog(page)).toHaveCount(0);
     // The picker has the keyboard again, with the filter as it was
     await expect(page.locator(":focus")).toHaveValue("Notes");
     await expect(page.locator("#item-list a")).toHaveCount(1);
-    await page.keyboard.press("Delete");
+    await page.keyboard.press("Control+Delete");
     await press(page, "Remove");
     await expect(pickerEntry(page, "Notes")).toHaveCount(0);
     expect(await kept(page)).toEqual(NOTHING);

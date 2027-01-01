@@ -369,6 +369,17 @@ function plugin(opts, imports, register) {
                 markFirst("picker-shown");
                 phraseEl.val("");
                 phraseEl.focus();
+                // Only a project listed above the "Open" heading can go: a recently opened
+                // one, or a browser project. What is below it is always offered, and its
+                // Scratch has the address of the recently opened one, so the place in the
+                // list is what counts. With nothing selected, b is undefined
+                function canRemove(b) {
+                    var place = items.indexOf(b);
+                    return place !== -1 && place < items.findIndex(function(item) {
+                        return item.section === OPEN_SECTION;
+                    });
+                }
+
                 var list = filterList({
                     inputEl: phraseEl,
                     resultsEl: listEl,
@@ -439,7 +450,11 @@ function plugin(opts, imports, register) {
                             api.projectList();
                         }
                     },
+                    canDelete: canRemove,
                     onDelete: function(b) {
+                        if (!canRemove(b)) {
+                            return;
+                        }
                         if (b && sessionProjectId(b.url)) {
                             forgetSession(b, function() {
                                 items.splice(items.indexOf(b), 1);

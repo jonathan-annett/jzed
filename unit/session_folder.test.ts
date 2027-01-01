@@ -432,7 +432,8 @@ describe("limits", () => {
     it("a first sync in parts gives no warning on the way", async () => {
         const holder = new FolderHolder(new RelayStandIn(), {});
         await quiet();
-        // The parts by hand: files first, what the holder can do last
+        // The parts by hand: files first, what the holder can do last. Each is sent
+        // before the next is encrypted, as a holder does: step 2 never overtakes a part
         const answers = holder.sync.bind(holder);
         holder.sync = async (type, content) => {
             if (type !== 1) {
@@ -442,7 +443,9 @@ describe("limits", () => {
             const heard: Uint8Array[] = [];
             other.on("update", (update: Uint8Array) => heard.push(update));
             other.getMap("files").set("big", new Y.Text(big));
-            heard.forEach((update) => void answers(2, update));
+            for (const update of heard) {
+                await answers(2, update);
+            }
             return answers(1, content);
         };
         const { session, errors } = await join(holder);
