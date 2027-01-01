@@ -1,4 +1,4 @@
-import{_t as e,c as t,ft as n,l as r}from"./editor-CVFjPep3.js";import{i,n as a,r as o,t as s}from"./session_dialog-mOn0iSB-.js";import{r as c}from"./session_hosting-CfEA6oS_.js";import{a as l,n as u}from"./session_project-CpPH4zgY.js";var d=!1;async function f({open:s,mayOpen:f,onCancel:m}){if(d)return;d=!0;let h=!1,g=zed.getService(`history`),_=a(`Shared sessions`,{style:e=>`
+import{_t as e,c as t,ft as n,l as r}from"./editor-F5e4Bgd7.js";import{i,n as a,r as o,t as s}from"./session_dialog-CjBPAaBt.js";import{r as c}from"./session_hosting-Dljsh1wO.js";import{a as l,n as u}from"./session_project-CDETTaFl.js";var d=!1;async function f({open:s,mayOpen:f,onCancel:m}){if(d)return;d=!0;let h=!1,g=zed.getService(`history`),_=a(`Shared sessions`,{style:e=>`
             .session { display: flex; flex-wrap: wrap; gap: 6px 8px; align-items: center; padding: 8px 0; border-top: 1px solid ${e.line}; }
             .session > div { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
             .session p { margin: 0; }

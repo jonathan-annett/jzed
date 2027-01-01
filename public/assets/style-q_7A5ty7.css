@@ -1357,6 +1357,53 @@ div.modal-view #item-list a.active {
     background-color: #ccc;
 }
 
+/* The "x" of an entry that can be removed: at the right of its row, in the text's colour */
+div.modal-view #item-list div.removable {
+    position: relative;
+}
+
+div.modal-view #item-list div.removable a {
+    padding-right: 36px;
+    text-overflow: ellipsis;
+}
+
+div.modal-view #item-list div.removable span.meta {
+    right: 36px;
+}
+
+div.modal-view #item-list div.removable button.remove {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 4px;
+    width: 28px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 18px;
+    cursor: pointer;
+    opacity: 0;
+}
+
+div.modal-view #item-list div.removable:hover button.remove,
+div.modal-view #item-list div.removable a.active + button.remove {
+    opacity: 0.6;
+}
+
+div.modal-view #item-list div.removable a + button.remove:hover {
+    opacity: 1;
+}
+
+/* A touch screen has no pointer to hover with */
+@media (hover: none) {
+    div.modal-view #item-list div.removable button.remove {
+        opacity: 0.6;
+    }
+}
+
 /* Project trust rule (js/lib/trust_ui.js) */
 #project-trust-notice,
 .security-dialog {
