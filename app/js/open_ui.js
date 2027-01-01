@@ -440,6 +440,16 @@ function plugin(opts, imports, register) {
                         }
                     },
                     onDelete: function(b) {
+                        // Only a project listed above the "Open" heading can go: a recently opened
+                        // one, or a browser project. What is below it is always offered, and its
+                        // Scratch has the address of the recently opened one, so the place in the
+                        // list is what counts. With nothing selected, b is undefined
+                        var place = items.indexOf(b);
+                        if (place === -1 || place > items.findIndex(function(item) {
+                            return item.section === OPEN_SECTION;
+                        })) {
+                            return;
+                        }
                         if (b && sessionProjectId(b.url)) {
                             forgetSession(b, function() {
                                 items.splice(items.indexOf(b), 1);
