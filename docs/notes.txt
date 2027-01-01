@@ -1,0 +1,3 @@
+jZed live check fixture
+line two
+line three
