@@ -1,0 +1,10 @@
+commit 4b79ed7f10d15417ffc69d3e21bc928021979e90
+run https://github.com/jonathan-annett/jzed/actions/runs/53091626887 attempt 1
+finished 2027-01-01T05:00:36Z
+mode: none (the whole suite has already passed for this commit)
+specs: 
+checks: skipped
+browser: skipped
+quick: skipped
+publish: success
+published: release: pushed main (feb7620) built from 4b79ed7
