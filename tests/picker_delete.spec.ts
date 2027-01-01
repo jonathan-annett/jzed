@@ -5,6 +5,8 @@
  * alone only edit the filter's text. Removing a local folder is
  * in local-folder.spec.ts, a shared session in shared_sessions.spec.ts, and the
  * question before a browser project goes in browser_project.spec.ts.
+ *
+ * And the "x" at the right of each entry that can be removed, which does the same.
  */
 import type { Page } from "@playwright/test";
 import { expect, openPicker, openProject, pickerEntry, test, waitForProject } from "./fixtures";
@@ -178,4 +180,144 @@ test("Delete in the middle of the filter's text asks nothing about the selected 
     // Nothing is to happen: there is only time to wait for
     await page.waitForTimeout(500);
     await expect(dialog(page)).toHaveCount(0);
+});
+
+const crosses = (page: Page) => page.locator("#item-list button.remove");
+const cross = (page: Page, name: string) => page.getByRole("button", { name: `Remove ${name} from this list`, exact: true });
+
+/** The picker with these as the recently opened projects, the first one selected */
+async function withRecent(page: Page, ...names: string[]) {
+    await openPicker(page);
+    expect(await page.evaluate(() => window.zed!.getService("config").setPreference("showMenus", true))).toBe(true);
+    // Of no kind that the editor knows, so that removing one has nothing else to forget
+    await page.evaluate((recentNames) => {
+        localStorage.recentProjects = JSON.stringify(recentNames.map((name, i) => ({ name, url: `test-${i}:` })));
+    }, names);
+    await page.mouse.move(0, 0);
+    await page.goto("/editor.html");
+    await expect(page.locator("#item-list .section").first()).toHaveText("Recently Opened");
+    await expect(page.locator("#phrase")).toBeFocused();
+}
+
+test("each entry that can be removed has an x with its name, and no other entry has one", async ({ page }) => {
+    // A name is text, whatever is in it
+    const names = ["One", '<img src=x onerror="window.hacked=1">'];
+    await withRecent(page, ...names);
+    await expect(crosses(page)).toHaveCount(names.length);
+    for (const [i, name] of names.entries()) {
+        await expect(cross(page, name)).toHaveCount(1);
+        await expect(entries(page).nth(i)).toHaveText(name);
+    }
+    expect(await page.evaluate(() => "hacked" in window)).toBe(false);
+    await expect(page.locator("#item-list button img")).toHaveCount(0);
+    // Below "Open" there is none: not on Scratch, Local Folder, Configuration, Manual...
+    expect(await page.locator("#item-list > *").evaluateAll((lines) => {
+        const open = lines.findIndex((line) => line.textContent === "Open");
+        return lines.slice(open).filter((line) => line.matches("button") || line.querySelector("button")).length;
+    })).toBe(0);
+    // Not a Tab stop: Tab moves the selection, and the filter keeps the keyboard
+    for (const button of await crosses(page).all()) {
+        await expect(button).toHaveAttribute("tabindex", "-1");
+    }
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#phrase")).toBeFocused();
+    await expect(active(page)).toHaveText(names[1]!);
+});
+
+test("the x is at the right edge of its row, on the selected entry and the one under the pointer", async ({ page }) => {
+    await withRecent(page, "One", "Two", "Three " + "long ".repeat(60));
+    const list = await page.locator("#item-list").evaluate((el) => el.getBoundingClientRect().left + el.clientWidth);
+    for (const [i, button] of (await crosses(page).all()).entries()) {
+        const row = (await entries(page).nth(i).boundingBox())!;
+        const box = (await button.boundingBox())!;
+        const gap = row.x + row.width - (box.x + box.width);
+        expect(gap).toBeGreaterThanOrEqual(2);
+        expect(gap).toBeLessThanOrEqual(12);
+        expect(Math.abs(row.x + row.width - list)).toBeLessThanOrEqual(2);
+        expect(box.y).toBeGreaterThanOrEqual(row.y - 1);
+        expect(box.y + box.height).toBeLessThanOrEqual(row.y + row.height + 1);
+    }
+    const shown = () => crosses(page).evaluateAll((buttons) => buttons.map((button) => Number(getComputedStyle(button).opacity) > 0));
+    expect(await shown()).toEqual([true, false, false]);
+    await page.keyboard.press("ArrowDown");
+    expect(await shown()).toEqual([false, true, false]);
+    await entries(page).nth(2).hover();
+    await expect.poll(shown).toEqual([false, false, true]);
+    // The x itself: the pointer on it selects its entry
+    await cross(page, "One").hover();
+    await expect(active(page)).toHaveText("One");
+    await expect.poll(shown).toEqual([true, false, false]);
+});
+
+test("pointing at an entry's picture selects that entry", async ({ page }) => {
+    await withRecent(page, "One", "Two");
+    await entries(page).nth(1).locator("img").hover();
+    await expect(active(page)).toHaveText("Two");
+});
+
+test("a click on the x removes that entry, opens nothing, and the picker goes on taking clicks", async ({ page }) => {
+    await withRecent(page, "One", "Two", "Three");
+    const address = page.url();
+    await entries(page).nth(1).hover();
+    await cross(page, "Two").click();
+    await expect(cross(page, "Two")).toHaveCount(0);
+    await expect(crosses(page)).toHaveCount(2);
+    await expect.poll(() => page.evaluate(() => (JSON.parse(localStorage.recentProjects) as { name: string }[]).map(({ name }) => name))).toEqual(["One", "Three"]);
+    expect(page.url()).toBe(address);
+    await expect(page.locator("#phrase")).toBeFocused();
+    await cross(page, "One").click();
+    await expect(crosses(page)).toHaveCount(1);
+    await pickerEntry(page, "Scratch").click();
+    await waitForProject(page);
+    expect(page.url()).toContain("url=scratch");
+});
+
+test("a double click on an x removes one entry, not also the one that moves up", async ({ page }) => {
+    await withRecent(page, "One", "Two");
+    await cross(page, "One").dblclick();
+    await expect(crosses(page)).toHaveCount(1);
+    await expect(cross(page, "Two")).toHaveCount(1);
+    expect(await recent(page)).toEqual(["test-1:"]);
+});
+
+test("Return on an x that has the keyboard removes the entry and does not open one", async ({ page }) => {
+    await withRecent(page, "One", "Two");
+    const address = page.url();
+    await cross(page, "Two").focus();
+    await page.keyboard.press("Enter");
+    await expect(crosses(page)).toHaveCount(1);
+    await expect(cross(page, "One")).toHaveCount(1);
+    await expect(page.locator("#phrase")).toBeFocused();
+    expect(page.url()).toBe(address);
+});
+
+test("the x of a browser project asks as the keys do", async ({ page }) => {
+    await withBrowserProject(page);
+    await expect(crosses(page)).toHaveCount(1);
+    await cross(page, "Notes").click();
+    await expect(dialog(page)).toContainText("Remove this browser project?");
+    await press(page, "Cancel");
+    await expect(dialog(page)).toHaveCount(0);
+    await expect(page.locator("#phrase")).toBeFocused();
+    await cross(page, "Notes").click();
+    await press(page, "Remove");
+    await expect(pickerEntry(page, "Notes")).toHaveCount(0);
+    await expect(crosses(page)).toHaveCount(0);
+    await pickerEntry(page, "Scratch").click();
+    await waitForProject(page);
+});
+
+test.describe("on a touch screen", () => {
+    test.use({ hasTouch: true, isMobile: true });
+
+    test("every x is shown, and a tap on one removes its entry", async ({ page }) => {
+        await withRecent(page, "One", "Two");
+        expect(await page.evaluate(() => matchMedia("(hover: none)").matches)).toBe(true);
+        for (const button of await crosses(page).all()) {
+            await expect(button).not.toHaveCSS("opacity", "0");
+        }
+        await cross(page, "Two").tap();
+        await expect(crosses(page)).toHaveCount(1);
+        await expect(cross(page, "One")).toHaveCount(1);
+    });
 });
