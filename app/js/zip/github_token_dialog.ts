@@ -3,14 +3,15 @@
  * that the dialogs share, and the commands "GitHub:Set Token" and
  * "GitHub:Forget Token".
  *
- * What is typed goes from the field to `github_token.ts` and nowhere else. The
- * field is emptied as soon as it has been read, and whenever its dialog step
- * ends. It is never shown, logged or put into a sentence.
+ * What is typed goes to `github_token.ts` and nowhere else. The field itself
+ * never has it: it holds a dot for each character (`dotted_field.ts`). What was
+ * typed is dropped as soon as it has been handed over, and whenever its dialog
+ * step ends. It is never shown, logged or put into a sentence.
  */
 import { button, element } from "../lib/modal.ts";
 import { showNotice } from "../lib/notices.js";
+import { dottedField } from "./dotted_field.ts";
 import { forgetToken, hasToken, setToken } from "./github_token.ts";
-import { hideTyped } from "./hidden_field.ts";
 import { WorkDialog } from "./work_dialog.ts";
 
 const NOTICE = "github:token";
@@ -28,39 +29,31 @@ export interface TokenField {
     /** The label, the field and what is said beside it */
     readonly parts: Node[];
     readonly input: HTMLInputElement;
-    /** Reads the field, empties it, and holds the token. Returns why not, or null */
+    /** Empties the field, and holds the token that was typed. Returns why not, or null */
     take(): string | null;
     empty(): void;
 }
 
 /**
- * The field for a token. Its text is hidden as it is typed, and no browser is asked to remember it.
+ * The field for a token. It shows a dot for each character and has nothing else in it, so there is no token in it for
+ * a browser to save, or to fill in later for another repository.
  *
- * It is not a password field (`hidden_field.ts`), so that with the field for the repository beside it a browser does
- * not see a login, offer to save the token, and fill it in later for another repository. For the same reason nothing
- * of the field says "token", "password" or "user" but the label that the user reads: it has no name, neither field of
- * the dialog is to be completed, and they are in no `<form>`.
+ * Nor is a browser to take the dialog for a login and offer to save the dots: it is not a password field, nothing of
+ * it says "token", "password" or "user" but the label that the user reads, it has no name, neither field of the dialog
+ * is to be completed, and they are in no `<form>`.
  */
 export function tokenField(): TokenField {
     const input = element("input", {
-        id: "zip-hidden-text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
+        id: "zip-hidden-text", type: "text", autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false",
         // Password managers that go by these leave the field alone
         "data-1p-ignore": "", "data-lpignore": "true", "data-bwignore": "", "data-form-type": "other",
         "aria-describedby": "zip-hidden-hint zip-problem"
     });
-    hideTyped(input);
-    const empty = () => {
-        input.value = "";
-    };
+    const { take, empty } = dottedField(input, setToken);
     return {
         parts: [element("label", { for: "zip-hidden-text" }, "Token"), input,
             element("div", { id: "zip-hidden-hint" }, ...TOKEN_ABOUT.map((text) => element("p", { class: "muted" }, text)))],
-        input, empty,
-        take() {
-            const typed = input.value;
-            empty();
-            return setToken(typed);
-        }
+        input, take, empty
     };
 }
 

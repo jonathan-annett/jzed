@@ -333,8 +333,8 @@ test("a private repository opens with a token: every request goes to api.github.
     expect(github.asked).toEqual([]);
 
     await tokenField(page).fill(CANARY);
-    // While it is typed it is in the field, hidden, and nowhere else in the page
-    expect((await everywhere(page)).page).not.toContain(START);
+    // Before it is taken, too, it is nowhere in the page, and not in the field
+    await expectNoToken(page, context, "with a token typed");
     await page.keyboard.press("Enter");
     await acknowledge(page);
     await expect(indicator(page)).toHaveText("Browser project");
@@ -404,27 +404,19 @@ test("a private repository opens with a token: every request goes to api.github.
     expect(said.join("\n")).not.toContain(CANARY);
 });
 
-/** What the page says about the field for the token, with `typed` in it */
+const DOT = "\u2022";
+const dots = (count: number) => DOT.repeat(count);
+
+/** What the page says about the field for the token, after `typed` went into it */
 const lookAtField = (page: Page, typed: string) => tokenField(page).evaluate((input: HTMLInputElement, typed) => {
-    const root = input.getRootNode() as ShadowRoot;
-    const dialog = root.querySelector("dialog")!;
-    const others = [...dialog.querySelectorAll("*")].filter((el) => el !== input);
     const everywhere = (start: ParentNode): Element[] => [...start.querySelectorAll("*")].flatMap((el) => [el, ...el.shadowRoot ? everywhere(el.shadowRoot) : []]);
     const all = everywhere(document);
-    const hidden = () => getComputedStyle(input).getPropertyValue("-webkit-text-security");
-    const withSheets = hidden();
-    // Also with every style sheet switched off, as while a security question is shown
-    const sheets = [...document.styleSheets, ...root.adoptedStyleSheets];
-    const before = sheets.map((sheet) => sheet.disabled);
-    sheets.forEach((sheet) => sheet.disabled = true);
-    const withoutSheets = hidden();
-    sheets.forEach((sheet, index) => sheet.disabled = before[index]!);
+    const dialog = (input.getRootNode() as ShadowRoot).querySelector("dialog")!;
     return {
-        supported: CSS.supports("-webkit-text-security", "disc"),
         type: input.type,
-        typeAttribute: input.getAttribute("type"),
-        withSheets, withoutSheets,
         value: input.value,
+        // A browser takes a text field that hides its text by style for a password field
+        hidesByStyle: getComputedStyle(input).getPropertyValue("-webkit-text-security"),
         // What a browser or a password manager goes by to see a login
         telling: [...input.attributes].filter(({ name, value }) => /pass|token|user|login/i.test(name + " " + value)).map(({ name }) => name),
         name: input.getAttribute("name"),
@@ -433,29 +425,68 @@ const lookAtField = (page: Page, typed: string) => tokenField(page).evaluate((in
         passwordFields: all.filter((el) => el instanceof HTMLInputElement && el.type === "password").length,
         completion: [...dialog.querySelectorAll("input:not([type=checkbox])")].map((el) => el.getAttribute("autocomplete")),
         hints: ["spellcheck", "autocapitalize", "autocorrect", "data-1p-ignore", "data-lpignore", "data-bwignore", "data-form-type"].map((name) => input.getAttribute(name)),
-        // Nothing but the field has what was typed: no text, no attribute, no other field
+        // Nothing has what was typed: no text, no attribute, no field
         inText: all.filter((el) => (el.textContent ?? "").includes(typed)).length + ((document.body.innerText + dialog.innerText).includes(typed) ? 1 : 0),
         inAttributes: all.filter((el) => [...el.attributes].some(({ value }) => value.includes(typed))).length,
-        inOtherFields: others.filter((el) => "value" in el && String((el as HTMLInputElement).value).includes(typed)).length,
+        inFields: all.filter((el) => "value" in el && String(el.value).includes(typed)).length,
         title: document.title.includes(typed), address: location.href.includes(typed)
     };
 }, typed);
 
-test("the field for the token hides what is typed by style, and is nothing that a browser takes for the password of a login", async ({ page }) => {
-    const expected = {
-        supported: true, type: "text", typeAttribute: "text", withSheets: "disc", withoutSheets: "disc", value: CANARY,
-        telling: [], name: null, inForm: false, forms: 0, passwordFields: 0,
-        hints: ["false", "off", "off", "", "true", "", "other"],
-        inText: 0, inAttributes: 0, inOtherFields: 0, title: false, address: false
+/** From now on notes what the field has in it: at every event of typing, before anything else sees the event, and whenever the page is drawn */
+const watchField = (page: Page) => tokenField(page).evaluate((input: HTMLInputElement) => {
+    const seen = new Set<string>();
+    const note = () => {
+        seen.add(input.value);
     };
-    // In the dialog that opens a repository: the field for its name is beside it
-    await openPicker(page);
+    for (const type of ["keydown", "keypress", "beforeinput", "input", "keyup", "paste", "select"]) {
+        window.addEventListener(type, note, true);
+    }
+    const drawn = () => {
+        note();
+        requestAnimationFrame(drawn);
+    };
+    drawn();
+    (window as unknown as { fieldHad: Set<string> }).fieldHad = seen;
+});
+/** All that was noted and is not dots only */
+const otherThanDots = (page: Page) => page.evaluate((dot) =>
+    [...(window as unknown as { fieldHad: Set<string> }).fieldHad].filter((value) => value.replaceAll(dot, "") !== ""), DOT);
+
+const copied = (page: Page) => page.evaluate(() => navigator.clipboard.readText());
+const putOnClipboard = (page: Page, text: string) => page.evaluate((text) => navigator.clipboard.writeText(text), text);
+
+/** Opens the repository with what is in the field: GitHub, as played, gets exactly the made-up token */
+async function opensWithCanary(page: Page, github: Github) {
+    await page.keyboard.press("Enter");
+    await acknowledge(page);
+    expect(github.gets.map(({ headers }) => headers.authorization)).toEqual(Array.from({ length: 3 + SITE.length }, () => "Bearer " + CANARY));
+}
+
+/** On the picker: the dialog with the field for the token, and the keyboard in it */
+async function openField(page: Page) {
     await pickerEntry(page, "GitHub Repository").click();
     await field(page).fill(`${OWNER}/${REPO}`);
     await box(page).check();
-    await tokenField(page).pressSequentially(CANARY.slice(0, 12));
-    await tokenField(page).fill(CANARY);
+    await tokenField(page).focus();
+}
+
+test("the field for the token has a dot for each character that is typed or pasted, and what was typed is nowhere in the page", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    const expected = {
+        type: "text", value: dots(CANARY.length), hidesByStyle: "none", telling: [], name: null, inForm: false, forms: 0, passwordFields: 0,
+        hints: ["false", "off", "off", "", "true", "", "other"],
+        inText: 0, inAttributes: 0, inFields: 0, title: false, address: false
+    };
+    // In the dialog that opens a repository: the field for its name is beside it
+    await openPicker(page);
+    await openField(page);
+    await watchField(page);
+    await page.keyboard.type(CANARY);
     expect(await lookAtField(page, CANARY)).toEqual({ ...expected, completion: ["off", "off"] });
+    expect(await lookAtField(page, START)).toEqual({ ...expected, completion: ["off", "off"] });
+    // Not for a moment either
+    expect(await otherThanDots(page)).toEqual([]);
     // The field for the repository is not to be completed either, and is an ordinary text field
     expect(await field(page).evaluate((input: HTMLInputElement) => [input.type, input.autocomplete, input.name, input.form])).toEqual(["text", "off", "", null]);
     await press(page, "Cancel");
@@ -463,12 +494,193 @@ test("the field for the token hides what is typed by style, and is nothing that 
 
     // And in the dialog of GitHub:Set Token
     await openProject(page, "scratch:");
+    await putOnClipboard(page, CANARY + "\n");
     await runCommand(page, SET);
     await expect(tokenField(page)).toBeFocused();
-    await page.keyboard.insertText(CANARY);
+    await watchField(page);
+    await page.keyboard.press("ControlOrMeta+v");
+    // The line break at the end is no character of it, as in any field of one line
+    await expect(tokenField(page)).toHaveValue(dots(CANARY.length));
     expect(await lookAtField(page, CANARY)).toEqual({ ...expected, completion: ["off"] });
-    await press(page, "Cancel");
+    expect(await lookAtField(page, START)).toEqual({ ...expected, completion: ["off"] });
+    expect(await otherThanDots(page)).toEqual([]);
+    await expectNoToken(page, context, "with a token pasted");
+
+    // For a screen reader it is a field for text with a name and a description, and has dots in it
+    await expect(dialog(page).getByRole("textbox", { name: "Token", exact: true })).toBeFocused();
+    await expect(tokenField(page)).toHaveAccessibleDescription(/^Paste a fine-grained personal access token of GitHub/);
+    expect(await dialog(page).ariaSnapshot()).not.toContain(START);
+    // The dialog takes what was pasted
+    await page.keyboard.press("Enter");
     await expect(dialog(page)).toHaveCount(0);
+    await expect(notices(page)).toContainText("A GitHub token is held in this tab");
+    await putOnClipboard(page, "");
+});
+
+test("what is typed for the token can be corrected, by the keyboard and by a paste, and what is sent is what was meant", async ({ page, context, github }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    github.servePrivate(SITE);
+    await openPicker(page);
+    await openField(page);
+    await watchField(page);
+    const has = (count: number) => expect(tokenField(page)).toHaveValue(dots(count));
+    // All of it at once, and a word
+    await page.keyboard.type("wrong");
+    await has(5);
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Delete");
+    await has(0);
+    // What was taken away does not come back: the field remembers no steps
+    await page.keyboard.press("ControlOrMeta+z");
+    await has(0);
+    await page.keyboard.press("Enter");
+    await expect(problem(page)).toContainText("Paste the token.");
+
+    // As many characters as were selected: the caret is after them, and nothing is selected any more
+    await page.keyboard.type("ab");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.keyboard.type("cd");
+    await has(3);
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.press("Backspace");
+    await has(0);
+
+    // One character too many at each end, one in the middle, and one that is missing
+    const at = 30;
+    await page.keyboard.type("x" + CANARY.slice(0, at) + "y" + CANARY.slice(at, -2) + "z");
+    await has(CANARY.length + 1);
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type(CANARY.slice(-2));
+    await page.keyboard.press("Home");
+    await page.keyboard.press("Delete");
+    for (let step = 0; step < at; step++) {
+        await page.keyboard.press("ArrowRight");
+    }
+    await page.keyboard.press("Delete");
+    await has(CANARY.length);
+    await page.keyboard.press("Backspace");
+    await page.keyboard.type(CANARY[at - 1]!);
+    await has(CANARY.length);
+
+    // A paste takes the place of what is selected, and the caret is after it
+    await putOnClipboard(page, CANARY.slice(3, 8));
+    await page.keyboard.press("Home");
+    for (let step = 0; step < 4; step++) {
+        await page.keyboard.press("ArrowRight");
+    }
+    await page.keyboard.press("Shift+ArrowRight");
+    await page.keyboard.press("Shift+ArrowRight");
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("ArrowLeft");
+    for (let step = 0; step < 3; step++) {
+        await page.keyboard.press("Shift+ArrowRight");
+    }
+    await has(CANARY.length - 2);
+    await page.keyboard.press("ControlOrMeta+v");
+    await has(CANARY.length);
+    expect(await tokenField(page).evaluate((input: HTMLInputElement) => [input.selectionStart, input.selectionEnd])).toEqual([8, 8]);
+    expect(await otherThanDots(page)).toEqual([]);
+    await opensWithCanary(page, github);
+});
+
+test("nothing of a typed token can be copied, cut or dragged out of its field, and text can be dropped into it", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await openPicker(page);
+    await openField(page);
+    await putOnClipboard(page, "from before");
+    await page.keyboard.type(CANARY);
+    // That the browser was asked: nothing in the page has taken the keys
+    await page.evaluate(() => {
+        const asked: string[] = [];
+        for (const type of ["copy", "cut", "dragstart"]) {
+            window.addEventListener(type, () => asked.push(type), true);
+        }
+        (window as unknown as { asked: string[] }).asked = asked;
+    });
+    for (const key of ["ControlOrMeta+c", "ControlOrMeta+x"]) {
+        await page.keyboard.press("ControlOrMeta+a");
+        await page.keyboard.press(key);
+        expect(await copied(page), key).toBe("from before");
+        await expect(tokenField(page)).toHaveValue(dots(CANARY.length));
+    }
+    await page.keyboard.press("ControlOrMeta+a");
+    await tokenField(page).dragTo(field(page), { sourcePosition: { x: 20, y: 12 } });
+    await expect(field(page)).toHaveValue(`${OWNER}/${REPO}`);
+    await expect(tokenField(page)).toHaveValue(dots(CANARY.length));
+    expect(await page.evaluate(() => (window as unknown as { asked: string[] }).asked)).toEqual(["copy", "cut", "dragstart"]);
+
+    // Dropped text becomes dots as well
+    await tokenField(page).fill("");
+    await watchField(page);
+    await field(page).selectText();
+    await field(page).dragTo(tokenField(page), { sourcePosition: { x: 20, y: 12 } });
+    await expect(tokenField(page)).toHaveValue(dots(`${OWNER}/${REPO}`.length));
+    expect(await otherThanDots(page)).toEqual([]);
+});
+
+test("what an input method composes in the field for the token is dots before the page is drawn, and is sent as it was meant", async ({ page, context, github }) => {
+    github.servePrivate(SITE);
+    await openPicker(page);
+    await openField(page);
+    await page.keyboard.type(CANARY.slice(0, 20) + CANARY.slice(24));
+    await page.keyboard.press("Home");
+    for (let step = 0; step < 20; step++) {
+        await page.keyboard.press("ArrowRight");
+    }
+    // Such text cannot be stopped: it is taken out again in the event that tells of it. Here it is looked for after that event
+    await tokenField(page).evaluate((input: HTMLInputElement) => {
+        const seen = new Set<string>();
+        const note = () => {
+            seen.add(input.value);
+        };
+        window.addEventListener("input", note);
+        const drawn = () => {
+            note();
+            requestAnimationFrame(drawn);
+        };
+        drawn();
+        (window as unknown as { fieldHad: Set<string> }).fieldHad = seen;
+    });
+    const keyboard = await context.newCDPSession(page);
+    const part = CANARY.slice(20, 24);
+    // As an input method that sends all of its text again with each letter
+    for (let length = 1; length <= part.length; length++) {
+        await keyboard.send("Input.imeSetComposition", { text: part.slice(0, length), selectionStart: length, selectionEnd: length });
+        await expect(tokenField(page)).toHaveValue(dots(CANARY.length - 4 + length));
+    }
+    await keyboard.send("Input.insertText", { text: part });
+    await expect(tokenField(page)).toHaveValue(dots(CANARY.length));
+    expect(await otherThanDots(page)).toEqual([]);
+    await opensWithCanary(page, github);
+});
+
+test("a token that was typed and not taken is gone with its dots", async ({ page, github }) => {
+    await openPicker(page);
+    await openField(page);
+    const nothingIn = async () => {
+        await expect(tokenField(page)).toHaveValue("");
+        await tokenField(page).focus();
+        await page.keyboard.press("Enter");
+        await expect(problem(page)).toContainText("Paste the token.");
+    };
+    // The box unticked
+    await page.keyboard.type(CANARY);
+    await box(page).uncheck();
+    await box(page).check();
+    await nothingIn();
+    // Refused: nothing of it is left to be sent with the next one
+    await page.keyboard.type(CANARY.slice(0, 25));
+    await page.keyboard.press("Enter");
+    await expect(problem(page)).toContainText("This is not a whole fine-grained token");
+    await expect(tokenField(page)).toBeFocused();
+    await nothingIn();
+    // The dialog cancelled, with the key that does so
+    await page.keyboard.type(CANARY);
+    await page.keyboard.press("Escape");
+    await expect(dialog(page)).toHaveCount(0);
+    await openField(page);
+    await nothingIn();
+    expect(github.asked).toEqual([]);
 });
 
 test("a public repository that is opened while a token is held is asked for without the token", async ({ page, context, github }) => {
