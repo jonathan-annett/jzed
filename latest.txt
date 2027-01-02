@@ -1,6 +1,6 @@
-commit 94a6cde3b1584617086b62ce9b574841957bdcc9
-run https://github.com/jonathan-annett/jzed/actions/runs/53215488687 attempt 1
-finished 2027-01-01T23:46:27Z
+commit 611bbe3864a5739bec40de85d4562b93056b77e8
+run https://github.com/jonathan-annett/jzed/actions/runs/53224558161 attempt 1
+finished 2027-01-02T01:10:38Z
 mode: full (the whole suite was asked for)
 specs: 
 checks: success
@@ -10,131 +10,128 @@ publish: skipped
 published: 
 
 == summary-0-checks.txt
- ✓ unit/session_random.test.ts (2 tests) 6579ms
-   ✓ 300 rounds with LF 4070ms
-   ✓ 300 rounds with CRLF 2507ms
+
+ ✓ unit/static.test.ts (1 test) 5ms
+ ✓ unit/zedb.test.ts (1 test) 3ms
 
  Test Files  73 passed (73)
       Tests  1236 passed (1236)
-   Start at  23:21:21
-   Duration  27.87s (tests 90%, import 6%, transform 4%)
+   Start at  00:43:06
+   Duration  24.61s (tests 90%, import 6%, transform 3%)
 
-    Isolate  73 workers spawned · ~122ms startup each (spawn + environment, per file)
-             at least ~2.84s faster with isolate: false — reuses workers across files instead of one per file
+    Isolate  73 workers spawned · ~108ms startup each (spawn + environment, per file)
+             at least ~2.53s faster with isolate: false — reuses workers across files instead of one per file
 
 
 == summary-1.txt
-  ✘   85 [dev] › tests/command_box.spec.ts:379:1 › a click is not lost when a shorter list is drawn before the button is let go (6.0s)
+  ✘  216 [dev] › tests/handlers.spec.ts:114:1 › findings stay, and nothing is run again, through a configuration load (15.0s)
   1 failed
   3 skipped
-  370 passed (18.7m)
+  370 passed (19.6m)
 ----
-  1) [dev] › tests/command_box.spec.ts:379:1 › a click is not lost when a shorter list is drawn before the button is let go 
+  1) [dev] › tests/handlers.spec.ts:114:1 › findings stay, and nothing is run again, through a configuration load 
 
-    Error: expect(locator).toHaveCount(expected) failed
+    Error: expect(received).toEqual(expected) // deep equality
 
-    Locator:  locator('#results .ace_line')
-    Expected: 1
-    Received: 9
-    Timeout:  5000ms
+    - Expected  - 1
+    + Received  + 4
 
-    Call log:
-      - Expect "toHaveCount" locator('#results .ace_line') with timeout 5000ms
-      - waiting for locator('#results .ace_line')
-        14 × locator resolved to 9 elements
-           - unexpected value "9"
+    - Object {}
+    + Object {
+    +   "configfs!/default/command/regex_indexer.js /d.py": 1,
+    +   "follow-complete/index.js /d.py": 1,
+    + }
 
+      124 |     await reloadConfig(page);
+      125 |     await page.waitForTimeout(4000);
+    > 126 |     expect(await takeRuns(page)).toEqual({});
+          |                                  ^
+      127 |     expect(await findings()).toContain("Parse error");
+      128 |
+      129 |     // A preference can change what a check finds
+        at /home/runner/work/jzed/jzed/tests/handlers.spec.ts:126:34
 
-      385 |     await page.mouse.down();
-      386 |     await draw(page);
-    > 387 |     await expect(page.locator("#results .ace_line")).toHaveCount(1);
-          |                                                      ^
-      388 |     await page.mouse.up();
-      389 |     await expect(box(page)).toHaveCount(0);
-      390 |     await expect.poll(() => ran(page)).toEqual(["Select:All"]);
-        at /home/runner/work/jzed/jzed/tests/command_box.spec.ts:387:54
-
-    Error Context: test-results/command_box-a-click-is-not-fe205-before-the-button-is-let-go-dev/error-context.md
+    Error Context: test-results/handlers-findings-stay-and-ea4f1-hrough-a-configuration-load-dev/error-context.md
 
   1 failed
-    [dev] › tests/command_box.spec.ts:379:1 › a click is not lost when a shorter list is drawn before the button is let go 
+    [dev] › tests/handlers.spec.ts:114:1 › findings stay, and nothing is run again, through a configuration load 
   3 skipped
-  370 passed (18.7m)
+  370 passed (19.6m)
 ---- end of log
-      385 |     await page.mouse.down();
-      386 |     await draw(page);
-    > 387 |     await expect(page.locator("#results .ace_line")).toHaveCount(1);
-          |                                                      ^
-      388 |     await page.mouse.up();
-      389 |     await expect(box(page)).toHaveCount(0);
-      390 |     await expect.poll(() => ran(page)).toEqual(["Select:All"]);
-        at /home/runner/work/jzed/jzed/tests/command_box.spec.ts:387:54
+      124 |     await reloadConfig(page);
+      125 |     await page.waitForTimeout(4000);
+    > 126 |     expect(await takeRuns(page)).toEqual({});
+          |                                  ^
+      127 |     expect(await findings()).toContain("Parse error");
+      128 |
+      129 |     // A preference can change what a check finds
+        at /home/runner/work/jzed/jzed/tests/handlers.spec.ts:126:34
 
-    Error Context: test-results/command_box-a-click-is-not-fe205-before-the-button-is-let-go-dev/error-context.md
+    Error Context: test-results/handlers-findings-stay-and-ea4f1-hrough-a-configuration-load-dev/error-context.md
 
   1 failed
-    [dev] › tests/command_box.spec.ts:379:1 › a click is not lost when a shorter list is drawn before the button is let go 
+    [dev] › tests/handlers.spec.ts:114:1 › findings stay, and nothing is run again, through a configuration load 
   3 skipped
-  370 passed (18.7m)
+  370 passed (19.6m)
 
 == summary-2.txt
   8 skipped
-  346 passed (25.0m)
+  346 passed (27.4m)
 ----
 ---- end of log
-  ✓  343 [built] › tests/command_box.spec.ts:379:1 › a click is not lost when a shorter list is drawn before the button is let go (711ms)
-  ✓  344 [built] › tests/command_box.spec.ts:393:1 › a click on a command that the next list does not have runs that command (850ms)
-  ✓  345 [built] › tests/command_box.spec.ts:406:1 › a button that is let go outside the list chooses nothing (915ms)
-  ✓  346 [built] › tests/command_box.spec.ts:419:1 › Enter waits for the list of files for what was typed (1.1s)
-  ✓  347 [built] › tests/command_box.spec.ts:433:1 › an Enter that waits for its list is given up when the text changes or the bar is closed (1.2s)
-  ✓  348 [built] › tests/command_box.spec.ts:455:1 › a click opens the file that was pressed when the list changes before the button is let go (1.1s)
-  ✓  349 [built] › tests/command_box.spec.ts:470:1 › a click opens the file that is seen while the list for the text is awaited (989ms)
-  ✓  350 [built] › tests/command_box.spec.ts:480:1 › text that comes without a key renews the list, and Enter runs what it says (886ms)
-  ✓  351 [built] › tests/command_box.spec.ts:490:1 › text that is cut and pasted with the keys renews the list (891ms)
-  ✓  352 [built] › tests/command_box.spec.ts:504:1 › the list follows text that is being composed, and the Enter that ends the composing chooses nothing (895ms)
-  ✓  353 [built] › tests/command_box.spec.ts:524:1 › the ordinary ways to choose: Enter, arrows, Tab and Shift-Tab, a click (1.4s)
-  ✓  354 [built] › tests/command_box.spec.ts:565:1 › Tab completes a part of a path, Backspace takes one away, and Enter opens the file (866ms)
+  ✓  343 [built] › tests/command_box.spec.ts:381:1 › a click is not lost when a shorter list is drawn before the button is let go (935ms)
+  ✓  344 [built] › tests/command_box.spec.ts:395:1 › a click on a command that the next list does not have runs that command (945ms)
+  ✓  345 [built] › tests/command_box.spec.ts:409:1 › a button that is let go outside the list chooses nothing (995ms)
+  ✓  346 [built] › tests/command_box.spec.ts:422:1 › Enter waits for the list of files for what was typed (1.1s)
+  ✓  347 [built] › tests/command_box.spec.ts:436:1 › an Enter that waits for its list is given up when the text changes or the bar is closed (1.4s)
+  ✓  348 [built] › tests/command_box.spec.ts:458:1 › a click opens the file that was pressed when the list changes before the button is let go (1.1s)
+  ✓  349 [built] › tests/command_box.spec.ts:475:1 › a click opens the file that is seen while the list for the text is awaited (1.1s)
+  ✓  350 [built] › tests/command_box.spec.ts:485:1 › text that comes without a key renews the list, and Enter runs what it says (998ms)
+  ✓  351 [built] › tests/command_box.spec.ts:495:1 › text that is cut and pasted with the keys renews the list (1.0s)
+  ✓  352 [built] › tests/command_box.spec.ts:509:1 › the list follows text that is being composed, and the Enter that ends the composing chooses nothing (900ms)
+  ✓  353 [built] › tests/command_box.spec.ts:529:1 › the ordinary ways to choose: Enter, arrows, Tab and Shift-Tab, a click (1.4s)
+  ✓  354 [built] › tests/command_box.spec.ts:570:1 › Tab completes a part of a path, Backspace takes one away, and Enter opens the file (952ms)
 
   8 skipped
-  346 passed (25.0m)
+  346 passed (27.4m)
 
 == summary-3.txt
   1 skipped
-  363 passed (15.4m)
+  363 passed (15.9m)
 ----
 ---- end of log
-  ✓  353 [built] › tests/shared_hosting.spec.ts:552:1 › unpair all devices: the guest is out, the folder goes on being shared, and a document stays bound (5.0s)
+  ✓  353 [built] › tests/shared_hosting.spec.ts:552:1 › unpair all devices: the guest is out, the folder goes on being shared, and a document stays bound (5.3s)
   ✓  354 [built] › tests/shared_hosting.spec.ts:575:1 › end for good: the guest's copy goes, the files stay, and nothing is left of the session (3.5s)
-  ✓  355 [built] › tests/shared_hosting.spec.ts:595:1 › a text that is not on the disk: the bar says so, ending asks again, and the document keeps it (11.8s)
-  ✓  356 [built] › tests/shared_hosting.spec.ts:628:1 › closing the tab: what is typed reaches the disk or is offered again (2.0s)
-  ✓  357 [built] › tests/shared_hosting.spec.ts:651:1 › turning the preference off stops sharing (1.6s)
-  ✓  358 [built] › tests/shared_hosting.spec.ts:660:1 › a shared folder is in the list of sessions, also with the preference off, and can be forgotten there (5.4s)
-  ✓  359 [built] › tests/shared_hosting.spec.ts:691:1 › a guest's name is text, in the bar's dialog and at the cursor (2.8s)
-  ✓  360 [built] › tests/shared_hosting.spec.ts:708:1 › the dialogs fit 360 pixels and follow the theme (4.7s)
-  ✓  361 [built] › tests/shared_hosting.spec.ts:750:1 › no extension can open, answer or restyle the dialog (2.5s)
-  ✓  362 [built] › tests/shared_hosting.spec.ts:785:1 › a guest's other line breaks reach an open file of the host and its disk as they are (4.0s)
-  ✓  363 [built] › tests/shared_hosting.spec.ts:799:1 › nothing that is typed is lost while sharing begins, stops, begins again and changes its session (8.8s)
+  ✓  355 [built] › tests/shared_hosting.spec.ts:595:1 › a text that is not on the disk: the bar says so, ending asks again, and the document keeps it (11.9s)
+  ✓  356 [built] › tests/shared_hosting.spec.ts:628:1 › closing the tab: what is typed reaches the disk or is offered again (2.4s)
+  ✓  357 [built] › tests/shared_hosting.spec.ts:651:1 › turning the preference off stops sharing (1.7s)
+  ✓  358 [built] › tests/shared_hosting.spec.ts:660:1 › a shared folder is in the list of sessions, also with the preference off, and can be forgotten there (5.5s)
+  ✓  359 [built] › tests/shared_hosting.spec.ts:691:1 › a guest's name is text, in the bar's dialog and at the cursor (2.9s)
+  ✓  360 [built] › tests/shared_hosting.spec.ts:708:1 › the dialogs fit 360 pixels and follow the theme (4.8s)
+  ✓  361 [built] › tests/shared_hosting.spec.ts:750:1 › no extension can open, answer or restyle the dialog (2.6s)
+  ✓  362 [built] › tests/shared_hosting.spec.ts:785:1 › a guest's other line breaks reach an open file of the host and its disk as they are (4.3s)
+  ✓  363 [built] › tests/shared_hosting.spec.ts:799:1 › nothing that is typed is lost while sharing begins, stops, begins again and changes its session (9.0s)
   ✓  364 [built] › tests/shared_hosting.spec.ts:844:1 › while a folder is shared, a file is not deleted or renamed; afterwards it can be (3.0s)
 
   1 skipped
-  363 passed (15.4m)
+  363 passed (15.9m)
 
 == summary-4.txt
   1 skipped
   359 passed (21.2m)
 ----
 ---- end of log
-  ✓  349 [partitioned] › tests/serve.spec.ts:201:1 › the site cannot be opened before the worker answers for the host (594ms)
-  ✓  350 [partitioned] › tests/serve.spec.ts:228:1 › pressing Open site right after the worker is gone waits for a new one (457ms)
-  ✓  351 [partitioned] › tests/serve.spec.ts:237:1 › an address that was never served says so, and does not load itself again (978ms)
+  ✓  349 [partitioned] › tests/serve.spec.ts:201:1 › the site cannot be opened before the worker answers for the host (601ms)
+  ✓  350 [partitioned] › tests/serve.spec.ts:228:1 › pressing Open site right after the worker is gone waits for a new one (438ms)
+  ✓  351 [partitioned] › tests/serve.spec.ts:237:1 › an address that was never served says so, and does not load itself again (983ms)
   ✓  352 [partitioned] › tests/serve.spec.ts:259:1 › without the editor there is a page that says so, and Start connects again (11.5s)
-  ✓  353 [partitioned] › tests/serve.spec.ts:293:1 › Stop ends the server from either side, and the project's paths stay in the browser (781ms)
-  ✓  354 [partitioned] › tests/serve.spec.ts:308:1 › two projects at once keep their files and storage apart (745ms)
-  ✓  355 [partitioned] › tests/serve.spec.ts:325:1 › one project open in two editors has two server tabs, and either will do (620ms)
-  ✓  356 [partitioned] › tests/serve.spec.ts:339:1 › a frame on another site is not served, as it has a worker of its own or none (508ms)
-  ✓  357 [partitioned] › tests/serve.spec.ts:356:1 › a served page can neither replace the worker nor reach the editor (442ms)
-  ✓  358 [partitioned] › tests/serve_popup.spec.ts:41:1 › the server tab may open from a key, the menu, the command box and the question (7.9s)
-  ✓  359 [partitioned] › tests/serve_popup.spec.ts:75:1 › where the server tab is blocked, a notice says so and has a button that opens it (6.9s)
+  ✓  353 [partitioned] › tests/serve.spec.ts:293:1 › Stop ends the server from either side, and the project's paths stay in the browser (737ms)
+  ✓  354 [partitioned] › tests/serve.spec.ts:308:1 › two projects at once keep their files and storage apart (699ms)
+  ✓  355 [partitioned] › tests/serve.spec.ts:325:1 › one project open in two editors has two server tabs, and either will do (653ms)
+  ✓  356 [partitioned] › tests/serve.spec.ts:339:1 › a frame on another site is not served, as it has a worker of its own or none (529ms)
+  ✓  357 [partitioned] › tests/serve.spec.ts:356:1 › a served page can neither replace the worker nor reach the editor (492ms)
+  ✓  358 [partitioned] › tests/serve_popup.spec.ts:41:1 › the server tab may open from a key, the menu, the command box and the question (7.8s)
+  ✓  359 [partitioned] › tests/serve_popup.spec.ts:75:1 › where the server tab is blocked, a notice says so and has a button that opens it (6.8s)
   ✓  360 [partitioned] › tests/serve_popup.spec.ts:85:1 › the server tab opens at once, however long the rest takes to load (7.0s)
 
   1 skipped
