@@ -57,6 +57,7 @@ After 2.0.0 (30 December 2026, no new version number)
 * The first right click in the file tree no longer waits for the menu to be loaded: its code is fetched as soon as the tree is shown.
 * The file name over the editor could be drawn on top of "No file" when the project was last closed with a preview beside the file. Each name now has its own place from the start.
 * A dialog opened with the mouse did not show which button has the keyboard (the one that `Enter` and `Space` press). The ring is now drawn however the dialog was opened.
+* Loading the configuration could give another result with the same files, depending on which of them was read first: open files could then be indexed again for nothing. The files are now always merged in the same order: what ships with the editor first, in the order in which it is named, then what was added, so that an added package adds to a shipped setting but does not replace it.
 
 2.0.0 (30 December 2026): jZed, the revival
 -------------------------------------------

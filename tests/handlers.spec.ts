@@ -4,7 +4,7 @@
  */
 import type { Page } from "@playwright/test";
 import { test, expect, openProject, waitForProject, gotoFile, activeSession, waitForSave } from "./fixtures";
-import { reloadConfig, writeUserConfig } from "./extension";
+import { reloadConfig, writeFile, writeUserConfig } from "./extension";
 
 interface Run {
     script: string;
@@ -131,4 +131,81 @@ test("findings stay, and nothing is run again, through a configuration load", as
     await expect.poll(() => page.evaluate(() => window.sandboxRuns.map((run) => run.script)))
         .toContain("python-mode/check.js");
     await expect.poll(findings).toContain("Parse error");
+});
+
+/**
+ * Loads the configuration, with the answer for the file `late` held back until
+ * the one for `early` has been dealt with. Both are paths in the configuration
+ */
+function loadInOrder(page: Page, early: string, late: string) {
+    return page.evaluate(async ([early, late]) => {
+        const config = window.zed!.getService("config");
+        const configfs = window.zed!.getService("configfs");
+        const { readFile, readShipped } = configfs;
+        const arrived: string[] = [];
+        let earlyIsThere: () => void;
+        const waiting = new Promise<void>((resolve) => earlyIsThere = resolve);
+        const inOrder = (read: (path: string) => Promise<string>) => async (path: string) => {
+            const text = await read.call(configfs, path);
+            if (path === late) {
+                await waiting;
+            }
+            if (path === late || path === early) {
+                arrived.push(path);
+            }
+            if (path === early) {
+                // After everything that waits for this file alone
+                setTimeout(earlyIsThere);
+            }
+            return text;
+        };
+        // Files in browser storage are read by the one, shipped files by the other
+        configfs.readFile = inOrder(readFile);
+        configfs.readShipped = inOrder(readShipped);
+        try {
+            await config.loadConfiguration();
+        } finally {
+            Object.assign(configfs, { readFile, readShipped });
+        }
+        return {
+            arrived,
+            index: config.getModes().python.handlers.index as string[],
+            databases: Object.keys(config.getDatabases()),
+            previewDelay: config.getPreference("previewDelay") as number,
+            all: JSON.stringify(config.getConfiguration())
+        };
+    }, [early, late] as const);
+}
+
+test("a configuration load gives the same whichever of its files arrives first", async ({ page }) => {
+    await openProject(page, "scratch:");
+    for (const [one, other] of [
+        // Both add to what runs for the index of a Python file
+        ["/packages/gh/zedapp/python-mode/config.json", "/packages/gh/zedapp/follow-complete/config.json"],
+        // Both add to the layout of the project's database, which is made anew when that changes
+        ["/default/databases.json", "/packages/gh/zedapp/follow-complete/config.json"]
+    ] as const) {
+        const first = await loadInOrder(page, one, other);
+        const second = await loadInOrder(page, other, one);
+        expect(first.arrived).toEqual([one, other]);
+        expect(second.arrived).toEqual([other, one]);
+        expect(second.index).toEqual(first.index);
+        expect(second.databases).toEqual(first.databases);
+        expect(second.all === first.all, "the whole configuration is the same").toBe(true);
+    }
+});
+
+test("a package does not replace a shipped setting, also when its file arrives first", async ({ page }) => {
+    const added = "/packages/gh/some/one/config.json";
+    await openProject(page, "scratch:");
+    await writeFile(page, "configfs", added, `{ preferences: { previewDelay: 501 }, modes: { python: { handlers: { index: ["Tools:Beautify"] } } } }`);
+    await writeUserConfig(page, `{ imports: ["/default.json"], packages: ["gh:some/one"] }`);
+    const usual = await page.evaluate(() => JSON.stringify(window.zed!.getService("config").getConfiguration()));
+    for (const shipped of ["/default/preferences.json", "/packages/gh/zedapp/python-mode/config.json"]) {
+        const load = await loadInOrder(page, added, shipped);
+        expect(load.arrived).toEqual([added, shipped]);
+        expect(load.previewDelay).toBe(500);
+        expect(load.index).toEqual(["Tools:Index", "Tools:Follow:Index", "Tools:Beautify"]);
+        expect(load.all === usual, "the whole configuration is the same").toBe(true);
+    }
 });

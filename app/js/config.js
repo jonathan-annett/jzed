@@ -334,65 +334,105 @@ function plugin(options, imports, register) {
     }
 
     /**
-     * Recursively import "imports" into the `pendingConfiguration` variable.
-     * Mode names defined under /default.json are recorded in `shippedModes`.
+     * Merges `documents` ({json, shipped, origin}) into the
+     * `pendingConfiguration` variable and then what they import. Mode names
+     * defined under /default.json are recorded in `shippedModes`.
+     *
+     * The first value of a setting wins, and lists grow in the order of the
+     * merging, so that order must not depend on which file arrives first: the
+     * same files have to give the same configuration in every load. Files are
+     * read together, level by level, and merged in the order in which they
+     * are named: first all that ships with the editor, then what was added,
+     * which so adds to a shipped setting but does not replace it.
      */
-    function expandConfiguration(setts, importedPackages, shippedModes, shipped, origin) {
-        setts = _.extend({}, setts);
-        var imports = setts.imports;
-        delete setts.imports;
-        pendingConfiguration = superExtend(pendingConfiguration, setts);
-        if (shipped) {
-            _.each(setts.modes, function(mode, name) {
-                shippedModes[name] = true;
-            });
-        }
+    function expandConfiguration(documents, importedPackages, shippedModes, waiting) {
+        var reads = [];
+        documents.forEach(function(doc) {
+            var setts = _.extend({}, doc.json);
+            var imports = setts.imports;
+            delete setts.imports;
+            pendingConfiguration = superExtend(pendingConfiguration, setts);
+            if (doc.shipped) {
+                _.each(setts.modes, function(mode, name) {
+                    shippedModes[name] = true;
+                });
+            }
 
-        if (setts.packages && setts.packages.length > 0) {
-            _.each(setts.packages, function(uri) {
-                if (!importedPackages[uri]) {
-                    imports.push("/packages/" + uri.replace(/:/g, '/') + "/config.json");
-                    importedPackages[uri] = true;
-                }
-            });
-        }
+            if (setts.packages && setts.packages.length > 0) {
+                _.each(setts.packages, function(uri) {
+                    if (!importedPackages[uri]) {
+                        imports.push("/packages/" + uri.replace(/:/g, '/') + "/config.json");
+                        importedPackages[uri] = true;
+                    }
+                });
+            }
 
-        if (imports) {
-            return Promise.all(imports.map(function(imp) {
-                return readShared(imp).then(function(text) {
-                    var json;
-                    try {
-                        json = JSON5.parse(text);
-                    } catch (e) {
-                        console.error("In file", imp, e);
-                        return;
-                    }
-                    var from = originOf(imp, origin);
-                    try {
-                        resolveRelativePaths(json, imp);
-                    } catch (e) {
-                        // Whoever wrote it, it must not take the rest of the
-                        // configuration down
-                        console.error("Ignored", imp + ", which is not a valid configuration:", e);
-                        return;
-                    }
-                    if (isAdded(from)) {
-                        var cleaned = cleanAddedConfig(json, from, command.facts);
-                        json = cleaned.config;
-                        if (cleaned.dropped.length) {
-                            console.warn("Ignored in", imp + ":", cleaned.dropped.join(", "));
-                        }
-                    }
-                    json = renameDatabases(json, principalOfOrigin(from));
-                    claimCommands(json, from);
-                    return expandConfiguration(json, importedPackages, shippedModes, shipped || imp === "/default.json", from);
+            _.each(imports, function(imp) {
+                reads.push(readShared(imp).then(function(text) {
+                    return {
+                        imp: imp,
+                        text: text,
+                        importer: doc
+                    };
                 }, function(err) {
                     console.warn("Error loading", imp, err);
-                });
+                }));
+            });
+        });
+        return Promise.all(reads).then(function(files) {
+            files = files.filter(Boolean);
+            // The ones that were put off by earlier levels are due first
+            var added = (waiting || []).concat(files.filter(function(file) {
+                return !isShippedFile(file);
             }));
-        } else {
-            return Promise.resolve();
+            var next = files.filter(isShippedFile);
+            if (!next.length) {
+                next = added;
+                added = [];
+            }
+            if (next.length) {
+                return expandConfiguration(next.map(readImport).filter(Boolean), importedPackages, shippedModes, added);
+            }
+        });
+    }
+
+    function isShippedFile(file) {
+        return originOf(file.imp, file.importer.origin).kind === "shipped";
+    }
+
+    /** A file named in "imports" as a document for expandConfiguration; undefined if it is not valid */
+    function readImport(file) {
+        var imp = file.imp;
+        var json;
+        try {
+            json = JSON5.parse(file.text);
+        } catch (e) {
+            console.error("In file", imp, e);
+            return;
         }
+        var from = originOf(imp, file.importer.origin);
+        try {
+            resolveRelativePaths(json, imp);
+        } catch (e) {
+            // Whoever wrote it, it must not take the rest of the
+            // configuration down
+            console.error("Ignored", imp + ", which is not a valid configuration:", e);
+            return;
+        }
+        if (isAdded(from)) {
+            var cleaned = cleanAddedConfig(json, from, command.facts);
+            json = cleaned.config;
+            if (cleaned.dropped.length) {
+                console.warn("Ignored in", imp + ":", cleaned.dropped.join(", "));
+            }
+        }
+        json = renameDatabases(json, principalOfOrigin(from));
+        claimCommands(json, from);
+        return {
+            json: json,
+            shipped: file.importer.shipped || imp === "/default.json",
+            origin: from
+        };
     }
 
     var prefWrites = Promise.resolve();
@@ -769,7 +809,9 @@ function plugin(options, imports, register) {
                 kind: "user"
             });
             config = superExtend(config, json);
-            return expandConfiguration(config, {}, shippedModes);
+            return expandConfiguration([{
+                json: config
+            }], {}, shippedModes);
         }).then(function() {
             if (project.overlay) {
                 applyUntrustedOverlay(project.overlay, shippedModes, project.report.ignored);
