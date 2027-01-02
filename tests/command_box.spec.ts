@@ -267,18 +267,20 @@ async function selectCommands(page: Page) {
     await expect(line(page, "Select:All")).toHaveAttribute("aria-setsize", "18");
 }
 
-/** ACE draws nothing in the list until `draw` is called, as in the moment before a frame */
+/**
+ * ACE draws nothing in the list until `draw` is called, as in the moment before a frame. Its frames
+ * come and go as ever, also one that was asked for before this or comes only after `draw`: what they
+ * would have drawn is noted, and asked for again by `draw`
+ */
 async function holdDrawing(page: Page) {
     await page.evaluate(() => {
         const loop = (window as any).popup.renderer.$loop;
-        const flush = loop._flush;
-        let held = false;
-        loop._flush = () => { held = true; };
+        const render = loop.onRender;
+        let held = 0;
+        loop.onRender = (changes: number) => { held |= changes; };
         (window as any).draw = () => {
-            loop._flush = flush;
-            if (held) {
-                flush.call(loop, 0);
-            }
+            loop.onRender = render;
+            loop.schedule(held);
         };
     });
 }
@@ -398,6 +400,7 @@ test("a click on a command that the next list does not have runs that command", 
     await expect.poll(() => listed(page)).toEqual(["Select:All"]);
     await page.mouse.down();
     await draw(page);
+    await expect(page.locator("#results .ace_line")).toHaveCount(1);
     await page.mouse.up();
     await expect(box(page)).toHaveCount(0);
     await expect.poll(() => ran(page)).toEqual(["Select:Duplicate"]);
@@ -462,6 +465,8 @@ test("a click opens the file that was pressed when the list changes before the b
     await page.mouse.down();
     await letGo(page);
     await expect.poll(() => listed(page).then((names) => names[0])).not.toBe(first);
+    // It is drawn while the button is still down
+    await expect(page.locator("#results .ace_line").first()).toContainText((await listed(page))[0]);
     await page.mouse.up();
     await expect(box(page)).toHaveCount(0);
     await expect.poll(() => opened(page)).toBe(first);
