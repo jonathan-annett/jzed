@@ -2,6 +2,9 @@
  * The goto and command bar is a drop-down: it closes when the user turns to
  * something else, and there is never a second one. Likewise the menus of the
  * menu bar.
+ *
+ * Enter runs the entry for the text that is in the bar when it is pressed, and
+ * a click the entry that was under the pointer when the button went down.
  */
 import type { Page } from "@playwright/test";
 import { test, expect, openProject, gotoFile, activeSession, runCommand } from "./fixtures";
@@ -238,4 +241,354 @@ test("the list is for what was typed last, also when the answer for something ty
     // Enter then does what the list says, and opens no file
     await page.keyboard.press("Enter");
     await expect.poll(() => activeSession(page).then(({ value }) => value)).toMatch(/Found 1 results/);
+});
+
+/** A line of the list, as it is drawn */
+const line = (page: Page, text: string) => page.locator("#results .ace_line").filter({ hasText: text }).first();
+const ran = (page: Page) => page.evaluate(() => (window as any).ran as string[]);
+
+/** The command bar with "Select:" in it and its list drawn. The commands that run from here on are kept in `ran` */
+async function selectCommands(page: Page) {
+    await openProject(page, "scratch:");
+    await gotoFile(page, "/a.txt");
+    await settled(page);
+    await openBox(page, "Control+.");
+    await page.evaluate(() => {
+        const ran: string[] = (window as any).ran = [];
+        const command = window.zed!.getService("command");
+        const exec = command.exec;
+        command.exec = function (...args: unknown[]) {
+            ran.push(args[0] as string);
+            return exec.apply(command, args);
+        };
+    });
+    await page.keyboard.type("Select:");
+    await expect(line(page, "Select:Duplicate")).toBeVisible();
+    await expect(line(page, "Select:All")).toHaveAttribute("aria-setsize", "18");
+}
+
+/**
+ * ACE draws nothing in the list until `draw` is called, as in the moment before a frame. Its frames
+ * come and go as ever, also one that was asked for before this or comes only after `draw`: what they
+ * would have drawn is noted, and asked for again by `draw`
+ */
+async function holdDrawing(page: Page) {
+    await page.evaluate(() => {
+        const loop = (window as any).popup.renderer.$loop;
+        const render = loop.onRender;
+        let held = 0;
+        loop.onRender = (changes: number) => { held |= changes; };
+        (window as any).draw = () => {
+            loop.onRender = render;
+            loop.schedule(held);
+        };
+    });
+}
+const draw = (page: Page) => page.evaluate(() => (window as any).draw());
+const listed = (page: Page) => page.evaluate(() => (window as any).popup.data.map((entry: { name: string }) => entry.name) as string[]);
+
+async function pointAt(page: Page, text: string) {
+    const area = (await line(page, text).boundingBox())!;
+    await page.mouse.move(area.x + 50, area.y + area.height / 2);
+}
+
+/** Some files, and a goto bar whose list arrives when the test lets it, once `hold` was called */
+async function slowFiles(page: Page) {
+    await openProject(page, "scratch:");
+    await page.evaluate(async () => {
+        const fs = window.zed!.getService("fs");
+        for (const name of ["one.txt", "two.txt", "three.txt", "four.txt"]) {
+            await fs.writeFile("/" + name, name);
+        }
+    });
+    await runCommand(page, "Navigate:Reload Filelist");
+    await settled(page);
+    await gotoFile(page, "/one.txt");
+    await settled(page);
+    await page.evaluate(() => {
+        const symbol = window.zed!.getService("symbol");
+        const real = symbol.getSymbols;
+        let waiting: (() => void)[] | null = null;
+        (window as any).hold = () => { waiting = []; };
+        (window as any).letGo = () => {
+            waiting!.forEach((answer) => answer());
+            waiting = null;
+        };
+        // The list of files waits for the names in the files, which are looked up in a database
+        symbol.getSymbols = async function (...args: unknown[]) {
+            if (waiting) {
+                await new Promise<void>((resolve) => waiting!.push(resolve));
+            }
+            return real.apply(symbol, args);
+        };
+    });
+    await openBox(page, "Control+e");
+    await expect(line(page, "/three.txt")).toBeVisible();
+}
+const hold = (page: Page) => page.evaluate(() => (window as any).hold());
+const letGo = (page: Page) => page.evaluate(() => (window as any).letGo());
+const opened = (page: Page) => activeSession(page).then(({ filename }) => filename);
+
+test("Enter runs the command for the whole text, also when it is let go before the last letter", async ({ page }) => {
+    await selectCommands(page);
+    await page.keyboard.down("A");
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await page.keyboard.up("A");
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => ran(page)).toEqual(["Select:All"]);
+});
+
+test("Enter runs the highlighted command, also when it is let go before the arrow key", async ({ page }) => {
+    await selectCommands(page);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.down("ArrowDown");
+    const highlighted = await input(page).inputValue();
+    expect(highlighted).toBe((await listed(page))[2]);
+    await page.keyboard.down("Enter");
+    await page.keyboard.up("Enter");
+    await page.keyboard.up("ArrowDown");
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => ran(page)).toEqual([highlighted]);
+});
+
+test("Enter does nothing when the text changes before it is let go", async ({ page }) => {
+    await selectCommands(page);
+    await page.keyboard.down("Enter");
+    await page.keyboard.press("A");
+    await page.keyboard.up("Enter");
+    await settled(page);
+    await expect(input(page)).toHaveValue("Select:A");
+    expect(await ran(page)).toEqual([]);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => ran(page)).toEqual(["Select:All"]);
+});
+
+test("a click runs the command that is seen, also when the next list is not drawn yet", async ({ page }) => {
+    await selectCommands(page);
+    await pointAt(page, "Select:All");
+    await holdDrawing(page);
+    await page.keyboard.type("A");
+    // The next list has another command at that place
+    await expect.poll(() => listed(page)).not.toHaveLength(18);
+    expect((await listed(page))[1]).not.toBe("Select:All");
+    await page.mouse.down();
+    await page.mouse.up();
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => ran(page)).toEqual(["Select:All"]);
+});
+
+test("a click is not lost when a shorter list is drawn before the button is let go", async ({ page }) => {
+    await selectCommands(page);
+    await pointAt(page, "Select:All");
+    await holdDrawing(page);
+    await page.keyboard.type("All");
+    await expect.poll(() => listed(page)).toEqual(["Select:All"]);
+    await page.mouse.down();
+    await draw(page);
+    await expect(page.locator("#results .ace_line")).toHaveCount(1);
+    await page.mouse.up();
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => ran(page)).toEqual(["Select:All"]);
+});
+
+test("a click on a command that the next list does not have runs that command", async ({ page }) => {
+    await selectCommands(page);
+    await pointAt(page, "Select:Duplicate");
+    await holdDrawing(page);
+    await page.keyboard.type("All");
+    await expect.poll(() => listed(page)).toEqual(["Select:All"]);
+    await page.mouse.down();
+    await draw(page);
+    await expect(page.locator("#results .ace_line")).toHaveCount(1);
+    await page.mouse.up();
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => ran(page)).toEqual(["Select:Duplicate"]);
+});
+
+test("a button that is let go outside the list chooses nothing", async ({ page }) => {
+    await selectCommands(page);
+    await pointAt(page, "Select:All");
+    await page.mouse.down();
+    const field = (await input(page).boundingBox())!;
+    await page.mouse.move(field.x + 20, field.y + 5);
+    await page.mouse.up();
+    await settled(page);
+    await expect(box(page)).toHaveCount(1);
+    await expect(input(page)).toBeFocused();
+    expect(await ran(page)).toEqual([]);
+});
+
+test("Enter waits for the list of files for what was typed", async ({ page }) => {
+    await slowFiles(page);
+    await hold(page);
+    await page.keyboard.type("three");
+    await page.keyboard.press("Enter");
+    // The list for the empty bar is still there, and is not chosen from
+    await settled(page);
+    await expect(box(page)).toHaveCount(1);
+    expect(await opened(page)).toBe("/one.txt");
+    await letGo(page);
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => opened(page)).toBe("/three.txt");
+});
+
+test("an Enter that waits for its list is given up when the text changes or the bar is closed", async ({ page }) => {
+    await slowFiles(page);
+    await hold(page);
+    await page.keyboard.type("thre");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("e");
+    await letGo(page);
+    await expect(page.locator("#results .ace_line")).toHaveCount(1);
+    await settled(page);
+    await expect(input(page)).toHaveValue("three");
+    expect(await opened(page)).toBe("/one.txt");
+
+    await hold(page);
+    await page.keyboard.press("Backspace");
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(box(page)).toHaveCount(0);
+    await letGo(page);
+    await settled(page);
+    expect(await opened(page)).toBe("/one.txt");
+});
+
+test("a click opens the file that was pressed when the list changes before the button is let go", async ({ page }) => {
+    await slowFiles(page);
+    await hold(page);
+    await page.keyboard.type("t");
+    // The first line, which is highlighted as it is; the next list has another one there
+    const first = (await listed(page))[0];
+    await pointAt(page, first);
+    await page.mouse.down();
+    await letGo(page);
+    await expect.poll(() => listed(page).then((names) => names[0])).not.toBe(first);
+    // It is drawn while the button is still down
+    await expect(page.locator("#results .ace_line").first()).toContainText((await listed(page))[0]);
+    await page.mouse.up();
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => opened(page)).toBe(first);
+});
+
+test("a click opens the file that is seen while the list for the text is awaited", async ({ page }) => {
+    await slowFiles(page);
+    await hold(page);
+    await page.keyboard.type("two");
+    await line(page, "/three.txt").click({ force: true });
+    await expect(box(page)).toHaveCount(0);
+    await letGo(page);
+    await expect.poll(() => opened(page)).toBe("/three.txt");
+});
+
+test("text that comes without a key renews the list, and Enter runs what it says", async ({ page }) => {
+    await selectCommands(page);
+    await page.keyboard.press("Control+a");
+    // As pasting from a menu does
+    await page.keyboard.insertText("Select:All");
+    await expect.poll(() => listed(page)).toEqual(["Select:All"]);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => ran(page)).toEqual(["Select:All"]);
+});
+
+test("text that is cut and pasted with the keys renews the list", async ({ page }) => {
+    await selectCommands(page);
+    await page.keyboard.type("All");
+    await page.keyboard.press("Control+a");
+    await page.keyboard.press("Control+x");
+    await expect(input(page)).toHaveValue("");
+    await expect.poll(() => listed(page)).not.toHaveLength(1);
+    await page.keyboard.press("Control+v");
+    await expect(input(page)).toHaveValue("Select:All");
+    await expect.poll(() => listed(page)).toEqual(["Select:All"]);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => ran(page)).toEqual(["Select:All"]);
+});
+
+test("the list follows text that is being composed, and the Enter that ends the composing chooses nothing", async ({ page }) => {
+    await selectCommands(page);
+    const cdp = await page.context().newCDPSession(page);
+    const key = { key: "Enter", code: "Enter" };
+    await cdp.send("Input.imeSetComposition", { text: "Al", selectionStart: 2, selectionEnd: 2 });
+    await expect(input(page)).toHaveValue("Select:Al");
+    await expect.poll(() => listed(page).then((names) => names[0])).toBe("Select:All");
+    await cdp.send("Input.imeSetComposition", { text: "All", selectionStart: 3, selectionEnd: 3 });
+    await expect.poll(() => listed(page)).toEqual(["Select:All"]);
+    // An input method takes the key: it goes down as 229, and up as Enter
+    await cdp.send("Input.dispatchKeyEvent", { type: "rawKeyDown", ...key, windowsVirtualKeyCode: 229 });
+    await cdp.send("Input.insertText", { text: "All" });
+    await cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...key, windowsVirtualKeyCode: 13 });
+    await settled(page);
+    await expect(input(page)).toHaveValue("Select:All");
+    expect(await ran(page)).toEqual([]);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => ran(page)).toEqual(["Select:All"]);
+});
+
+test("the ordinary ways to choose: Enter, arrows, Tab and Shift-Tab, a click", async ({ page }) => {
+    await selectCommands(page);
+    const names = await listed(page);
+    const again = async () => {
+        await expect(box(page)).toHaveCount(0);
+        await settled(page);
+        await openBox(page, "Control+.");
+        await page.keyboard.type("Select:");
+        await expect(line(page, "Select:All")).toHaveAttribute("aria-setsize", "18");
+        // The commands that were used last come first
+        return listed(page);
+    };
+    const expected: string[] = [names[0]];
+    await page.keyboard.press("Enter");
+    await expect.poll(() => ran(page)).toEqual(expected);
+
+    let now = await again();
+    expected.push("Command:Enter Command", now[1]);
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("ArrowUp");
+    await expect(input(page)).toHaveValue(now[1]);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => ran(page)).toEqual(expected);
+
+    now = await again();
+    expected.push("Command:Enter Command", now[1]);
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    await expect(input(page)).toHaveValue(now[1]);
+    await page.keyboard.press("Enter");
+    await expect.poll(() => ran(page)).toEqual(expected);
+
+    now = await again();
+    expected.push("Command:Enter Command", now[3]);
+    await line(page, now[3]).click({ force: true });
+    await expect(box(page)).toHaveCount(0);
+    await expect.poll(() => ran(page)).toEqual(expected);
+});
+
+test("Tab completes a part of a path, Backspace takes one away, and Enter opens the file", async ({ page }) => {
+    await openProject(page, "scratch:");
+    await page.evaluate(async () => {
+        const fs = window.zed!.getService("fs");
+        await fs.writeFile("/source/deep/inner.txt", "inner");
+        await fs.writeFile("/source/outer.txt", "outer");
+    });
+    await runCommand(page, "Navigate:Reload Filelist");
+    await settled(page);
+    await openBox(page, "Control+e");
+    await page.keyboard.type("/so");
+    await page.keyboard.press("Tab");
+    await expect(input(page)).toHaveValue("/source/");
+    await page.keyboard.type("de");
+    await page.keyboard.press("Tab");
+    await expect(input(page)).toHaveValue("/source/deep/");
+    await expect(line(page, "/source/deep/inner.txt")).toBeVisible();
+    await expect(line(page, "/source/outer.txt")).toHaveCount(0);
+    await page.keyboard.press("Backspace");
+    await expect(input(page)).toHaveValue("/source/");
+    await expect(line(page, "/source/outer.txt")).toBeVisible();
+    await page.keyboard.type("outer.txt");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => opened(page)).toBe("/source/outer.txt");
 });

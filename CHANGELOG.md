@@ -42,6 +42,9 @@ After 2.0.0 (30 December 2026, no new version number)
 
 * In a text field of a dialog (the repository in “GitHub Repository”, the filter of the preferences and others), keys that edit and move in a field did nothing: select all, undo and redo, moving and selecting by word or to an end, and deleting a word (on Windows and Linux `Ctrl-A`, `Ctrl-Z`, `Ctrl-Left`; on a Mac `Command-A`, `Command-Z`, `Option-Left` and their like). They now work there as in any text field.
 * Typing quickly into the bar that goes to files (`Ctrl-E`) could leave the list of an earlier moment under what was typed: after `#text`, the files of the project in place of "Project search: text", so that Enter opened a file. The list now always belongs to what the bar says.
+* In the bar for commands and the one that goes to files, `Enter` pressed quickly after the last letter could run another command, or open another file, than the one for what was typed. It now always takes the one for the text that is there when `Enter` is pressed, and waits for its list if need be.
+* A click in those bars while the list was changing could run another entry than the one that was clicked, or do nothing. It now runs the one that was under the pointer.
+* Text that was pasted into those bars with the mouse did not renew their list until a key was pressed. It now does so at once.
 * `GitHub:Set Token` run right after `GitHub:Forget Token` sometimes did nothing: no dialog, and no word about it. Likewise `GitHub:Forget Token` while a dialog was still being loaded. Neither is lost to the other now.
 * Zips saved by jZed no longer make the command-line `zip` warn ("Local Entry CRC does not match CD") when it changes them. A zip saved before stays as it is until it is saved again.
 * A page that was open while jZed was updated failed with a technical message ("TypeError: Failed to fetch dynamically imported module") when it needed a part that it had not loaded yet. It now says: "jZed has been updated. Load the page again."
@@ -54,6 +57,7 @@ After 2.0.0 (30 December 2026, no new version number)
 * The first right click in the file tree no longer waits for the menu to be loaded: its code is fetched as soon as the tree is shown.
 * The file name over the editor could be drawn on top of "No file" when the project was last closed with a preview beside the file. Each name now has its own place from the start.
 * A dialog opened with the mouse did not show which button has the keyboard (the one that `Enter` and `Space` press). The ring is now drawn however the dialog was opened.
+* Loading the configuration could give another result with the same files, depending on which of them was read first: open files could then be indexed again for nothing. The files are now always merged in the same order: what ships with the editor first, in the order in which it is named, then what was added, so that an added package adds to a shipped setting but does not replace it.
 
 2.0.0 (30 December 2026): jZed, the revival
 -------------------------------------------
